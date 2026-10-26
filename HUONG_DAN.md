@@ -44,7 +44,7 @@ Góc trên bên phải Visual Studio, bấm vào biểu tượng tài khoản �
 2. Ô **Repository location**: dán `https://github.com/Kunokui/IT008.R12.git`
 3. Ô **Path**: chọn nơi lưu trên máy (tránh để trong thư mục OneDrive/Google Drive).
 4. Bấm **Clone**.
-5. Trong **Solution Explorer**, mở `game/SnakeGame.sln`. Nhấn **F5** để thử chạy.
+5. Trong **Solution Explorer**, mở `game/TienLenMienNam.sln`. Nhấn **F5** để thử chạy.
 
 ---
 
@@ -69,9 +69,9 @@ Góc trên bên phải Visual Studio, bấm vào biểu tượng tài khoản �
 1. Bấm tên nhánh ở góc dưới bên phải → **New Branch**
    (hoặc menu **Git → New Branch...**).
 2. Đặt tên theo mẫu `ten-ban/viec-can-lam`, viết **không dấu, không khoảng trắng**. Ví dụ:
-   - `an/menu-chinh`
-   - `binh/di-chuyen-ran`
-   - `chi/luu-diem-cao`
+   - `an/man-hinh-chinh`
+   - `binh/chia-bai`
+   - `chi/kiem-tra-nuoc-di`
 3. Ô **Based on**: chọn `main`. Tick **Checkout branch**. Bấm **Create**.
 
 ### Bước 3: Code và commit thường xuyên
@@ -108,7 +108,7 @@ Lần đầu push một nhánh mới, Visual Studio sẽ tự tạo nhánh đó 
 4. **Mỗi form chỉ một người sửa tại một thời điểm.** File `*.Designer.cs` do Visual Studio tự sinh ra nên gần như không thể gộp tay khi bị conflict. Ai muốn sửa form nào thì báo nhóm trước.
 5. **Không commit file rác.** Các thư mục `bin/`, `obj/`, `.vs/` đã được `.gitignore` tự bỏ qua. Nếu thấy chúng xuất hiện trong Git Changes thì báo nhóm.
 6. **Không đổi tên / di chuyển file của người khác** mà chưa hỏi.
-7. **Ảnh, âm thanh** cho game đặt trong thư mục `game/SnakeGame/Resources/`, dung lượng mỗi file nên dưới 5 MB.
+7. **Ảnh, âm thanh** cho game đặt trong thư mục `game/TienLenMienNam/Resources/`, dung lượng mỗi file nên dưới 5 MB.
 
 ---
 

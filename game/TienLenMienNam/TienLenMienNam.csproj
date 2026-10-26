@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>SnakeGame</RootNamespace>
-    <AssemblyName>SnakeGame</AssemblyName>
+    <RootNamespace>TienLenMienNam</RootNamespace>
+    <AssemblyName>TienLenMienNam</AssemblyName>
   </PropertyGroup>
 
 </Project>

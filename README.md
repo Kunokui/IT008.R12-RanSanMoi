@@ -1,6 +1,6 @@
-# IT008.R12 - Game Rắn Săn Mồi (Snake)
+# IT008.R12 - Game Tiến Lên Miền Nam
 
-Đồ án môn **Lập trình trực quan (IT008)** — game Rắn săn mồi viết bằng **C# WinForms**.
+Đồ án môn **Lập trình trực quan (IT008)** — game đánh bài Tiến Lên Miền Nam viết bằng **C# WinForms**.
 
 ## Yêu cầu
 
@@ -12,10 +12,10 @@
 
 ## Chạy project
 
-Mở `game/SnakeGame.sln` bằng Visual Studio rồi nhấn **F5**, hoặc dùng dòng lệnh:
+Mở `game/TienLenMienNam.sln` bằng Visual Studio rồi nhấn **F5**, hoặc dùng dòng lệnh:
 
 ```bash
-dotnet run --project game/SnakeGame
+dotnet run --project game/TienLenMienNam
 ```
 
 ## Thành viên nhóm
