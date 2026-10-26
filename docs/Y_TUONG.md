@@ -1,0 +1,290 @@
+# Ý tưởng mở rộng — Game Rắn Săn Mồi
+
+> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời).
+
+## 1. Mục tiêu đồ án
+
+Môn IT008 (Lập trình trực quan) thường chấm ba thứ:
+
+- **Giao diện:** có thao tác chuột/bàn phím, có hiệu ứng.
+- **Logic đúng, chơi mượt.**
+- **Một điểm nhấn kỹ thuật:** AI, chơi qua mạng, hoặc lưu dữ liệu.
+
+Rắn săn mồi là đề tài quen thuộc, nên bản "rắn ăn mồi, đụng tường thì thua" chỉ đủ điểm nền. Nhóm chọn hướng **nhiều chế độ chơi**:
+
+- Các **chế độ biến thể** lấy cảm hứng từ game Snake của Google (mục 4.1).
+- **Hai người chơi, đấu với máy, chơi qua LAN** (mục 4.3).
+- **Mồi thường và mồi đặc biệt** có chức năng (mục 5).
+- Chế độ **đánh boss** (mục 4.2): **bổ sung nếu còn thời gian**.
+
+**Nguyên tắc:** làm ra **game cơ bản chơi được trước** (mục 9), rồi mới thêm dần các phần mở rộng. Kiến trúc ở mục 3 được thiết kế để mỗi chế độ, mỗi loại mồi, mỗi boss là **một lớp riêng**, nhờ đó 4 người làm song song được và có thể cắt bớt mà không ảnh hưởng phần còn lại.
+
+## 2. Luật chơi chung
+
+| Hạng mục | Đã chốt / đề xuất |
+|---|---|
+| Bản đồ | Lưới 3 cỡ: nhỏ (15×10), vừa (25×17), lớn (35×24). Chế độ boss dùng cỡ lớn |
+| Tường | Tuỳ chế độ: *Cổ điển* đụng tường là thua, *Không viền* đi xuyên sang cạnh đối diện |
+| Tốc độ | 3 mức (chậm / vừa / nhanh) chọn ở menu, giống Google Snake |
+| Số mồi cùng lúc | Chọn 1, 3 hoặc 5 mồi trên bàn |
+| Mồi | Mồi thường và mồi đặc biệt có chức năng (mục 5) |
+| Thua | Đụng thân mình, thân rắn khác, tường, chướng ngại, đòn của boss (trừ khi có khiên) |
+| Điều khiển | Người 1: phím mũi tên. Người 2: WASD. Tạm dừng: P, bắn (chế độ boss): Space, thoát: Esc |
+
+👉 **Đề xuất:** gom các lựa chọn trên vào lớp `GameSettings` (cỡ bản đồ, tốc độ, số mồi, danh sách chế độ đang bật, màu rắn). Màn hình chọn chế độ chỉ việc tạo `GameSettings` rồi truyền cho `GameEngine`.
+
+## 3. Kiến trúc (quan trọng khi làm nhóm)
+
+Vì có 2 người chơi, AI và LAN, **`GameEngine` phải hỗ trợ nhiều rắn ngay từ đầu**. Sửa từ một rắn sang nhiều rắn về sau rất tốn công.
+
+```
+Core/        (không phụ thuộc WinForms)
+  Point, Direction, Grid
+  Snake                             ← danh sách đốt, di chuyển, mọc dài, các hiệu ứng đang có
+  GameEngine                        ← nhiều rắn; một bước Tick(): đọc lệnh → di chuyển đồng thời
+                                       → va chạm → ăn mồi → hiệu ứng → gọi các rule
+  GameState                         ← máy trạng thái: Menu → Đang chơi → Tạm dừng → Thua / Thắng
+  GameSettings
+  Foods/
+    Food, FoodType
+    IFoodEffect → GoldEffect, SpeedEffect, ShieldEffect, GhostEffect…
+  Modes/
+    IGameRule → ClassicRule, BorderlessRule, WallRule, PortalRule, PoisonRule…
+  Boss/
+    Boss, BossDefinition            ← máu, các giai đoạn, danh sách đòn
+    IBossAttack → LaserAttack, ProjectileAttack, RockfallAttack, SummonAttack
+  IController → KeyboardController, AiController, NetworkController
+AI/
+  IBotStrategy → GreedyBot, BfsBot, HamiltonBot
+Network/
+  LanServer, LanClient, các message (JSON qua TCP)
+UI/
+  MainMenuForm, ModeSelectForm, SettingsForm, GameForm, HighScoreForm,
+  các UserControl (BoardControl, HudControl, BossHealthBar…)
+Tests/
+  Unit test (xUnit) cho GameEngine, các rule, các hiệu ứng mồi, AI
+```
+
+**Mỗi chế độ chơi là một `IGameRule`** cắm vào các "điểm móc" của `GameEngine`:
+
+```csharp
+public interface IGameRule
+{
+    string Ten { get; }
+    void OnStart(GameEngine game) { }
+    void OnTick(GameEngine game) { }
+    void OnFoodEaten(GameEngine game, Snake snake, Food food) { }
+    // Trả về true nếu rule đã tự xử lý va chạm (ví dụ: đi xuyên tường)
+    bool OnCollision(GameEngine game, Snake snake, Collision collision) => false;
+}
+```
+
+**Lý do:**
+
+- **Trộn chế độ gần như miễn phí:** `GameEngine` giữ một danh sách `IGameRule`, nên bật cùng lúc *Không viền + Mọc tường + Mồi độc* chỉ là thêm 3 phần tử vào danh sách.
+- **Làm song song không đụng nhau:** mỗi người viết rule, mồi hay boss của mình trong file riêng.
+- **Unit test:** `GameEngine` không biết gì về giao diện, chỉ nhận lệnh và trả về trạng thái mới. Truyền `Random` có seed vào để vị trí mồi luôn giống nhau khi test.
+- **Dễ thay người điều khiển:** rắn nhận hướng đi qua `IController`. Bàn phím, AI và máy khác qua LAN chỉ là ba lớp khác nhau.
+- **Tránh conflict khi làm nhóm:** file `*.Designer.cs` rất hay bị conflict trên GitHub. Mỗi người nên phụ trách một UserControl hoặc Form riêng.
+
+## 4. Các chế độ chơi
+
+### 4.1. Chế độ biến thể (cảm hứng từ Google Snake)
+
+Mỗi chế độ là một `IGameRule`. Người chơi chọn một hoặc nhiều chế độ ở màn hình chọn chế độ.
+
+| Chế độ | Cách chơi | Độ khó code |
+|---|---|---|
+| **Cổ điển** | Đụng tường hoặc thân là thua | ⭐ |
+| **Không viền** | Đi ra khỏi cạnh thì xuất hiện ở cạnh đối diện | ⭐ |
+| **Thư giãn** | Không thể thua, dùng để luyện tập | ⭐ |
+| **Mọc tường** | Mỗi lần ăn mồi, một ô tường mới xuất hiện ngẫu nhiên (không sát đầu rắn) | ⭐ |
+| **Mồi độc** | Sau mỗi lần ăn có thêm mồi độc; ăn phải là thua | ⭐ |
+| **Cổng dịch chuyển** | Mồi xuất hiện theo cặp; ăn một quả thì đầu rắn hiện ra ở quả còn lại | ⭐⭐ |
+| **Đảo chiều** | Mỗi lần ăn, đầu và đuôi đổi chỗ, rắn đi theo hướng ngược lại | ⭐⭐ |
+| **Thân thủng** | Thân rắn có các khoảng hở, đầu đi qua chỗ hở thì không chết | ⭐⭐ |
+| **Chìa khoá** | Mồi nằm trong lồng, phải ăn chìa khoá trước để mở lồng | ⭐⭐ |
+| **Bóng tối** | Chỉ nhìn thấy vùng quanh đầu rắn | ⭐⭐ |
+| **Âm dương** | Điều khiển cùng lúc hai rắn chạy đối xứng nhau | ⭐⭐⭐ |
+| **Trộn** | Chọn nhiều chế độ ở trên cùng một lúc | ⭐ (nếu kiến trúc đúng) |
+
+👉 **Khuyến nghị:** làm trước 6 chế độ ⭐ và Cổng dịch chuyển, sau đó thêm các chế độ ⭐⭐ tuỳ thời gian.
+
+> **Lưu ý bản quyền:** chỉ lấy cảm hứng cơ chế chơi. Không dùng tên "Google Snake", hình ảnh hay âm thanh của Google trong game. Hình và âm thanh tự làm hoặc lấy nguồn public domain.
+
+### 4.2. Chế độ đánh boss (bổ sung nếu còn thời gian)
+
+> Chỉ bắt đầu khi game cơ bản, các chế độ biến thể, hai người chơi và AI đã xong. Nhóm quyết định có làm boss hay không vào **cuối tuần 5 (29/11)**. Kiến trúc vẫn chừa sẵn chỗ (`Boss/`), nên làm sau không phải sửa code cũ.
+
+Bàn chơi cỡ lớn, boss chiếm một khối nhiều ô (ví dụ 3×3) và có thanh máu.
+
+**Cách gây sát thương:**
+
+- Ăn **mồi năng lượng** để nạp đạn (thân rắn phát sáng, hiện số đạn trên HUD).
+- Bấm **Space** để bắn một viên đạn từ đầu rắn theo hướng đang đi.
+- Mở rộng nếu còn thời gian: rắn quấn trọn một vòng quanh boss thì boss bị choáng vài giây và nhận gấp đôi sát thương.
+
+**Boss tấn công** (mỗi đòn **luôn báo trước 1–2 giây** bằng ô đỏ nhấp nháy, để người chơi kịp né):
+
+- Bắn đạn thẳng theo hàng hoặc cột.
+- Laser quét cả một hàng.
+- Rơi đá, tạo tường tạm thời trên bàn.
+- Gọi lính: các rắn nhỏ do AI điều khiển (dùng lại code ở mục 6).
+
+**Bị trúng đòn:** mất 3 đốt. Rắn còn dưới 3 đốt thì thua. Như vậy **độ dài rắn chính là máu**, người chơi phải vừa ăn mồi vừa né đòn.
+
+**Giai đoạn:** máu boss dưới 50% thì boss đổi kiểu tấn công, ra đòn nhanh hơn.
+
+**Gợi ý danh sách boss:**
+
+| Boss | Đòn đặc trưng |
+|---|---|
+| Nhện | Bắn tơ, rắn dính tơ bị chậm lại vài giây |
+| Golem đá | Rơi đá tạo tường, bàn chơi hẹp dần |
+| Rồng lửa | Laser quét hàng/cột, phun lửa theo hình chữ thập |
+| Rắn khổng lồ (boss cuối) | Một rắn rất dài do AI điều khiển, săn đuổi người chơi |
+
+**Kỹ thuật:** mỗi boss là một máy trạng thái *Chờ → Báo trước → Tấn công → Hồi chiêu*. Thông số (máu, các giai đoạn, danh sách đòn) để trong `BossDefinition`, nên thêm boss mới chủ yếu là khai báo dữ liệu.
+
+👉 **Khuyến nghị:** làm **một boss hoàn chỉnh** trước (ví dụ Golem đá), chơi thử và chỉnh độ khó, rồi mới làm boss thứ hai.
+
+### 4.3. Nhiều người chơi
+
+| Hướng | Mô tả | Độ khó |
+|---|---|---|
+| **Hai người chung máy** | WASD và phím mũi tên trên cùng bàn phím; tranh mồi, đụng nhau thì thua | ⭐⭐ |
+| **Đấu với máy** | Người chơi tranh mồi với 1–3 rắn AI | ⭐⭐ (khi đã có AI) |
+| **Chơi qua mạng LAN** | 2–4 máy cùng mạng; một máy làm chủ phòng | ⭐⭐⭐⭐ |
+
+**Cách làm LAN cho đơn giản:**
+
+- Máy chủ phòng chạy `GameEngine` duy nhất. Máy khách chỉ gửi phím bấm lên và vẽ lại trạng thái nhận về.
+- Mỗi tick, máy chủ gửi **toàn bộ trạng thái** (vị trí rắn, mồi, điểm) cho các máy khách. Bàn chơi nhỏ nên mỗi gói chỉ vài trăm byte, đơn giản hơn nhiều so với đồng bộ từng thay đổi.
+- Dùng `TcpListener`/`TcpClient`, mỗi message là một dòng JSON (`System.Text.Json`).
+- **Giới hạn phạm vi:** LAN chỉ hỗ trợ chế độ đối kháng (Cổ điển, Không viền), không cần hỗ trợ chế độ boss.
+
+## 5. Mồi
+
+| Mồi | Tác dụng | Ghi chú |
+|---|---|---|
+| **Thường** | +1 điểm, +1 đốt | Luôn có trên bàn |
+| **Vàng** | +5 điểm | Biến mất sau 5 giây |
+| **Tia chớp** | Tăng tốc 5 giây, điểm x2 trong lúc đó | Vừa thưởng vừa thử thách |
+| **Băng** | Làm chậm 5 giây; chế độ 2 người: đóng băng đối thủ 2 giây | |
+| **Khiên** | Chịu được 1 lần va chạm | Hiện viền quanh rắn |
+| **Bóng ma** | Đi xuyên thân và tường trong 5 giây | |
+| **Kéo** | Cắt bớt nửa thân | Cứu nguy khi rắn quá dài |
+| **Nam châm** | Hút các mồi trong bán kính 3 ô | |
+| **Năng lượng** | Nạp đạn | Chỉ có trong chế độ boss |
+| **Độc** | Ăn phải là thua | Chỉ có trong chế độ Mồi độc |
+
+**Kỹ thuật:**
+
+- Mỗi loại mồi đặc biệt là một `IFoodEffect`. Hiệu ứng có thời hạn được lưu vào danh sách hiệu ứng của rắn và tự hết hạn.
+- **Tính thời hạn theo số tick, không theo đồng hồ.** Như vậy tạm dừng game, chơi qua LAN hay xem lại (replay) đều không bị lệch.
+- Mồi đặc biệt xuất hiện với tỉ lệ thấp (ví dụ 15%), cài đặt được.
+
+## 6. AI rắn: ba mức độ
+
+AI được dùng ở nhiều nơi: chế độ đấu với máy, lính của boss, boss cuối, và chế độ **"Xem máy chơi"**.
+
+- **Dễ (tham lam):** mỗi bước chọn hướng làm khoảng cách tới mồi ngắn nhất, miễn là không đâm ngay vào tường hay thân. Hay tự nhốt mình vào ngõ cụt.
+- **Trung bình (BFS / A\*):**
+  - Tìm đường ngắn nhất tới mồi trên lưới.
+  - Trước khi đi, giả lập xem sau khi ăn xong rắn còn đường tới đuôi mình không. Nếu không thì đi theo đuôi để câu giờ.
+  - Khi đấu với người: tránh vùng ngay trước đầu rắn đối thủ.
+- **Khó (chu trình Hamilton):**
+  - Đi theo một đường qua mọi ô đúng một lần, nên **không bao giờ thua** và có thể lấp kín bản đồ.
+  - Thêm "đường tắt" khi an toàn để ăn nhanh hơn. Đây là điểm kỹ thuật dễ thuyết trình.
+
+Có thể vẽ đường đi AI dự tính lên bàn (bật/tắt bằng một phím) để minh hoạ khi demo.
+
+## 7. Giao diện WinForms
+
+- **Cách vẽ:**
+  - **Nên:** tự vẽ bằng GDI+ trên một Panel bật `DoubleBuffered`, xử lý trong `OnPaint`. Mượt, không nháy, dễ làm hiệu ứng.
+  - **Không nên:** mỗi đốt rắn là một `PictureBox` hay `Label`. Cách này nháy và chậm khi rắn dài.
+- **Vòng lặp game:**
+  - `System.Windows.Forms.Timer` là đủ cho đồ án. Mỗi lần `Tick` gọi `GameEngine.Tick()` rồi `Invalidate()`.
+  - Đổi tốc độ bằng cách đổi `Interval`.
+- **Điều khiển:**
+  - Xử lý phím trong `ProcessCmdKey` hoặc bật `KeyPreview`, vì phím mũi tên hay bị các control khác "ăn mất".
+  - **Mỗi rắn có một hàng đợi phím riêng**, mỗi `Tick` chỉ lấy một hướng. Nếu không, bấm nhanh hai phím trong một tick sẽ làm rắn quay đầu 180° và tự cắn mình.
+- **Màn hình chọn chế độ** (giống Google Snake): các ô biểu tượng cho từng chế độ, click để bật/tắt nhiều chế độ cùng lúc; chọn tốc độ, cỡ bản đồ, số mồi, màu rắn. Có hình minh hoạ ngắn khi rê chuột vào chế độ.
+- **Hiệu ứng:** đầu rắn có mắt quay theo hướng, thân chuyển màu dần, mồi nhấp nháy, rung màn hình khi trúng đòn boss, hạt nổ khi boss mất máu.
+- **Các màn hình:** menu chính, chọn chế độ, chọn boss, sảnh LAN (tạo phòng / vào phòng), cài đặt, bàn chơi, bảng điểm cao, hướng dẫn.
+- **Trên bàn chơi:** điểm của từng người, độ dài rắn, hiệu ứng đang có và thời gian còn lại, thanh máu boss, số đạn.
+- **Âm thanh:** `SoundPlayer` có sẵn, hoặc NAudio nếu cần phát nhiều âm cùng lúc (nhạc nền + tiếng ăn mồi + tiếng boss).
+- **Tài nguyên:** dùng hình và âm thanh public domain hoặc tự làm. Ghi rõ nguồn để tránh vấn đề bản quyền.
+
+## 8. Những chỗ dễ vướng
+
+1. **Quay đầu 180°:** đang đi phải mà bấm trái thì phải bỏ qua. Kết hợp với hàng đợi phím ở mục 7.
+2. **Va chạm với đuôi:** ở tick rắn không ăn mồi, đuôi sẽ dời đi, nên đầu đi vào ô đuôi cũ là **hợp lệ**. Hay bị code sai thành "thua".
+3. **Sinh mồi:** không được rơi vào thân rắn, chướng ngại hay boss. Khi bàn gần kín, đừng random thử lại mãi mà hãy chọn từ danh sách ô trống.
+4. **Nhiều rắn di chuyển cùng lúc:** hai rắn cùng vào một ô, hoặc đổi chỗ cho nhau trong cùng một tick. Phải tính vị trí mới của tất cả rắn trước, rồi mới kiểm tra va chạm.
+5. **Trộn chế độ bị xung đột:** ví dụ *Không viền* cho đi xuyên tường nhưng *Cổ điển* bảo đụng tường là thua. Cần quy định thứ tự gọi các rule và chế độ nào không được bật chung (làm mờ ô đó trên giao diện).
+6. **Boss không công bằng:** đòn đánh không báo trước hoặc lấp kín đường thoát làm người chơi ức chế. Luôn chừa lối né và chơi thử nhiều lần để chỉnh.
+7. **Giao diện bị đơ:** không dùng `Thread.Sleep` trong game loop. Nếu AI tính lâu (BFS trên lưới lớn, nhiều rắn AI) thì giới hạn độ sâu hoặc tính trên luồng khác.
+8. **LAN:** độ trễ mạng, mất kết nối giữa ván, tường lửa Windows chặn cổng. Nên thử LAN trên 2 máy thật **từ tuần 4**, đừng để tới tuần cuối.
+9. **Làm nhóm trên GitHub:** chốt interface của `Core` (`GameEngine`, `IGameRule`, `IFoodEffect`, `IController`) trong tuần 1, rồi mới chia nhau code.
+
+## 9. Lộ trình (7 tuần, nộp khoảng giữa tháng 12)
+
+### Mốc 1: game cơ bản (xong trước 8/11)
+
+Đây là bản **có thể nộp được** nếu mọi thứ phía sau bị trễ. Gồm:
+
+- Chế độ **Cổ điển** và **Không viền**, một người chơi.
+- Menu chính, tạm dừng, màn hình thua và chơi lại.
+- Mồi thường, tốc độ tăng dần, chọn tốc độ và cỡ bản đồ.
+- Điểm số, bảng điểm cao lưu bằng JSON.
+- Vẽ bằng GDI+, không nháy, điều khiển có hàng đợi phím.
+- Unit test cho `GameEngine` (di chuyển, va chạm, ăn mồi).
+
+Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhiều rắn** ngay từ đầu (mục 3), để các tuần sau thêm hai người, AI và LAN không phải sửa lại.
+
+### Lịch theo tuần
+
+| Tuần | Thời gian | Việc |
+|---|---|---|
+| 1 | 26/10 – 1/11 | Chốt luật, vẽ sơ đồ lớp và sơ đồ trạng thái. Viết khung `Core` (nhiều rắn, các interface). Bản phác giao diện. Chia việc |
+| 2 | 2/11 – 8/11 | **Hoàn thành mốc 1: game cơ bản.** Cả nhóm tập trung vào mốc này |
+| 3 | 9/11 – 15/11 | Mồi đặc biệt. 3–4 chế độ biến thể. Hai người chung máy. AI Dễ |
+| 4 | 16/11 – 22/11 | Thêm chế độ, trộn chế độ. AI Trung bình, đấu với máy. LAN: 2 máy kết nối và chơi được chế độ Cổ điển |
+| 5 | 23/11 – 29/11 | LAN ổn định, sảnh LAN. Màn hình chọn chế độ hoàn chỉnh, âm thanh, hiệu ứng. **Cuối tuần: quyết định có làm boss không** |
+| 6 | 30/11 – 6/12 | Boss (nếu làm) hoặc trau chuốt thêm chế độ/AI. **Cuối tuần 6 ngừng thêm tính năng mới** |
+| 7 | 7/12 – 13/12 | Chỉ sửa lỗi, chơi thử chéo giữa các thành viên, viết báo cáo, quay video demo. Nộp khoảng 15/12 |
+
+**Thứ tự ưu tiên** (nếu trễ hạn thì cắt từ dưới lên):
+
+1. **Bắt buộc:** game cơ bản (mốc 1), mồi đặc biệt, 3–4 chế độ biến thể, hai người chung máy, AI Trung bình.
+2. **Nên có:** LAN, đấu với máy, thêm chế độ, trộn chế độ.
+3. **Có thì tốt:** chế độ đánh boss (ưu tiên đầu tiên của nhóm này), AI Hamilton, chế độ Âm dương / Bóng tối, replay, trình tạo màn, thành tích.
+
+**Chia việc cho nhóm 4 người:**
+
+Tuần 1–2 cả nhóm cùng làm mốc 1, mỗi người một phần:
+
+| Người | Tuần 1–2 (game cơ bản) | Từ tuần 3 |
+|---|---|---|
+| 1 | `GameEngine`, `Snake`, va chạm, unit test. **Chốt interface trong tuần 1** | Các `IGameRule`, trộn chế độ, hai người chung máy |
+| 2 | Sinh mồi, tốc độ, `GameSettings`, chế độ Không viền | Các `IFoodEffect` (mồi đặc biệt); boss nếu làm |
+| 3 | `GameForm` + `BoardControl` (vẽ GDI+, game loop, bàn phím) | Màn hình chọn chế độ, cài đặt, HUD, hiệu ứng, âm thanh |
+| 4 | Menu chính, màn hình thua, bảng điểm cao (JSON) | AI (xong AI Trung bình trong tuần 4), sau đó LAN và sảnh LAN |
+
+## 10. Câu hỏi nhóm cần trả lời
+
+- [x] **Nhóm mấy người, hạn nộp khi nào?** 4 người, nộp khoảng giữa tháng 12/2026.
+- [x] **Làm gì trước?** Game cơ bản trước (mốc 1, mục 9). Boss bổ sung nếu còn thời gian.
+- [x] **Đụng tường thì thua hay đi xuyên?** Tuỳ chế độ: nhóm làm nhiều chế độ chơi (mục 4).
+- [x] **Có những loại mồi nào?** Mồi thường và mồi đặc biệt có chức năng (mục 5).
+- [x] **Chọn mở rộng nào?** AI, hai người chơi và LAN.
+- [ ] **Điểm nhấn chính để thuyết trình là gì?** Chưa xác định. Gợi ý:
+  - *Nhiều chế độ chơi + trộn chế độ:* chắc chắn có, demo nhanh và vui.
+  - *AI Hamilton* có vẽ đường đi: dễ giải thích phần thuật toán.
+  - *LAN:* thể hiện kỹ thuật mạng, nhưng rủi ro khi demo nếu mạng phòng thi chập chờn.
+  - *Chế độ đánh boss:* ấn tượng nhất, nhưng phụ thuộc vào việc có kịp làm hay không.
+- [ ] Chọn những chế độ biến thể nào trong bảng 4.1?
+- [ ] Có làm boss không? Quyết định vào cuối tuần 5 (29/11).
+- [ ] Ngày nộp chính xác là ngày nào? Có buổi báo cáo giữa kỳ không?
