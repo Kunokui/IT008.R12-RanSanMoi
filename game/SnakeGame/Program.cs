@@ -1,4 +1,4 @@
-namespace TienLenMienNam;
+namespace SnakeGame;
 
 static class Program
 {

@@ -1,4 +1,4 @@
-namespace TienLenMienNam;
+namespace SnakeGame;
 
 public partial class Form1 : Form
 {
