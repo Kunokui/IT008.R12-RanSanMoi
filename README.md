@@ -5,7 +5,7 @@
 ## Yêu cầu
 
 - Windows
-- [.NET 8 SDK](https://dotnet.microsoft.com/download) trở lên
+- .NET 10 SDK (cài sẵn cùng Visual Studio 2026)
 - Visual Studio 2026 (workload *.NET desktop development*)
 
 > 📘 **Thành viên mới:** đọc [HUONG_DAN.md](HUONG_DAN.md) để biết cách clone repo, tạo nhánh, commit, push và tạo Pull Request bằng Visual Studio.

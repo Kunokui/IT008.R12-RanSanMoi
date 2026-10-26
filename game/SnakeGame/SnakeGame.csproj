@@ -2,14 +2,12 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SnakeGame</RootNamespace>
     <AssemblyName>SnakeGame</AssemblyName>
-    <!-- Cho phép chạy trên .NET mới hơn nếu máy không có .NET 8 -->
-    <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
 </Project>
