@@ -22,10 +22,10 @@ dotnet run --project game/SnakeGame
 
 | MSSV | Họ tên | Nhiệm vụ |
 |---|---|---|
-| | | **Người 1 – Core:** `GameEngine`, `Snake`, va chạm, các chế độ chơi (`IGameRule`), unit test, review PR |
-| | | **Người 2 – Mồi + LAN:** sinh mồi, `GameSettings`, mồi đặc biệt (`IFoodEffect`), chơi qua LAN, boss (nếu làm) |
-| | | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
-| | | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
+| 25520276 | Nguyễn Hoàng Đạt (nhóm trưởng) | **Người 1 – Core:** `GameEngine`, `Snake`, va chạm, các chế độ chơi (`IGameRule`), unit test, review PR |
+| 25521464 | Trần Công Phước | **Người 2 – Mồi + LAN:** sinh mồi, `GameSettings`, mồi đặc biệt (`IFoodEffect`), chơi qua LAN, boss (nếu làm) |
+| 25520330 | Huỳnh Phúc Đức | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
+| 25520313 | Hồ Huy Doanh | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
 
 **Mốc gần nhất:** thứ 4, 11/11 người 1 push khung `Core`; chủ nhật, 15/11 xong game cơ bản (mốc 1).
 
