@@ -22,4 +22,9 @@ dotnet run --project game/SnakeGame
 
 | MSSV | Họ tên | Nhiệm vụ |
 |---|---|---|
-| | | |
+| | | **Người 1 – Core:** `GameEngine`, `Snake`, va chạm, các chế độ chơi (`IGameRule`), unit test, review PR |
+| | | **Người 2 – Mồi + LAN:** sinh mồi, `GameSettings`, mồi đặc biệt (`IFoodEffect`), chơi qua LAN, boss (nếu làm) |
+| | | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
+| | | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
+
+Chi tiết từng tuần: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md#9-lộ-trình-7-tuần-nộp-khoảng-giữa-tháng-12).

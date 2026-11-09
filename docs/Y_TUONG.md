@@ -264,14 +264,39 @@ Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhi�
 
 **Chia việc cho nhóm 4 người:**
 
-Tuần 1–2 cả nhóm cùng làm mốc 1, mỗi người một phần:
+Mỗi người phụ trách một mảng code riêng. Tuần 1–2 cả nhóm cùng làm mốc 1, mỗi người một phần:
 
-| Người | Tuần 1–2 (game cơ bản) | Từ tuần 3 |
-|---|---|---|
-| 1 | `GameEngine`, `Snake`, va chạm, unit test. **Chốt interface trong tuần 1** | Các `IGameRule`, trộn chế độ, hai người chung máy |
-| 2 | Sinh mồi, tốc độ, `GameSettings`, chế độ Không viền | Các `IFoodEffect` (mồi đặc biệt); boss nếu làm |
-| 3 | `GameForm` + `BoardControl` (vẽ GDI+, game loop, bàn phím) | Màn hình chọn chế độ, cài đặt, HUD, hiệu ứng, âm thanh |
-| 4 | Menu chính, màn hình thua, bảng điểm cao (JSON) | AI (xong AI Trung bình trong tuần 4), sau đó LAN và sảnh LAN |
+| | **Người 1: Core** | **Người 2: Mồi + LAN** | **Người 3: Bàn chơi + UI** | **Người 4: Menu + AI** |
+|---|---|---|---|---|
+| **Phụ trách** | `Core/`, `Modes/`, `Tests/` | `Foods/`, `Network/`, sảnh LAN | `GameForm`, `BoardControl`, HUD, chọn chế độ | `MainMenuForm`, `HighScoreForm`, `AI/` |
+| **Tuần 1–2** | `Snake`, `Grid`, `GameEngine` hỗ trợ nhiều rắn, va chạm (đuôi, đối đầu), `ClassicRule`, unit test. **Chốt interface sớm** | `GameSettings`, sinh mồi từ danh sách ô trống, tốc độ tăng dần, `BorderlessRule` | Vẽ GDI+ có DoubleBuffered, game loop bằng Timer, `ProcessCmdKey` và hàng đợi phím cho từng rắn, tạm dừng | Menu chính, màn hình thua/chơi lại, bảng điểm cao lưu JSON, màn hướng dẫn |
+| **Tuần 3** | Rule Thư giãn, Mọc tường, Mồi độc | Các `IFoodEffect`: Vàng, Tia chớp, Băng, Khiên, Bóng ma, Kéo, Nam châm (tính thời hạn theo tick) | HUD (điểm, hiệu ứng còn lại), điều khiển người 2 bằng WASD | `IController`, `AiController`, `GreedyBot` |
+| **Tuần 4** | Cổng dịch chuyển, trộn chế độ, thứ tự gọi rule, chế độ 2 người phía engine | `LanServer`/`LanClient` (JSON qua TCP), **thử trên 2 máy thật** | Màn hình chọn chế độ (bật/tắt nhiều chế độ, làm mờ chế độ xung đột) | `BfsBot` (kiểm tra còn đường về đuôi), chế độ đấu với máy |
+| **Tuần 5** | Các rule ⭐⭐ (Đảo chiều, Chìa khoá, Bóng tối…) | Sảnh LAN, xử lý mất kết nối | Hiệu ứng (mắt rắn, thân chuyển màu, mồi nhấp nháy), âm thanh, cài đặt | `HamiltonBot` có đường tắt, chế độ "Xem máy chơi" |
+| **Tuần 6** (boss nếu làm) | Phần boss trong engine | `Boss/`, các đòn tấn công | Thanh máu boss, rung màn hình, hạt nổ | Lính boss do AI điều khiển, vẽ đường đi AI |
+| **Tuần 7** | Sửa lỗi, chơi thử chéo, viết phần báo cáo của mình | ← như bên trái | ← như bên trái | ← như bên trái |
+
+👉 **Lý do chuyển LAN sang người 2:** AI và LAN là hai phần nặng và nhiều rủi ro nhất, không nên dồn cho một người. Người 2 làm xong mồi đặc biệt ở tuần 3 thì có thời gian cho LAN ở tuần 4–5, trước khi làm boss.
+
+**Chọn ai làm gì:**
+
+- **Người 1:** người nắm kiến trúc tốt nhất, thường là trưởng nhóm. Kiêm review PR và giữ cho `main` luôn chạy được.
+- **Người 2:** người chịu khó đọc tài liệu và gỡ lỗi mạng, vì LAN là phần rủi ro cao nhất.
+- **Người 3:** người có mắt thẩm mỹ, vì ấn tượng khi demo phụ thuộc nhiều vào phần này.
+- **Người 4:** người khá thuật toán (BFS, chu trình Hamilton). Đây cũng là phần dễ đem ra thuyết trình.
+
+**Phụ thuộc trong tuần 1:** người 1 push khung interface (`GameEngine`, `IGameRule`, `IFoodEffect`, `IController`) càng sớm càng tốt, chậm nhất 30/10. Trong lúc chờ:
+
+- Người 3 vẽ bàn chơi bằng dữ liệu giả (một `List<Point>` cố định).
+- Người 4 làm menu và điểm cao, phần này không cần engine.
+- Người 2 viết phần sinh mồi trên `Grid`.
+
+**Quy tắc tránh conflict:**
+
+- Mỗi Form hoặc UserControl chỉ **người phụ trách** mới sửa file `.Designer.cs`.
+- File dùng chung (`GameEngine`, `GameSettings`) chỉ sửa qua PR và có người 1 duyệt.
+- Mỗi người tự viết unit test cho phần của mình. Tuần 7 chơi thử chéo: người này kiểm tra phần của người kia.
+- Báo cáo: mỗi người viết chương về mảng mình làm, sau đó một người ghép lại. Người 3 quay video demo.
 
 ## 10. Câu hỏi nhóm cần trả lời
 
