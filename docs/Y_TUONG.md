@@ -1,6 +1,6 @@
 # Ý tưởng mở rộng — Game Rắn Săn Mồi
 
-> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời).
+> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời). Kiến thức môn học áp dụng vào đâu xem [mục 11](#11-đối-chiếu-với-kiến-thức-môn-học).
 
 ## 1. Mục tiêu đồ án
 
@@ -161,6 +161,7 @@ Bàn chơi cỡ lớn, boss chiếm một khối nhiều ô (ví dụ 3×3) và 
 - Máy chủ phòng chạy `GameEngine` duy nhất. Máy khách chỉ gửi phím bấm lên và vẽ lại trạng thái nhận về.
 - Mỗi tick, máy chủ gửi **toàn bộ trạng thái** (vị trí rắn, mồi, điểm) cho các máy khách. Bàn chơi nhỏ nên mỗi gói chỉ vài trăm byte, đơn giản hơn nhiều so với đồng bộ từng thay đổi.
 - Dùng `TcpListener`/`TcpClient`, mỗi message là một dòng JSON (`System.Text.Json`).
+- Nhận dữ liệu theo mẫu **producer–consumer** của chương 8: một `Thread` nền (`IsBackground = true`) đọc gói tin và đẩy vào hàng đợi có `lock`; mỗi lần Timer tick thì lấy hết gói tin ra xử lý. Như vậy luồng mạng không bao giờ chạm vào giao diện.
 - **Giới hạn phạm vi:** LAN chỉ hỗ trợ chế độ đối kháng (Cổ điển, Không viền), không cần hỗ trợ chế độ boss.
 
 ## 5. Mồi
@@ -199,10 +200,12 @@ AI được dùng ở nhiều nơi: chế độ đấu với máy, lính của b
 
 Có thể vẽ đường đi AI dự tính lên bàn (bật/tắt bằng một phím) để minh hoạ khi demo.
 
+Chế độ "Xem máy chơi" có thể làm bằng **MDI** (chương 7): mỗi bot chạy trong một cửa sổ con, xếp cạnh nhau để so sánh ba mức AI khi thuyết trình.
+
 ## 7. Giao diện WinForms
 
 - **Cách vẽ:**
-  - **Nên:** tự vẽ bằng GDI+ trên một Panel bật `DoubleBuffered`, xử lý trong `OnPaint`. Mượt, không nháy, dễ làm hiệu ứng.
+  - **Nên:** tự vẽ bằng GDI+ trên một Panel bật `DoubleBuffered`, xử lý trong `OnPaint`. Mượt, không nháy, dễ làm hiệu ứng. `DoubleBuffered` là thuộc tính protected, nên phải viết lớp kế thừa `Panel`.
   - **Không nên:** mỗi đốt rắn là một `PictureBox` hay `Label`. Cách này nháy và chậm khi rắn dài.
 - **Vòng lặp game:**
   - `System.Windows.Forms.Timer` là đủ cho đồ án. Mỗi lần `Tick` gọi `GameEngine.Tick()` rồi `Invalidate()`.
@@ -214,7 +217,7 @@ Có thể vẽ đường đi AI dự tính lên bàn (bật/tắt bằng một p
 - **Hiệu ứng:** đầu rắn có mắt quay theo hướng, thân chuyển màu dần, mồi nhấp nháy, rung màn hình khi trúng đòn boss, hạt nổ khi boss mất máu.
 - **Các màn hình:** menu chính, chọn chế độ, chọn boss, sảnh LAN (tạo phòng / vào phòng), cài đặt, bàn chơi, bảng điểm cao, hướng dẫn.
 - **Trên bàn chơi:** điểm của từng người, độ dài rắn, hiệu ứng đang có và thời gian còn lại, thanh máu boss, số đạn.
-- **Âm thanh:** `SoundPlayer` có sẵn, hoặc NAudio nếu cần phát nhiều âm cùng lúc (nhạc nền + tiếng ăn mồi + tiếng boss).
+- **Âm thanh:** chỉ dùng cái slide chương 5 đã dạy, không cần NAudio. `SoundPlayer` cho tiếng hiệu ứng (ăn mồi, thua), MCI (`mciSendString`) cho nhạc nền. Hai cách chạy độc lập nên phát được cùng lúc.
 - **Tài nguyên:** dùng hình và âm thanh public domain hoặc tự làm. Ghi rõ nguồn để tránh vấn đề bản quyền.
 
 ## 8. Những chỗ dễ vướng
@@ -313,3 +316,43 @@ Mỗi người phụ trách một mảng code riêng. Tuần 1–2 cả nhóm c�
 - [ ] Chọn những chế độ biến thể nào trong bảng 4.1?
 - [ ] Có làm boss không? Quyết định vào cuối tuần 5 (29/11).
 - [ ] Ngày nộp chính xác là ngày nào? Có buổi báo cáo giữa kỳ không?
+
+## 11. Đối chiếu với kiến thức môn học
+
+Đồ án bám theo 8 chương slide của môn (thư mục `Tài liệu-20261009`). Chỉ dùng kiến thức ngoài khi slide không có, và ghi rõ trong báo cáo.
+
+### 11.1. Kiến thức trong slide và chỗ dùng trong game
+
+| Chương | Kiến thức chính | Dùng trong Snake |
+|---|---|---|
+| 1. Tổng quan | Lập trình hướng sự kiện, vòng lặp thông điệp, `Application.Run`, SDI/MDI/Dialog | Giải thích kiến trúc trong báo cáo |
+| 2. C# | interface, abstract/virtual/override, delegate và event theo mẫu `Clock` với `EventArgs` tự tạo, `IComparable`/`IComparer`, `StreamReader`/`StreamWriter`, `Regex`, exception | `IGameRule`/`IFoodEffect`/`IController`; `GameEngine` phát sự kiện `ScoreChanged`/`FoodEaten`/`GameOver` cho form nhận; sắp xếp điểm cao; kiểm tra tên người chơi |
+| 3. GUI | Vòng đời Form, các control chuẩn, `ShowDialog` + `DialogResult`, Anchor/Dock, `ListView` dạng Details, `ErrorProvider` | Màn chọn chế độ và cài đặt mở bằng `ShowDialog`; bảng điểm cao dùng `ListView`; `FormClosing` hỏi xác nhận thoát |
+| 4. Bàn phím, chuột, Timer | `KeyDown`/`KeyEventArgs`, `MouseEventArgs`, `Timer.Tick`/`Interval`/`Start`/`Stop` | Game loop, điều khiển rắn, click ở màn chọn chế độ, tạm dừng |
+| 5. GDI+ | Vẽ trong `OnPaint` rồi `Invalidate()`, double buffer, các loại Brush, `Region`, Transform/`Matrix`, sprite, `SoundPlayer`, MCI | Vẽ bàn chơi; `Region` để biết click vào ô chế độ nào; `RotateTransform` xoay đầu rắn; `LinearGradientBrush` cho thân rắn chuyển màu; âm thanh |
+| 6. Font và String | `Font`, `StringFormat`, `MeasureString` | HUD, chữ "GAME OVER"/"TẠM DỪNG" đặt giữa bàn |
+| 7. MDI | `IsMdiContainer`, `MdiParent`, `LayoutMdi` | Chế độ "Xem máy chơi": mỗi bot (Greedy, BFS, Hamilton) chạy trong một cửa sổ con, xếp cạnh nhau bằng `LayoutMdi(MdiLayout.TileVertical)` |
+| 8. Đa tiến trình | `Thread`, `IsBackground`, `lock`, `Monitor.Wait/Pulse`, producer–consumer với bộ đệm vòng, `ThreadPool` | Luồng nhận dữ liệu LAN đẩy gói tin vào hàng đợi có `lock`, Timer tick lấy ra xử lý |
+
+### 11.2. Kiến thức ngoài slide (ghi rõ trong báo cáo)
+
+- `List<T>`, `Dictionary<K,V>`, lambda: slide chỉ dạy `ArrayList`, `Queue`, `Hashtable`.
+- Lưu điểm cao bằng JSON (`System.Text.Json`): slide chỉ dạy đọc ghi file text bằng `StreamReader`/`StreamWriter`.
+- Mạng: `TcpListener`/`TcpClient`. Slide chỉ nhắc tên namespace `System.Net`.
+- Unit test (xUnit).
+- `ProcessCmdKey`/`IsInputKey`: slide không nói về phím mũi tên. Khi form có control khác đang nhận focus, phím mũi tên sẽ không vào `KeyDown`.
+- `UserControl` và truyền dữ liệu giữa các form (qua constructor hoặc thuộc tính public): slide chỉ nhắc qua.
+
+### 11.3. Code mẫu trong slide không chạy được trên .NET 10
+
+Slide soạn năm 2015 cho .NET Framework, nên một số code mẫu không chép nguyên được:
+
+- `MainMenu`, `MenuItem`, `ContextMenu`, `ToolBar`, `StatusBar`, `DataGrid` đã bị gỡ khỏi WinForms. Thay bằng `MenuStrip`, `ContextMenuStrip`, `ToolStrip`, `StatusStrip`, `DataGridView`.
+- `Thread.Abort`, `Suspend`/`Resume` và `BeginInvoke`/`EndInvoke` của delegate báo lỗi `PlatformNotSupportedException`. Dừng thread bằng cờ `volatile bool` hoặc đóng socket.
+- Ví dụ ở chương 8 cập nhật TextBox thẳng từ luồng khác sẽ báo lỗi cross-thread. Dùng hàng đợi producer–consumer như mục 11.1, hoặc `Control.BeginInvoke`.
+- Vẽ bằng `CreateGraphics()` (chương 4, phần sprite chương 5) làm mất hình khi form vẽ lại. Luôn vẽ trong `OnPaint`.
+- `DoubleBuffered` của `Panel` là thuộc tính protected, nên phải viết lớp kế thừa `Panel` (ví dụ `BoardControl`). Slide chỉ minh hoạ trên Form.
+- Project bật `ImplicitUsings`, nên phải ghi đầy đủ `System.Windows.Forms.Timer`, nếu không sẽ trùng tên với `System.Threading.Timer`.
+- Pen/Brush tạo mới trong `OnPaint` phải bọc `using` hoặc dùng sẵn `Pens.X`/`Brushes.X`. Không được `Dispose` chính `e.Graphics`.
+- Slide đặt tên event là `OnXxx`. Theo chuẩn .NET, event tên `ScoreChanged`, còn `OnScoreChanged` là phương thức `protected virtual` dùng để phát sự kiện. Nên dùng `EventHandler<TEventArgs>` và `?.Invoke(...)`.
+- `lock(this)` nên đổi thành khoá trên một field riêng `private readonly object _sync = new();`.
