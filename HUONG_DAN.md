@@ -46,6 +46,15 @@ Góc trên bên phải Visual Studio, bấm vào biểu tượng tài khoản �
 4. Bấm **Clone**.
 5. Trong **Solution Explorer**, mở `game/SnakeGame.sln`. Nhấn **F5** để thử chạy.
 
+### 1.6. Đặt tên và email cho commit (quan trọng để được tính đóng góp)
+Thầy xem phần đóng góp của từng người trên GitHub. GitHub chỉ tính một commit là của bạn khi **email trong commit trùng với email trong tài khoản GitHub của bạn**. Sai email thì commit vẫn lên repo nhưng không hiện tên bạn trong mục **Contributors**.
+
+1. Trên GitHub: bấm ảnh đại diện → **Settings → Emails**, xem email đang dùng (email trường hoặc email cá nhân đều được).
+2. Trong Visual Studio: menu **Git → Settings → Source Control → Git Global Settings**.
+3. Ô **User name**: họ tên của bạn. Ô **Email**: **đúng email ở bước 1**. Bấm **OK**.
+
+> ⚠️ Ai mượn máy bạn khác để code thì phải đổi lại tên và email trước khi commit, nếu không commit sẽ tính cho chủ máy.
+
 ---
 
 ## 2. Các cửa sổ cần biết trong Visual Studio
@@ -69,14 +78,18 @@ Góc trên bên phải Visual Studio, bấm vào biểu tượng tài khoản �
 1. Bấm tên nhánh ở góc dưới bên phải → **New Branch**
    (hoặc menu **Git → New Branch...**).
 2. Đặt tên theo mẫu `ten-ban/viec-can-lam`, viết **không dấu, không khoảng trắng**. Ví dụ:
-   - `an/menu-chinh`
-   - `binh/di-chuyen-ran`
-   - `chi/luu-diem-cao`
+   - `dat/game-engine`
+   - `phuoc/sinh-moi`
+   - `duc/ve-ban-choi`
+   - `doanh/menu-chinh`
 3. Ô **Based on**: chọn `main`. Tick **Checkout branch**. Bấm **Create**.
 
 ### Bước 3: Code và commit thường xuyên
 1. Code như bình thường. Mỗi khi xong một phần nhỏ và **build chạy được**:
-2. Mở **Git Changes**, viết mô tả ngắn vào ô message, ví dụ: `Thêm nút Bắt đầu vào menu chính`.
+2. Mở **Git Changes**, viết mô tả ngắn **bằng tiếng Việt có dấu**, bắt đầu bằng động từ, nói rõ đã làm gì. Ví dụ:
+   - ✅ `Thêm nút Bắt đầu vào menu chính`
+   - ✅ `Sửa lỗi rắn quay đầu 180° khi bấm nhanh`
+   - ❌ `update`, `sửa`, `abc`: thầy và nhóm đọc lịch sử sẽ không biết bạn đã làm gì.
 3. Bấm **Commit All**.
 
 > 💡 Commit nhỏ và thường xuyên (vài lần mỗi buổi) tốt hơn một commit khổng lồ cuối tuần.
@@ -94,7 +107,8 @@ Lần đầu push một nhánh mới, Visual Studio sẽ tự tạo nhánh đó 
 3. Bấm **Create pull request**, rồi nhắn nhóm vào xem.
 
 ### Bước 6: Gộp (merge) vào `main`
-- Một bạn khác mở PR, xem thử code (tab **Files changed**), nếu ổn thì bấm **Merge pull request → Confirm merge**.
+- **Nhóm trưởng (Đạt) duyệt PR.** PR của Đạt thì một bạn khác duyệt. Người duyệt mở PR, xem code (tab **Files changed**), pull nhánh đó về chạy thử nếu cần. Ổn thì bấm **Merge pull request → Confirm merge**; chưa ổn thì để lại bình luận cho người viết sửa.
+- **Không tự merge PR của mình**, trừ khi đã nhắn nhóm mà quá 1 ngày chưa ai xem.
 - Sau khi merge, bấm **Delete branch** trên GitHub cho gọn.
 - Quay lại **Bước 1** để làm việc tiếp theo.
 
@@ -109,6 +123,22 @@ Lần đầu push một nhánh mới, Visual Studio sẽ tự tạo nhánh đó 
 5. **Không commit file rác.** Các thư mục `bin/`, `obj/`, `.vs/` đã được `.gitignore` tự bỏ qua. Nếu thấy chúng xuất hiện trong Git Changes thì báo nhóm.
 6. **Không đổi tên / di chuyển file của người khác** mà chưa hỏi.
 7. **Ảnh, âm thanh** cho game đặt trong thư mục `game/SnakeGame/Resources/`, dung lượng mỗi file nên dưới 5 MB.
+8. **Ai code phần nào thì người đó tự commit và push** bằng tài khoản của mình. Không gửi code qua Zalo/Messenger để người khác commit hộ, vì như vậy đóng góp sẽ tính cho người commit.
+9. **Không force push lên `main`** và không bấm các nút có chữ *Reset*, *Rebase* trên `main` khi chưa hỏi nhóm trưởng.
+10. **Mỗi PR một việc**, không quá lớn. Hạn chót mỗi tuần: **mở PR trước tối thứ 6**, để nhóm trưởng kịp duyệt và cả nhóm chơi thử bản ghép vào chủ nhật.
+
+### Ai phụ trách thư mục / form nào
+
+Chỉ người phụ trách được sửa file `*.Designer.cs` của form đó. Muốn sửa file của người khác (kể cả sửa lỗi nhỏ) thì nhắn người đó trước. File dùng chung (`GameEngine`, `GameSettings`, các interface) chỉ sửa qua PR có Đạt duyệt.
+
+| Thành viên | Phụ trách |
+|---|---|
+| Nguyễn Hoàng Đạt (nhóm trưởng) | `Core/`, `Modes/`, `Tests/` |
+| Trần Công Phước | `Foods/`, `Network/`, sảnh LAN |
+| Huỳnh Phúc Đức | `GameForm`, `BoardControl`, HUD, màn hình chọn chế độ, âm thanh |
+| Hồ Huy Doanh | `MainMenuForm`, `HighScoreForm`, `AI/` |
+
+Việc từng tuần: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md).
 
 ---
 
@@ -137,6 +167,18 @@ Trong **Git Changes**, chuột phải vào file → **Undo Changes**.
 ### Không thấy code mới của bạn khác
 Kiểm tra: (1) bạn kia đã **Push** chưa, (2) PR đã **Merge** vào `main` chưa, (3) bạn đã chuyển về `main` và **Pull** chưa.
 
+### Đã clone repo trước ngày 9/11/2026
+Ngày 9/11 nhóm trưởng đã sửa lại lịch sử commit trên GitHub, nên bản trên máy bạn không khớp nữa (Pull sẽ báo lỗi hoặc đòi merge lạ). Lúc đó repo mới có tài liệu, nên cách đơn giản nhất:
+
+1. Đóng Visual Studio.
+2. Xoá thư mục repo cũ trên máy.
+3. Clone lại theo mục **1.5**.
+
+Nếu bạn đã lỡ code gì trong thư mục cũ, chép các file đó ra chỗ khác trước khi xoá, rồi chép vào lại sau khi clone.
+
+### Commit hiện tên lạ, hoặc không hiện trong mục Contributors
+Email trong commit không trùng với tài khoản GitHub. Làm lại mục **1.6**. Các commit sau sẽ đúng; commit cũ thì báo nhóm trưởng.
+
 ### Mở solution bị lỗi thiếu .NET / thiếu workload
 Mở **Visual Studio Installer → Modify**, tick **.NET desktop development**, bấm **Modify**.
 
@@ -144,4 +186,4 @@ Mở **Visual Studio Installer → Modify**, tick **.NET desktop development**, 
 
 ## 6. Tóm tắt một dòng
 
-> **Pull `main` → tạo nhánh → code → Commit → Push → tạo Pull Request → nhờ bạn xem → Merge.**
+> **Pull `main` → tạo nhánh → code → Commit → Push → tạo Pull Request → Đạt duyệt → Merge.**
