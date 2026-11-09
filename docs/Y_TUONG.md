@@ -1,6 +1,6 @@
 # Ý tưởng mở rộng — Game Rắn Săn Mồi
 
-> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời). Kiến thức môn học áp dụng vào đâu xem [mục 11](#11-đối-chiếu-với-kiến-thức-môn-học).
+> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10; lịch đã xếp lại ngày 9/11, xem mục 9). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời). Kiến thức môn học áp dụng vào đâu xem [mục 11](#11-đối-chiếu-với-kiến-thức-môn-học).
 
 ## 1. Mục tiêu đồ án
 
@@ -234,7 +234,9 @@ Chế độ "Xem máy chơi" có thể làm bằng **MDI** (chương 7): mỗi b
 
 ## 9. Lộ trình (7 tuần, nộp khoảng giữa tháng 12)
 
-### Mốc 1: game cơ bản (xong trước 8/11)
+> **Cập nhật 9/11:** tới 9/11 repo vẫn chỉ có khung WinForms rỗng, nên mốc 1 dời sang **15/11** (trễ 1 tuần). Lịch và bảng chia việc bên dưới đã xếp lại cho 5 tuần còn lại (9/11 – 13/12). Phần mở rộng mất 1 tuần, nên khả năng cao sẽ bỏ boss; nhóm vẫn chốt vào 29/11.
+
+### Mốc 1: game cơ bản (xong trước 15/11)
 
 Đây là bản **có thể nộp được** nếu mọi thứ phía sau bị trễ. Gồm:
 
@@ -251,12 +253,11 @@ Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhi�
 
 | Tuần | Thời gian | Việc |
 |---|---|---|
-| 1 | 26/10 – 1/11 | Chốt luật, vẽ sơ đồ lớp và sơ đồ trạng thái. Viết khung `Core` (nhiều rắn, các interface). Bản phác giao diện. Chia việc |
-| 2 | 2/11 – 8/11 | **Hoàn thành mốc 1: game cơ bản.** Cả nhóm tập trung vào mốc này |
-| 3 | 9/11 – 15/11 | Mồi đặc biệt. 3–4 chế độ biến thể. Hai người chung máy. AI Dễ |
-| 4 | 16/11 – 22/11 | Thêm chế độ, trộn chế độ. AI Trung bình, đấu với máy. LAN: 2 máy kết nối và chơi được chế độ Cổ điển |
-| 5 | 23/11 – 29/11 | LAN ổn định, sảnh LAN. Màn hình chọn chế độ hoàn chỉnh, âm thanh, hiệu ứng. **Cuối tuần: quyết định có làm boss không** |
-| 6 | 30/11 – 6/12 | Boss (nếu làm) hoặc trau chuốt thêm chế độ/AI. **Cuối tuần 6 ngừng thêm tính năng mới** |
+| 1–2 | 26/10 – 8/11 | ~~Chốt luật, khung `Core`, mốc 1~~ — chưa làm, dồn sang tuần 3 |
+| 3 | 9/11 – 15/11 | **Chốt interface (thứ 4, 11/11) và hoàn thành mốc 1: game cơ bản.** Cả nhóm tập trung vào mốc này |
+| 4 | 16/11 – 22/11 | Mồi đặc biệt. Thêm 3 chế độ ⭐. Hai người chung máy. AI Dễ. LAN: thử gửi nhận dữ liệu trên 2 máy thật |
+| 5 | 23/11 – 29/11 | Cổng dịch chuyển, trộn chế độ. AI Trung bình, đấu với máy. LAN chơi được chế độ Cổ điển. Màn hình chọn chế độ. **Cuối tuần: quyết định có làm boss không** |
+| 6 | 30/11 – 6/12 | LAN ổn định, sảnh LAN. Hiệu ứng, âm thanh. AI Hamilton, chế độ ⭐⭐ (hoặc boss nếu làm). **Cuối tuần 6 ngừng thêm tính năng mới** |
 | 7 | 7/12 – 13/12 | Chỉ sửa lỗi, chơi thử chéo giữa các thành viên, viết báo cáo, quay video demo. Nộp khoảng 15/12 |
 
 **Thứ tự ưu tiên** (nếu trễ hạn thì cắt từ dưới lên):
@@ -267,19 +268,28 @@ Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhi�
 
 **Chia việc cho nhóm 4 người:**
 
-Mỗi người phụ trách một mảng code riêng. Tuần 1–2 cả nhóm cùng làm mốc 1, mỗi người một phần:
+Mỗi người phụ trách một mảng code riêng. Tuần 3 cả nhóm cùng làm mốc 1, mỗi người một phần:
 
 | | **Người 1: Core** | **Người 2: Mồi + LAN** | **Người 3: Bàn chơi + UI** | **Người 4: Menu + AI** |
 |---|---|---|---|---|
-| **Phụ trách** | `Core/`, `Modes/`, `Tests/` | `Foods/`, `Network/`, sảnh LAN | `GameForm`, `BoardControl`, HUD, chọn chế độ | `MainMenuForm`, `HighScoreForm`, `AI/` |
-| **Tuần 1–2** | `Snake`, `Grid`, `GameEngine` hỗ trợ nhiều rắn, va chạm (đuôi, đối đầu), `ClassicRule`, unit test. **Chốt interface sớm** | `GameSettings`, sinh mồi từ danh sách ô trống, tốc độ tăng dần, `BorderlessRule` | Vẽ GDI+ có DoubleBuffered, game loop bằng Timer, `ProcessCmdKey` và hàng đợi phím cho từng rắn, tạm dừng | Menu chính, màn hình thua/chơi lại, bảng điểm cao lưu JSON, màn hướng dẫn |
-| **Tuần 3** | Rule Thư giãn, Mọc tường, Mồi độc | Các `IFoodEffect`: Vàng, Tia chớp, Băng, Khiên, Bóng ma, Kéo, Nam châm (tính thời hạn theo tick) | HUD (điểm, hiệu ứng còn lại), điều khiển người 2 bằng WASD | `IController`, `AiController`, `GreedyBot` |
-| **Tuần 4** | Cổng dịch chuyển, trộn chế độ, thứ tự gọi rule, chế độ 2 người phía engine | `LanServer`/`LanClient` (JSON qua TCP), **thử trên 2 máy thật** | Màn hình chọn chế độ (bật/tắt nhiều chế độ, làm mờ chế độ xung đột) | `BfsBot` (kiểm tra còn đường về đuôi), chế độ đấu với máy |
-| **Tuần 5** | Các rule ⭐⭐ (Đảo chiều, Chìa khoá, Bóng tối…) | Sảnh LAN, xử lý mất kết nối | Hiệu ứng (mắt rắn, thân chuyển màu, mồi nhấp nháy), âm thanh, cài đặt | `HamiltonBot` có đường tắt, chế độ "Xem máy chơi" |
-| **Tuần 6** (boss nếu làm) | Phần boss trong engine | `Boss/`, các đòn tấn công | Thanh máu boss, rung màn hình, hạt nổ | Lính boss do AI điều khiển, vẽ đường đi AI |
-| **Tuần 7** | Sửa lỗi, chơi thử chéo, viết phần báo cáo của mình | ← như bên trái | ← như bên trái | ← như bên trái |
+| **Phụ trách** | `Core/`, `Modes/`, `Tests/` | `Foods/`, `Network/`, sảnh LAN | `GameForm`, `BoardControl`, HUD, chọn chế độ, âm thanh | `MainMenuForm`, `HighScoreForm`, `AI/` |
+| **Tuần 3** (mốc 1) | Tạo cấu trúc thư mục và project `Tests`. `Snake`, `Grid`, `GameEngine` hỗ trợ nhiều rắn, va chạm (đuôi, đối đầu), `ClassicRule`, unit test. **Push interface trước thứ 4, 11/11** | `GameSettings`, sinh mồi từ danh sách ô trống, tốc độ tăng dần, `BorderlessRule` | `GameForm` + `BoardControl`: vẽ GDI+ có DoubleBuffered, game loop bằng Timer, `ProcessCmdKey` và hàng đợi phím cho từng rắn, tạm dừng | Menu chính (thay `Form1` trong `Program.cs`), màn hình thua/chơi lại, bảng điểm cao lưu JSON, màn hướng dẫn |
+| **Tuần 4** | Rule Thư giãn, Mọc tường, Mồi độc. Engine cho 2 rắn: đụng nhau, đối đầu, cùng vào một ô | `IFoodEffect`: Vàng, Tia chớp, Băng, Khiên, Bóng ma (tính thời hạn theo tick). Chương trình thử TCP gửi/nhận JSON, **chạy trên 2 máy thật** | HUD (điểm, hiệu ứng còn lại), điều khiển người 2 bằng WASD, màn kết quả 2 người | `AiController`, `GreedyBot` |
+| **Tuần 5** | Cổng dịch chuyển, trộn chế độ, thứ tự gọi rule, danh sách chế độ xung đột | `LanServer`/`LanClient` ghép với engine, chơi được Cổ điển qua 2 máy. Mồi Kéo, Nam châm | Màn hình chọn chế độ (bật/tắt nhiều chế độ, làm mờ chế độ xung đột), cài đặt | `BfsBot` (kiểm tra còn đường về đuôi), chế độ đấu với máy (1–3 bot) |
+| **Tuần 6** | Các rule ⭐⭐ (Đảo chiều, Chìa khoá, Bóng tối…) | Sảnh LAN (tạo/vào phòng), xử lý mất kết nối | Hiệu ứng (mắt rắn, thân chuyển màu, mồi nhấp nháy), âm thanh | `HamiltonBot` có đường tắt, chế độ "Xem máy chơi" (MDI), vẽ đường đi AI |
+| **Tuần 7** | Sửa lỗi, chơi thử chéo, viết phần báo cáo của mình, ghép báo cáo | ← như bên trái | ← như bên trái, quay video demo | ← như bên trái |
 
-👉 **Lý do chuyển LAN sang người 2:** AI và LAN là hai phần nặng và nhiều rủi ro nhất, không nên dồn cho một người. Người 2 làm xong mồi đặc biệt ở tuần 3 thì có thời gian cho LAN ở tuần 4–5, trước khi làm boss.
+**Nếu 29/11 quyết định làm boss:** tuần 6 bỏ các việc ⭐⭐, Hamilton và hiệu ứng phụ, chia lại như sau: người 1 phần boss trong engine, người 2 `Boss/` và các đòn tấn công (sảnh LAN vẫn giữ), người 3 thanh máu boss và rung màn hình, người 4 lính boss do AI điều khiển.
+
+👉 **Lý do chuyển LAN sang người 2:** AI và LAN là hai phần nặng và nhiều rủi ro nhất, không nên dồn cho một người. Người 2 làm mồi đặc biệt song song với bản thử TCP ở tuần 4, nên tuần 5–6 tập trung hoàn toàn cho LAN.
+
+**Việc cụ thể tuần này (9/11 – 15/11):**
+
+- [ ] **Thứ 3, 10/11** — cả nhóm họp 30 phút: chọn ai là người 1–4, điền MSSV và họ tên vào `README.md`, chốt tên lớp và chữ ký interface theo mục 3.
+- [ ] **Thứ 4, 11/11** — người 1 push khung `Core` lên `main`: `Point`, `Direction`, `Grid`, `Snake`, `GameEngine` (có `Tick()` và các event `ScoreChanged`/`FoodEaten`/`GameOver`), `GameState`, `IGameRule`, `IFoodEffect`, `IController`, `GameSettings` để trống cho người 2 điền. Code có thể chưa chạy, nhưng tên và chữ ký phải cố định.
+- [ ] **Từ 9/11, không cần chờ người 1:** người 3 vẽ bàn chơi bằng `List<Point>` giả, người 4 làm menu và điểm cao, người 2 viết sinh mồi trên `Grid`.
+- [ ] **Thứ 6, 13/11** — mỗi người mở Pull Request phần mốc 1 của mình. Người 1 duyệt và merge.
+- [ ] **Chủ nhật, 15/11** — cả nhóm pull `main`, chơi thử trên máy mình. Chơi được Cổ điển và Không viền, thua thì chơi lại, điểm cao lưu được là **xong mốc 1**.
 
 **Chọn ai làm gì:**
 
@@ -288,7 +298,7 @@ Mỗi người phụ trách một mảng code riêng. Tuần 1–2 cả nhóm c�
 - **Người 3:** người có mắt thẩm mỹ, vì ấn tượng khi demo phụ thuộc nhiều vào phần này.
 - **Người 4:** người khá thuật toán (BFS, chu trình Hamilton). Đây cũng là phần dễ đem ra thuyết trình.
 
-**Phụ thuộc trong tuần 1:** người 1 push khung interface (`GameEngine`, `IGameRule`, `IFoodEffect`, `IController`) càng sớm càng tốt, chậm nhất 30/10. Trong lúc chờ:
+**Phụ thuộc trong tuần 3:** người 1 push khung interface (`GameEngine`, `IGameRule`, `IFoodEffect`, `IController`) càng sớm càng tốt, chậm nhất thứ 4, 11/11. Trong lúc chờ:
 
 - Người 3 vẽ bàn chơi bằng dữ liệu giả (một `List<Point>` cố định).
 - Người 4 làm menu và điểm cao, phần này không cần engine.

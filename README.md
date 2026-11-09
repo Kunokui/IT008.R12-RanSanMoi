@@ -27,4 +27,6 @@ dotnet run --project game/SnakeGame
 | | | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
 | | | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
 
-Chi tiết từng tuần: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md#9-lộ-trình-7-tuần-nộp-khoảng-giữa-tháng-12).
+**Mốc gần nhất:** thứ 4, 11/11 người 1 push khung `Core`; chủ nhật, 15/11 xong game cơ bản (mốc 1).
+
+Chi tiết từng tuần và việc cụ thể tuần này: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md#9-lộ-trình-7-tuần-nộp-khoảng-giữa-tháng-12).
