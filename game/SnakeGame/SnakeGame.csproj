@@ -10,4 +10,9 @@
     <AssemblyName>SnakeGame</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Cho project test dùng được các thành viên internal của Core -->
+    <InternalsVisibleTo Include="SnakeGame.Tests" />
+  </ItemGroup>
+
 </Project>
