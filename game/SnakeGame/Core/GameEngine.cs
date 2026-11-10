@@ -131,7 +131,115 @@ public class GameEngine
         Start();
         TickCount++;
 
-        // TODO (#1 phần 2): di chuyển, va chạm, ăn mồi.
+        // Chỉ rắn còn sống lúc đầu tick mới di chuyển. Rắn chết không còn là chướng ngại.
+        var moving = _snakes.FindAll(s => s.IsAlive);
+
+        // 1. Đổi hướng theo controller (bỏ qua lệnh quay đầu 180°) và tính ô đầu mới.
+        foreach (var snake in moving)
+        {
+            var wanted = snake.Controller?.GetDirection(this, snake);
+            if (wanted is Direction direction && direction != snake.Direction.Opposite())
+            {
+                snake.Direction = direction;
+            }
+
+            snake.NextHead = snake.Head.Move(snake.Direction);
+        }
+
+        // 2. Đụng tường. Xử lý trước vì rule (ví dụ Không viền) có thể đưa đầu sang chỗ khác.
+        foreach (var snake in moving)
+        {
+            if (Grid.Contains(snake.NextHead))
+            {
+                continue;
+            }
+
+            HandleCollision(snake, new Collision(CollisionType.Wall, snake.NextHead));
+
+            // Rule nhận xử lý nhưng đầu vẫn ở ngoài bàn thì cũng tính là chết.
+            if (snake.IsAlive && !Grid.Contains(snake.NextHead))
+            {
+                KillSnake(snake);
+            }
+        }
+
+        moving.RemoveAll(s => !s.IsAlive);
+
+        // 3. Rắn nào sắp ăn mồi. Ăn mồi (hoặc còn đốt chờ mọc) thì đuôi đứng yên ở tick này.
+        var eaten = new Dictionary<Snake, Food>();
+        foreach (var snake in moving)
+        {
+            var food = FoodAt(snake.NextHead);
+            if (food is not null)
+            {
+                eaten[snake] = food;
+            }
+        }
+
+        bool KeepsTail(Snake s) => s.PendingGrowth > 0 || (eaten.TryGetValue(s, out var f) && f.Growth > 0);
+
+        // 4. Va chạm thân và đầu. Tìm hết trước rồi mới xử lý, để mọi rắn được xét như di chuyển cùng lúc.
+        var collisions = new List<(Snake Snake, Collision Collision)>();
+        foreach (var snake in moving)
+        {
+            var collision = FindBodyCollision(snake, moving, KeepsTail);
+            if (collision is not null)
+            {
+                collisions.Add((snake, collision));
+            }
+        }
+
+        foreach (var (snake, collision) in collisions)
+        {
+            HandleCollision(snake, collision);
+        }
+
+        // 5. Rắn còn sống di chuyển.
+        foreach (var snake in moving)
+        {
+            if (!snake.IsAlive)
+            {
+                continue;
+            }
+
+            if (eaten.TryGetValue(snake, out var food))
+            {
+                snake.Grow(food.Growth);
+            }
+
+            snake.MoveTo(snake.NextHead);
+        }
+
+        // 6. Ăn mồi. Hai rắn cùng lao vào một mồi thì đã chết vì đâm đầu ở bước 4.
+        foreach (var (snake, food) in eaten)
+        {
+            if (!snake.IsAlive || !Foods.Remove(food))
+            {
+                continue;
+            }
+
+            if (food.Points != 0)
+            {
+                AddScore(snake, food.Points);
+            }
+
+            food.Effect?.Apply(this, snake, food);
+            OnFoodEaten(new FoodEatenEventArgs(snake, food));
+            foreach (var rule in Rules)
+            {
+                rule.OnFoodEaten(this, snake, food);
+            }
+        }
+
+        RefillFoods();
+
+        foreach (var rule in Rules)
+        {
+            rule.OnTick(this);
+        }
+
+        // 7. Hết ván: chơi một mình thì khi rắn chết; nhiều rắn thì khi chỉ còn tối đa một con.
+        CheckGameOver();
     }
 
     /// <summary>Mồi ở ô <paramref name="point"/>, hoặc null nếu ô trống.</summary>
@@ -169,6 +277,89 @@ public class GameEngine
     protected virtual void OnFoodEaten(FoodEatenEventArgs e) => FoodEaten?.Invoke(this, e);
 
     protected virtual void OnGameOver(GameOverEventArgs e) => GameOver?.Invoke(this, e);
+
+    // Hỏi các rule theo thứ tự; không rule nào nhận xử lý thì rắn chết.
+    private void HandleCollision(Snake snake, Collision collision)
+    {
+        foreach (var rule in Rules)
+        {
+            if (rule.OnCollision(this, snake, collision))
+            {
+                return;
+            }
+        }
+
+        KillSnake(snake);
+    }
+
+    // Va chạm của snake khi đầu đi vào NextHead, so với vị trí sau khi di chuyển của mọi rắn trong moving.
+    private static Collision? FindBodyCollision(Snake snake, List<Snake> moving, Func<Snake, bool> keepsTail)
+    {
+        var head = snake.NextHead;
+
+        // Hai đầu cùng vào một ô, hoặc hai rắn đổi chỗ đầu cho nhau.
+        foreach (var other in moving)
+        {
+            if (other == snake)
+            {
+                continue;
+            }
+
+            if (other.NextHead == head || (other.NextHead == snake.Head && head == other.Head))
+            {
+                return new Collision(CollisionType.HeadOn, head, other);
+            }
+        }
+
+        if (BodyAfterMoveContains(snake, head, keepsTail(snake)))
+        {
+            return new Collision(CollisionType.Self, head);
+        }
+
+        foreach (var other in moving)
+        {
+            if (other != snake && BodyAfterMoveContains(other, head, keepsTail(other)))
+            {
+                return new Collision(CollisionType.OtherBody, head, other);
+            }
+        }
+
+        return null;
+    }
+
+    // Thân của rắn sau khi di chuyển, không tính đầu mới: các đốt cũ, bỏ đuôi nếu đuôi dời đi.
+    // Nhờ vậy đi vào ô đuôi cũ ở tick không ăn mồi là hợp lệ.
+    private static bool BodyAfterMoveContains(Snake snake, Point point, bool keepsTail)
+    {
+        int count = keepsTail ? snake.Length : snake.Length - 1;
+        for (int i = 0; i < count; i++)
+        {
+            if (snake.Body[i] == point)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void CheckGameOver()
+    {
+        if (State == GameState.GameOver || _snakes.Count == 0)
+        {
+            return;
+        }
+
+        var alive = _snakes.FindAll(s => s.IsAlive);
+        if (alive.Count == 0)
+        {
+            EndGame();
+        }
+        else if (_snakes.Count > 1 && alive.Count == 1)
+        {
+            EndGame(alive[0]);
+        }
+    }
 
     /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn.</summary>
     private void RefillFoods()
