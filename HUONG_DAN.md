@@ -8,7 +8,7 @@ Tài liệu này dành cho các thành viên chưa quen GitHub. Tất cả thao 
 
 | Từ | Nghĩa dễ hiểu |
 |---|---|
-| **Repository (repo)** | Thư mục dự án được lưu trên GitHub. Repo của nhóm: https://github.com/Kunokui/IT008.R12 |
+| **Repository (repo)** | Thư mục dự án được lưu trên GitHub. Repo của nhóm: https://github.com/Kunokui/IT008.R12-RanSanMoi |
 | **Clone** | Tải repo về máy lần đầu |
 | **Commit** | "Chụp" lại các thay đổi của mình kèm một dòng mô tả. Commit chỉ nằm trên máy mình |
 | **Push** | Đẩy các commit từ máy mình lên GitHub |
@@ -41,7 +41,7 @@ Góc trên bên phải Visual Studio, bấm vào biểu tượng tài khoản �
 ### 1.5. Clone repo về máy
 1. Mở Visual Studio → ở màn hình bắt đầu chọn **Clone a repository**
    (hoặc menu **Git → Clone Repository...**).
-2. Ô **Repository location**: dán `https://github.com/Kunokui/IT008.R12.git`
+2. Ô **Repository location**: dán `https://github.com/Kunokui/IT008.R12-RanSanMoi.git`
 3. Ô **Path**: chọn nơi lưu trên máy (tránh để trong thư mục OneDrive/Google Drive).
 4. Bấm **Clone**.
 5. Trong **Solution Explorer**, mở `game/SnakeGame.sln`. Nhấn **F5** để thử chạy.
@@ -101,7 +101,7 @@ Lần đầu push một nhánh mới, Visual Studio sẽ tự tạo nhánh đó 
 > 💡 Nên push cuối mỗi buổi làm, kể cả khi chưa xong, để code được lưu trên GitHub (lỡ hỏng máy cũng không mất).
 
 ### Bước 5: Tạo Pull Request khi làm xong
-1. Vào https://github.com/Kunokui/IT008.R12. GitHub sẽ hiện thanh vàng có nút **Compare & pull request**. Bấm vào đó.
+1. Vào https://github.com/Kunokui/IT008.R12-RanSanMoi. GitHub sẽ hiện thanh vàng có nút **Compare & pull request**. Bấm vào đó.
    (Nếu không thấy: tab **Pull requests → New pull request**, chọn `base: main` ← `compare: nhánh-của-bạn`.)
 2. Viết tiêu đề và mô tả mình đã làm gì, có ảnh chụp màn hình càng tốt.
 3. Bấm **Create pull request**, rồi nhắn nhóm vào xem.
