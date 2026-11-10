@@ -27,6 +27,6 @@ dotnet run --project game/SnakeGame
 | 25520330 | Huỳnh Phúc Đức | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
 | 25520313 | Hồ Huy Doanh | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
 
-**Mốc gần nhất:** thứ 4, 11/11 người 1 push khung `Core`; chủ nhật, 15/11 xong game cơ bản (mốc 1).
+**Mốc gần nhất:** hết chủ nhật, 15/11 mỗi người mở PR phần game cơ bản (mốc 1). Hạn của mọi issue là cuối tuần (chủ nhật).
 
 Chi tiết từng tuần và việc cụ thể tuần này: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md#9-lộ-trình-7-tuần-nộp-khoảng-giữa-tháng-12).

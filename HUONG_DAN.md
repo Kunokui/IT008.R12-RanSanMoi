@@ -125,7 +125,7 @@ Lần đầu push một nhánh mới, Visual Studio sẽ tự tạo nhánh đó 
 7. **Ảnh, âm thanh** cho game đặt trong thư mục `game/SnakeGame/Resources/`, dung lượng mỗi file nên dưới 5 MB.
 8. **Ai code phần nào thì người đó tự commit và push** bằng tài khoản của mình. Không gửi code qua Zalo/Messenger để người khác commit hộ, vì như vậy đóng góp sẽ tính cho người commit.
 9. **Không force push lên `main`** và không bấm các nút có chữ *Reset*, *Rebase* trên `main` khi chưa hỏi nhóm trưởng.
-10. **Mỗi PR một việc**, không quá lớn. Hạn chót mỗi tuần: **mở PR trước tối thứ 6**, để nhóm trưởng kịp duyệt và cả nhóm chơi thử bản ghép vào chủ nhật.
+10. **Mỗi PR một việc**, không quá lớn. Hạn của mọi issue là **cuối tuần**: mở PR trước **hết chủ nhật**. Thứ 2 tuần sau nhóm trưởng duyệt, merge, rồi cả nhóm chơi thử bản ghép.
 
 ### Ai phụ trách thư mục / form nào
 
