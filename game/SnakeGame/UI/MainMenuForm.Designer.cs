@@ -33,6 +33,12 @@
             HighScorebtt = new Button();
             Guidebtt = new Button();
             Exitbtt = new Button();
+            cboMapSize = new ComboBox();
+            lbMapSize = new Label();
+            lbSpeed = new Label();
+            cboSpeed = new ComboBox();
+            lbMode = new Label();
+            cboMode = new ComboBox();
             SuspendLayout();
             // 
             // Playbtt
@@ -85,11 +91,80 @@
             Exitbtt.Text = "Thoát";
             Exitbtt.UseVisualStyleBackColor = true;
             // 
+            // cboMapSize
+            // 
+            cboMapSize.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMapSize.Font = new Font("Segoe UI", 14F);
+            cboMapSize.FormattingEnabled = true;
+            cboMapSize.Items.AddRange(new object[] { "Nhỏ", "Vừa", "Lớn" });
+            cboMapSize.Location = new Point(80, 200);
+            cboMapSize.Name = "cboMapSize";
+            cboMapSize.Size = new Size(258, 46);
+            cboMapSize.TabIndex = 6;
+            // 
+            // lbMapSize
+            // 
+            lbMapSize.AutoSize = true;
+            lbMapSize.Font = new Font("Segoe UI", 12F);
+            lbMapSize.Location = new Point(149, 165);
+            lbMapSize.Name = "lbMapSize";
+            lbMapSize.Size = new Size(125, 32);
+            lbMapSize.TabIndex = 7;
+            lbMapSize.Text = "Cỡ bản đồ";
+            // 
+            // lbSpeed
+            // 
+            lbSpeed.AutoSize = true;
+            lbSpeed.Font = new Font("Segoe UI", 12F);
+            lbSpeed.Location = new Point(171, 332);
+            lbSpeed.Name = "lbSpeed";
+            lbSpeed.Size = new Size(87, 32);
+            lbSpeed.TabIndex = 9;
+            lbSpeed.Text = "Tốc độ";
+            // 
+            // cboSpeed
+            // 
+            cboSpeed.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSpeed.Font = new Font("Segoe UI", 14F);
+            cboSpeed.FormattingEnabled = true;
+            cboSpeed.Items.AddRange(new object[] { "Chậm", "Vừa", "Nhanh" });
+            cboSpeed.Location = new Point(80, 367);
+            cboSpeed.Name = "cboSpeed";
+            cboSpeed.Size = new Size(258, 46);
+            cboSpeed.TabIndex = 8;
+            // 
+            // lbMode
+            // 
+            lbMode.AutoSize = true;
+            lbMode.Font = new Font("Segoe UI", 12F);
+            lbMode.Location = new Point(831, 165);
+            lbMode.Name = "lbMode";
+            lbMode.Size = new Size(91, 32);
+            lbMode.TabIndex = 11;
+            lbMode.Text = "Chế độ";
+            // 
+            // cboMode
+            // 
+            cboMode.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMode.Font = new Font("Segoe UI", 14F);
+            cboMode.FormattingEnabled = true;
+            cboMode.Items.AddRange(new object[] { "Cổ điển", "Không viền" });
+            cboMode.Location = new Point(748, 200);
+            cboMode.Name = "cboMode";
+            cboMode.Size = new Size(258, 46);
+            cboMode.TabIndex = 10;
+            // 
             // MainMenuForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1078, 594);
+            Controls.Add(lbMode);
+            Controls.Add(cboMode);
+            Controls.Add(lbSpeed);
+            Controls.Add(cboSpeed);
+            Controls.Add(lbMapSize);
+            Controls.Add(cboMapSize);
             Controls.Add(Exitbtt);
             Controls.Add(Guidebtt);
             Controls.Add(HighScorebtt);
@@ -98,6 +173,7 @@
             Name = "MainMenuForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "MainMenuForm";
+            Load += MainMenuForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
@@ -109,5 +185,11 @@
         private Button HighScorebtt;
         private Button Guidebtt;
         private Button Exitbtt;
+        private ComboBox cboMapSize;
+        private Label lbMapSize;
+        private Label lbSpeed;
+        private ComboBox cboSpeed;
+        private Label lbMode;
+        private ComboBox cboMode;
     }
 }

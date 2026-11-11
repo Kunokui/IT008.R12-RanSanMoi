@@ -13,6 +13,15 @@ namespace SnakeGame.UI
         public MainMenuForm()
         {
             InitializeComponent();
+            // Tùy chọn mặc định khi chơi
+            cboMapSize.SelectedIndex = 1;
+            cboSpeed.SelectedIndex = 1;
+            cboMode.SelectedIndex = 0;
+        }
+
+        private void MainMenuForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
