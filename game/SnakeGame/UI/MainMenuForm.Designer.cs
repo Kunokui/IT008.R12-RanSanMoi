@@ -50,6 +50,7 @@
             Playbtt.TabIndex = 0;
             Playbtt.Text = "Chơi";
             Playbtt.UseVisualStyleBackColor = true;
+            Playbtt.Click += Playbtt_Click;
             // 
             // TieuDetxt
             // 

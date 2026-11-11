@@ -5,6 +5,8 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using SnakeGame.Core.Modes;
+using SnakeGame.Core;
 
 namespace SnakeGame.UI
 {
@@ -13,7 +15,7 @@ namespace SnakeGame.UI
         public MainMenuForm()
         {
             InitializeComponent();
-            // Tùy chọn mặc định khi chơi
+            // Tùy chọn mặc định combobox khi chơi
             cboMapSize.SelectedIndex = 1;
             cboSpeed.SelectedIndex = 1;
             cboMode.SelectedIndex = 0;
@@ -22,6 +24,11 @@ namespace SnakeGame.UI
         private void MainMenuForm_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void Playbtt_Click(object sender, EventArgs e)
+        {
+            // Đợi Phước và Đức làm xong hàm GameSetting và GameForm
         }
     }
 }
