@@ -88,6 +88,7 @@
             PlayAgainbtt.TabIndex = 4;
             PlayAgainbtt.Text = "Chơi lại";
             PlayAgainbtt.UseVisualStyleBackColor = true;
+            PlayAgainbtt.Click += PlayAgainbtt_Click;
             // 
             // Menubtt
             // 
@@ -98,6 +99,7 @@
             Menubtt.TabIndex = 5;
             Menubtt.Text = "Về Menu";
             Menubtt.UseVisualStyleBackColor = true;
+            Menubtt.Click += Menubtt_Click;
             // 
             // ScoreNumber
             // 
