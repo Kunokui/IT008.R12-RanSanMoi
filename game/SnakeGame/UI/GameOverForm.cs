@@ -4,7 +4,9 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace SnakeGame.UI
 {
@@ -23,6 +25,20 @@ namespace SnakeGame.UI
         private void GameOverForm_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void Savebtt_Click(object sender, EventArgs e)
+        {
+            // Kiểm tra tên bằng regex
+            string name = InputName.Text;
+
+            if (!Regex.IsMatch(name, @"^[\p{L}\p{N}_\s]{1,20}$"))
+            {
+                errorProvider1.SetError(InputName, "Tên từ 1-20 ký tự, không chứa ký tự đặc biệt!");
+                return;
+            }
+
+            //Lưu điểm
         }
     }
 }
