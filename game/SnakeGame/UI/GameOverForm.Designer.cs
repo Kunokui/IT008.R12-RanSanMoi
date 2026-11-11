@@ -31,9 +31,10 @@
             lbGameOver = new Label();
             lbScore = new Label();
             lbNamePlayer = new Label();
-            textBox1 = new TextBox();
+            InputName = new TextBox();
             PlayAgainbtt = new Button();
             Menubtt = new Button();
+            ScoreNumber = new Label();
             SuspendLayout();
             // 
             // lbGameOver
@@ -66,13 +67,13 @@
             lbNamePlayer.TabIndex = 2;
             lbNamePlayer.Text = "Tên người chơi";
             // 
-            // textBox1
+            // InputName
             // 
-            textBox1.Font = new Font("Segoe UI", 16F);
-            textBox1.Location = new Point(275, 208);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(459, 50);
-            textBox1.TabIndex = 3;
+            InputName.Font = new Font("Segoe UI", 16F);
+            InputName.Location = new Point(275, 208);
+            InputName.Name = "InputName";
+            InputName.Size = new Size(459, 50);
+            InputName.TabIndex = 3;
             // 
             // PlayAgainbtt
             // 
@@ -94,20 +95,32 @@
             Menubtt.Text = "Về Menu";
             Menubtt.UseVisualStyleBackColor = true;
             // 
+            // ScoreNumber
+            // 
+            ScoreNumber.AutoSize = true;
+            ScoreNumber.Font = new Font("Segoe UI", 16F);
+            ScoreNumber.Location = new Point(386, 111);
+            ScoreNumber.Name = "ScoreNumber";
+            ScoreNumber.Size = new Size(37, 45);
+            ScoreNumber.TabIndex = 6;
+            ScoreNumber.Text = "0";
+            // 
             // GameOverForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(ScoreNumber);
             Controls.Add(Menubtt);
             Controls.Add(PlayAgainbtt);
-            Controls.Add(textBox1);
+            Controls.Add(InputName);
             Controls.Add(lbNamePlayer);
             Controls.Add(lbScore);
             Controls.Add(lbGameOver);
             Name = "GameOverForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "GameOverForm";
+            Load += GameOverForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
@@ -117,8 +130,9 @@
         private Label lbGameOver;
         private Label lbScore;
         private Label lbNamePlayer;
-        private TextBox textBox1;
+        private TextBox InputName;
         private Button PlayAgainbtt;
         private Button Menubtt;
+        private Label ScoreNumber;
     }
 }
