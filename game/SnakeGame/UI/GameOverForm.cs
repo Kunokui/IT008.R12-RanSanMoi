@@ -21,6 +21,17 @@ namespace SnakeGame.UI
             ScoreNumber.Text = Score.ToString();
         }
 
+        private void GoiLaiMenuForm() 
+        {
+            foreach (Form from in Application.OpenForms)
+            {
+                if (from is MainMenuForm)
+                {
+                    from.Show();
+                    break;
+                }
+            }
+        }
         private void GameOverForm_Load(object sender, EventArgs e)
         {
 
@@ -43,19 +54,15 @@ namespace SnakeGame.UI
 
         private void PlayAgainbtt_Click(object sender, EventArgs e)
         {
-            // Chờ gameform hoàn thành
+            this.DialogResult = DialogResult.OK;
+            GoiLaiMenuForm();
+            this.Close();
+
         }
 
         private void Menubtt_Click(object sender, EventArgs e)
         {
-            foreach (Form from in Application.OpenForms)
-            {
-                if (from is MainMenuForm)
-                {
-                    from.Show();
-                    break;
-                }
-            }
+            GoiLaiMenuForm();
 
             this.Close();
         }

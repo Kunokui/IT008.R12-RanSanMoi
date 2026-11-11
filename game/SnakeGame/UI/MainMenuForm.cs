@@ -29,6 +29,15 @@ namespace SnakeGame.UI
         private void Playbtt_Click(object sender, EventArgs e)
         {
             // Đợi Phước và Đức làm xong hàm GameSetting và GameForm
+            this.Hide();
+
+            GameOverForm gameover = new GameOverForm(100);
+            DialogResult KQ = gameover.ShowDialog();
+
+            if (KQ == DialogResult.OK)
+            {
+                MessageBox.Show("Chơi lại");
+            }
         }
     }
 }
