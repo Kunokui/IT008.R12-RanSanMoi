@@ -39,6 +39,12 @@ namespace SnakeGame.UI
 
         private void Savebtt_Click(object sender, EventArgs e)
         {
+            if (SoLanLuu <= 0)
+            {
+                MessageBox.Show("Bạn đã lưu điểm cho ván này rồi!", "Thông báo");
+                return;
+            }
+
             // Kiểm tra tên bằng regex
             string name = InputName.Text;
 
@@ -48,7 +54,11 @@ namespace SnakeGame.UI
                 return;
             }
 
+            errorProvider1.SetError(InputName, "");
+
             //Lưu điểm
+            HighScoreManager.AddScore(name, Score, "Cổ Điển");
+            SoLanLuu--;
 
         }
 
