@@ -39,5 +39,13 @@ namespace SnakeGame.UI
                 MessageBox.Show("Chơi lại");
             }
         }
+
+        private void HighScorebtt_Click(object sender, EventArgs e)
+        {
+            HighScoreForm FormDC = new HighScoreForm();
+            this.Hide();
+            FormDC.ShowDialog();
+            this.Show();
+        }
     }
 }

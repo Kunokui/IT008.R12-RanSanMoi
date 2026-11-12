@@ -71,6 +71,7 @@
             HighScorebtt.TabIndex = 3;
             HighScorebtt.Text = "Điểm Cao";
             HighScorebtt.UseVisualStyleBackColor = true;
+            HighScorebtt.Click += HighScorebtt_Click;
             // 
             // Guidebtt
             // 
