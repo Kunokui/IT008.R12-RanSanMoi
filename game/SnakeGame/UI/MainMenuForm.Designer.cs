@@ -82,6 +82,7 @@
             Guidebtt.TabIndex = 4;
             Guidebtt.Text = "Hướng Dẫn";
             Guidebtt.UseVisualStyleBackColor = true;
+            Guidebtt.Click += Guidebtt_Click;
             // 
             // Exitbtt
             // 

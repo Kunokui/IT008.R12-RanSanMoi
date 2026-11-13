@@ -52,11 +52,17 @@ namespace SnakeGame.UI
         {
             ClosingForm closingForm = new ClosingForm();
             DialogResult result = closingForm.ShowDialog();
-            
+
             if (result == DialogResult.Yes)
             {
                 Application.Exit();
             }
+        }
+
+        private void Guidebtt_Click(object sender, EventArgs e)
+        {
+            HelpForm helpForm = new HelpForm();
+            helpForm.ShowDialog();
         }
     }
 }
