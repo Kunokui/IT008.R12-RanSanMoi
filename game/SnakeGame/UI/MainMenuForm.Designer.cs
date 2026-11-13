@@ -92,6 +92,7 @@
             Exitbtt.TabIndex = 5;
             Exitbtt.Text = "Thoát";
             Exitbtt.UseVisualStyleBackColor = true;
+            Exitbtt.Click += Exitbtt_Click;
             // 
             // cboMapSize
             // 

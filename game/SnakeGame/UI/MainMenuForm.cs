@@ -31,7 +31,7 @@ namespace SnakeGame.UI
             // Đợi Phước và Đức làm xong hàm GameSetting và GameForm
             this.Hide();
 
-            GameOverForm gameover = new GameOverForm(100);
+            GameOverForm gameover = new GameOverForm(120);
             DialogResult KQ = gameover.ShowDialog();
 
             if (KQ == DialogResult.OK)
@@ -46,6 +46,17 @@ namespace SnakeGame.UI
             this.Hide();
             FormDC.ShowDialog();
             this.Show();
+        }
+
+        private void Exitbtt_Click(object sender, EventArgs e)
+        {
+            ClosingForm closingForm = new ClosingForm();
+            DialogResult result = closingForm.ShowDialog();
+            
+            if (result == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
         }
     }
 }
