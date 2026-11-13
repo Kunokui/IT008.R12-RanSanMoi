@@ -40,6 +40,7 @@
             // 
             // lbHighScore
             // 
+            lbHighScore.Anchor = AnchorStyles.None;
             lbHighScore.AutoSize = true;
             lbHighScore.Font = new Font("Segoe UI", 24F);
             lbHighScore.Location = new Point(301, 9);
@@ -50,6 +51,7 @@
             // 
             // listHighScore
             // 
+            listHighScore.Anchor = AnchorStyles.None;
             listHighScore.Columns.AddRange(new ColumnHeader[] { Rank, clName, Score, Mode, Date });
             listHighScore.Font = new Font("Segoe UI", 12F);
             listHighScore.GridLines = true;
@@ -88,6 +90,7 @@
             // 
             // Exitbtt
             // 
+            Exitbtt.Anchor = AnchorStyles.None;
             Exitbtt.Font = new Font("Segoe UI", 16F);
             Exitbtt.Location = new Point(439, 505);
             Exitbtt.Name = "Exitbtt";

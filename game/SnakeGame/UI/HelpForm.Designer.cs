@@ -35,6 +35,7 @@
             // 
             // lbGuide
             // 
+            lbGuide.Anchor = AnchorStyles.None;
             lbGuide.AutoSize = true;
             lbGuide.Font = new Font("Segoe UI", 24F);
             lbGuide.Location = new Point(398, 9);
@@ -45,6 +46,7 @@
             // 
             // Guidetxt
             // 
+            Guidetxt.Anchor = AnchorStyles.None;
             Guidetxt.BorderStyle = BorderStyle.FixedSingle;
             Guidetxt.Font = new Font("Segoe UI", 12F);
             Guidetxt.Location = new Point(89, 77);

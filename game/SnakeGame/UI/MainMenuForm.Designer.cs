@@ -43,6 +43,7 @@
             // 
             // Playbtt
             // 
+            Playbtt.Anchor = AnchorStyles.None;
             Playbtt.Font = new Font("Segoe UI", 16F);
             Playbtt.Location = new Point(414, 154);
             Playbtt.Name = "Playbtt";
@@ -54,6 +55,7 @@
             // 
             // TieuDetxt
             // 
+            TieuDetxt.Anchor = AnchorStyles.None;
             TieuDetxt.AutoSize = true;
             TieuDetxt.Font = new Font("Segoe UI", 30F);
             TieuDetxt.Location = new Point(365, 44);
@@ -64,6 +66,7 @@
             // 
             // HighScorebtt
             // 
+            HighScorebtt.Anchor = AnchorStyles.None;
             HighScorebtt.Font = new Font("Segoe UI", 16F);
             HighScorebtt.Location = new Point(414, 238);
             HighScorebtt.Name = "HighScorebtt";
@@ -75,6 +78,7 @@
             // 
             // Guidebtt
             // 
+            Guidebtt.Anchor = AnchorStyles.None;
             Guidebtt.Font = new Font("Segoe UI", 16F);
             Guidebtt.Location = new Point(414, 322);
             Guidebtt.Name = "Guidebtt";
@@ -86,6 +90,7 @@
             // 
             // Exitbtt
             // 
+            Exitbtt.Anchor = AnchorStyles.None;
             Exitbtt.Font = new Font("Segoe UI", 16F);
             Exitbtt.Location = new Point(414, 406);
             Exitbtt.Name = "Exitbtt";
@@ -97,6 +102,7 @@
             // 
             // cboMapSize
             // 
+            cboMapSize.Anchor = AnchorStyles.None;
             cboMapSize.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMapSize.Font = new Font("Segoe UI", 14F);
             cboMapSize.FormattingEnabled = true;
@@ -108,6 +114,7 @@
             // 
             // lbMapSize
             // 
+            lbMapSize.Anchor = AnchorStyles.None;
             lbMapSize.AutoSize = true;
             lbMapSize.Font = new Font("Segoe UI", 12F);
             lbMapSize.Location = new Point(149, 165);
@@ -118,6 +125,7 @@
             // 
             // lbSpeed
             // 
+            lbSpeed.Anchor = AnchorStyles.None;
             lbSpeed.AutoSize = true;
             lbSpeed.Font = new Font("Segoe UI", 12F);
             lbSpeed.Location = new Point(171, 332);
@@ -128,6 +136,7 @@
             // 
             // cboSpeed
             // 
+            cboSpeed.Anchor = AnchorStyles.None;
             cboSpeed.DropDownStyle = ComboBoxStyle.DropDownList;
             cboSpeed.Font = new Font("Segoe UI", 14F);
             cboSpeed.FormattingEnabled = true;
@@ -139,6 +148,7 @@
             // 
             // lbMode
             // 
+            lbMode.Anchor = AnchorStyles.None;
             lbMode.AutoSize = true;
             lbMode.Font = new Font("Segoe UI", 12F);
             lbMode.Location = new Point(831, 165);
@@ -149,6 +159,7 @@
             // 
             // cboMode
             // 
+            cboMode.Anchor = AnchorStyles.None;
             cboMode.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMode.Font = new Font("Segoe UI", 14F);
             cboMode.FormattingEnabled = true;

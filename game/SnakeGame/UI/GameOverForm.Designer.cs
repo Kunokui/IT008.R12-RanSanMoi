@@ -43,6 +43,7 @@
             // 
             // lbGameOver
             // 
+            lbGameOver.Anchor = AnchorStyles.None;
             lbGameOver.AutoSize = true;
             lbGameOver.Font = new Font("Segoe UI", 24F);
             lbGameOver.Location = new Point(262, 9);
@@ -53,6 +54,7 @@
             // 
             // lbScore
             // 
+            lbScore.Anchor = AnchorStyles.None;
             lbScore.AutoSize = true;
             lbScore.Font = new Font("Segoe UI", 16F);
             lbScore.Location = new Point(140, 111);
@@ -63,6 +65,7 @@
             // 
             // lbNamePlayer
             // 
+            lbNamePlayer.Anchor = AnchorStyles.None;
             lbNamePlayer.AutoSize = true;
             lbNamePlayer.Font = new Font("Segoe UI", 16F);
             lbNamePlayer.Location = new Point(12, 211);
@@ -73,6 +76,7 @@
             // 
             // InputName
             // 
+            InputName.Anchor = AnchorStyles.None;
             InputName.Font = new Font("Segoe UI", 16F);
             InputName.Location = new Point(275, 208);
             InputName.Name = "InputName";
@@ -81,6 +85,7 @@
             // 
             // PlayAgainbtt
             // 
+            PlayAgainbtt.Anchor = AnchorStyles.None;
             PlayAgainbtt.Font = new Font("Segoe UI", 16F);
             PlayAgainbtt.Location = new Point(524, 314);
             PlayAgainbtt.Name = "PlayAgainbtt";
@@ -92,6 +97,7 @@
             // 
             // Menubtt
             // 
+            Menubtt.Anchor = AnchorStyles.None;
             Menubtt.Font = new Font("Segoe UI", 16F);
             Menubtt.Location = new Point(60, 314);
             Menubtt.Name = "Menubtt";
@@ -103,6 +109,7 @@
             // 
             // ScoreNumber
             // 
+            ScoreNumber.Anchor = AnchorStyles.None;
             ScoreNumber.AutoSize = true;
             ScoreNumber.Font = new Font("Segoe UI", 16F);
             ScoreNumber.Location = new Point(386, 111);
@@ -117,6 +124,7 @@
             // 
             // Savebtt
             // 
+            Savebtt.Anchor = AnchorStyles.None;
             Savebtt.Font = new Font("Segoe UI", 16F);
             Savebtt.Location = new Point(292, 314);
             Savebtt.Name = "Savebtt";

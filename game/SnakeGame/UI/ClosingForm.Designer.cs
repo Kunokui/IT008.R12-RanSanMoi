@@ -35,6 +35,7 @@
             // 
             // lbExit
             // 
+            lbExit.Anchor = AnchorStyles.None;
             lbExit.AutoSize = true;
             lbExit.Font = new Font("Segoe UI", 24F);
             lbExit.Location = new Point(74, 73);
@@ -45,6 +46,7 @@
             // 
             // Yesbtt
             // 
+            Yesbtt.Anchor = AnchorStyles.None;
             Yesbtt.Font = new Font("Segoe UI", 24F);
             Yesbtt.Location = new Point(443, 203);
             Yesbtt.Name = "Yesbtt";
@@ -56,6 +58,7 @@
             // 
             // Nobtt
             // 
+            Nobtt.Anchor = AnchorStyles.None;
             Nobtt.Font = new Font("Segoe UI", 24F);
             Nobtt.Location = new Point(157, 203);
             Nobtt.Name = "Nobtt";
