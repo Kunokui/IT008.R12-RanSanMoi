@@ -22,6 +22,7 @@ public class GameEngine
         Random = random;
         Grid = new Grid(settings.Width, settings.Height);
         Rules = new List<IGameRule>(settings.Rules);
+        Interval = settings.Interval;
     }
 
     /// <summary>Điểm của một rắn thay đổi.</summary>
@@ -52,6 +53,15 @@ public class GameEngine
 
     /// <summary>Số tick đã chạy. Hiệu ứng có thời hạn tính theo số tick, không theo đồng hồ.</summary>
     public long TickCount { get; private set; }
+
+    /// <summary>
+    /// Khoảng cách hiện tại giữa hai tick (ms). Bắt đầu bằng <see cref="GameSettings.Interval"/> rồi giảm dần khi ăn mồi
+    /// (xem <see cref="GameSettings.GetInterval"/>). <c>GameForm</c> gán giá trị này cho <c>Timer.Interval</c> sau mỗi tick.
+    /// </summary>
+    public int Interval { get; private set; }
+
+    /// <summary>Tổng số mồi tất cả rắn đã ăn trong ván.</summary>
+    public int FoodsEaten { get; private set; }
 
     /// <summary>Thêm một rắn dài <paramref name="length"/> đốt ở vị trí xuất phát mặc định theo thứ tự thêm vào.</summary>
     public Snake AddSnake(IController? controller, int length = 3)
@@ -223,6 +233,7 @@ public class GameEngine
                 AddScore(snake, food.Points);
             }
 
+            UpdateInterval();
             food.Effect?.Apply(this, snake, food);
             OnFoodEaten(new FoodEatenEventArgs(snake, food));
             foreach (var rule in Rules)
@@ -361,10 +372,14 @@ public class GameEngine
         }
     }
 
-    /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn.</summary>
-    private void RefillFoods()
+    /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn, chọn từ danh sách ô trống.</summary>
+    private void RefillFoods() => FoodSpawner.Refill(this, Settings.FoodCount);
+
+    // Tốc độ tăng dần theo tổng số mồi cả ván đã ăn.
+    private void UpdateInterval()
     {
-        // TODO (Phước, #2): sinh mồi từ danh sách ô trống, dùng Random của engine.
+        FoodsEaten++;
+        Interval = Settings.GetInterval(FoodsEaten);
     }
 
     // Vị trí xuất phát mặc định: rắn 1 ở giữa bên trái đi sang phải, rắn 2 ở giữa bên phải đi sang trái,
