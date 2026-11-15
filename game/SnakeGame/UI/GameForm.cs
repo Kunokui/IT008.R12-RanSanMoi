@@ -1,4 +1,5 @@
-﻿using SnakeGame.Core;
+﻿using Microsoft.VisualBasic.Devices;
+using SnakeGame.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,16 +10,23 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
+
+    /// <summary>Form chơi game.</summary>
+    /// Chú ý: Tạo keyboard controller trước, rồi truyền cùng Form này
     public partial class GameForm : Form
     {
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
+        private readonly KeyboardController _keyboard;
 
-        public GameForm(GameEngine engine)
+        public GameForm(GameEngine engine, KeyboardController keyboard)
         {
             ArgumentNullException.ThrowIfNull(engine);
+            ArgumentNullException.ThrowIfNull(keyboard);
+
             _engine = engine;
+            _keyboard = keyboard;
 
             _board = new BoardControl(engine);
             Controls.Add(_board);
@@ -39,15 +47,22 @@ namespace SnakeGame.UI
             // Lỡ engine đổi interval thì đổi theo.
             _timer.Interval = _engine.Interval;
         }
-
-        protected override void Dispose(bool disposing)
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (disposing)
+            Direction? direction = (keyData & Keys.KeyCode) switch
             {
-                _timer.Dispose();
+                Keys.Up => Direction.Up,
+                Keys.Down => Direction.Down,
+                Keys.Left => Direction.Left,
+                Keys.Right => Direction.Right,
+                _ => null,
+            };
+            if (direction is Direction nextDirection)
+            {
+                _keyboard.Enqueue(nextDirection);
+                return true;
             }
-
-            base.Dispose(disposing);
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }
