@@ -15,11 +15,15 @@ namespace SnakeGame.UI
     /// Chú ý: Chưa biết số người chơi lấy ở đâu nên tạm xử lí mũi tên thôi nha :_)
     public partial class GameForm : Form
     {
+
+
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
         private readonly KeyboardController _keyboard;
         private readonly Label _scoreLabel;
+        public int FinalScore { get; private set; }
+
 
         public GameForm(GameSettings settings)
         {
@@ -27,6 +31,8 @@ namespace SnakeGame.UI
             InitializeComponent();
 
             _engine = new GameEngine(settings, new Random());
+            _engine.GameOver += OnGameOver;
+
             _keyboard = new KeyboardController();
             _engine.AddSnake(_keyboard);
 
@@ -42,7 +48,11 @@ namespace SnakeGame.UI
             Controls.Add(_scoreLabel);
 
             _engine.ScoreChanged += OnScoreChanged;
-            FormClosed += (_, _) => _engine.ScoreChanged -= OnScoreChanged;
+            FormClosed += (_, _) =>
+            {
+                _engine.ScoreChanged -= OnScoreChanged;
+                _engine.GameOver -= OnGameOver;
+            };
             UpdateScoreDisplay();
 
             _board = new BoardControl(_engine);
@@ -85,6 +95,8 @@ namespace SnakeGame.UI
                     return true;
 
                 case Keys.Escape:
+                    _timer.Stop();
+                    DialogResult = DialogResult.Cancel;
                     Close();
                     return true;
             }
@@ -116,6 +128,15 @@ namespace SnakeGame.UI
                 ? "Chưa có rắn"
                 : string.Join("    ", _engine.Snakes.Select(
                     snake => $"Rắn {snake.Id + 1}: {snake.Score}"));
+        }
+
+        // 
+        private void OnGameOver(object? sender, GameOverEventArgs e)
+        {
+            FinalScore = _engine.Snakes.Sum(snake => snake.Score);
+            _timer.Stop();
+            DialogResult = DialogResult.OK;
+            Close();
         }
     }
 
