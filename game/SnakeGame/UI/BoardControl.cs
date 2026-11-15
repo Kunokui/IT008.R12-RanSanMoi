@@ -33,9 +33,14 @@ public sealed class BoardControl : Panel
 
         Grid grid = _game.Grid;
 
-        // Tính kích thước ô từ kích thước control hiện tại
-        float cellWidth = (float)ClientSize.Width / grid.Width;
-        float cellHeight = (float)ClientSize.Height / grid.Height;
+        // Width và Height khác nhau nên ô hình chữ nhật. Dùng cellSize để vẽ ô vuông.
+        float cellSize = Math.Min((float)ClientSize.Width / grid.Width, (float)ClientSize.Height / grid.Height);
+
+        float boardWidth = cellSize * grid.Width;
+        float boardHeight = cellSize * grid.Height;
+        float offsetX = (ClientSize.Width - boardWidth) / 2f;
+        float offsetY = (ClientSize.Height - boardHeight) / 2f;
+        var boardBounds = new RectangleF(offsetX, offsetY, boardWidth, boardHeight);
 
         // Các brush và pen dùng để vẽ rắn, mồi và lưới.
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
@@ -49,15 +54,15 @@ public sealed class BoardControl : Panel
         foreach (Food food in _game.Foods)
         {
             // Vẽ nhỏ hơn xíu cho dễ nhìn :>>
-            float insetX = cellWidth * 0.2f;
-            float insetY = cellHeight * 0.2f;
+            float insetX = cellSize * 0.2f;
+            float insetY = cellSize * 0.2f;
 
             e.Graphics.FillEllipse(
                 foodBrush,
-                food.Position.X * cellWidth + insetX,
-                food.Position.Y * cellHeight + insetY,
-                cellWidth - 2 * insetX,
-                cellHeight - 2 * insetY);
+                offsetX + food.Position.X * cellSize + insetX,
+                offsetY + food.Position.Y * cellSize + insetY,
+                cellSize - 2 * insetX,
+                cellSize - 2 * insetY);
         }
 
         // Vẽ rắn  
@@ -67,10 +72,10 @@ public sealed class BoardControl : Panel
             {
                 SnakeGame.Core.Point point = snake.Body[i];
                 var cell = new RectangleF(
-                    point.X * cellWidth,
-                    point.Y * cellHeight,
-                    cellWidth,
-                    cellHeight);
+                    offsetX + point.X * cellSize,
+                    offsetY + point.Y * cellSize,
+                    cellSize,
+                    cellSize);
 
                 // Đầu rắn 
                 e.Graphics.FillRectangle(i == 0 ? headBrush : bodyBrush, cell);
@@ -80,14 +85,14 @@ public sealed class BoardControl : Panel
         // Vẽ các đường dọc và ngang
         for (int x = 0; x <= grid.Width; x++)
         {
-            float pixelX = x * cellWidth;
-            e.Graphics.DrawLine(gridPen, pixelX, 0, pixelX, ClientSize.Height);
+            float pixelX = offsetX + x * cellSize;
+            e.Graphics.DrawLine(gridPen, pixelX, offsetY, pixelX, offsetY + boardHeight);
         }
 
         for (int y = 0; y <= grid.Height; y++)
         {
-            float pixelY = y * cellHeight;
-            e.Graphics.DrawLine(gridPen, 0, pixelY, ClientSize.Width, pixelY);
+            float pixelY = offsetY + y * cellSize;
+            e.Graphics.DrawLine(gridPen, offsetX, pixelY, offsetX + boardWidth, pixelY);
         }
 
 
