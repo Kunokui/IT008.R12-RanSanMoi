@@ -19,6 +19,7 @@ namespace SnakeGame.UI
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
         private readonly KeyboardController _keyboard;
+        private readonly Label _scoreLabel;
 
         public GameForm(GameEngine engine, KeyboardController keyboard)
         {
@@ -27,6 +28,22 @@ namespace SnakeGame.UI
 
             _engine = engine;
             _keyboard = keyboard;
+
+
+            // Label hiển thị điểm số
+            _scoreLabel = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 36,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font(Font, FontStyle.Bold),
+            };
+
+            Controls.Add(_scoreLabel);
+
+            _engine.ScoreChanged += OnScoreChanged;
+            FormClosed += (_, _) => _engine.ScoreChanged -= OnScoreChanged;
+            UpdateScoreDisplay();
 
             _board = new BoardControl(engine);
             Controls.Add(_board);
@@ -47,8 +64,31 @@ namespace SnakeGame.UI
             // Lỡ engine đổi interval thì đổi theo.
             _timer.Interval = _engine.Interval;
         }
+
+        // Xử lí P với ESC trước khi xử lí mũi tên
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            switch (keyData & Keys.KeyCode)
+            {
+                case Keys.P:
+                    if (_engine.State != GameState.GameOver)
+                    {
+                        _engine.TogglePause();
+
+                        if (_engine.State == GameState.Paused)
+                            _timer.Stop();
+                        else
+                            _timer.Start();
+
+                        _board.Invalidate();
+                    }
+                    return true;
+
+                case Keys.Escape:
+                    Close();
+                    return true;
+            }
+
             Direction? direction = (keyData & Keys.KeyCode) switch
             {
                 Keys.Up => Direction.Up,
@@ -64,5 +104,20 @@ namespace SnakeGame.UI
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
+
+        private void OnScoreChanged(object? sender, ScoreChangedEventArgs e)
+        {
+            UpdateScoreDisplay();
+        }
+
+        private void UpdateScoreDisplay()
+        {
+            _scoreLabel.Text = _engine.Snakes.Count == 0
+                ? "Chưa có rắn"
+                : string.Join("    ", _engine.Snakes.Select(
+                    snake => $"Rắn {snake.Id + 1}: {snake.Score}"));
+        }
     }
+
+
 }

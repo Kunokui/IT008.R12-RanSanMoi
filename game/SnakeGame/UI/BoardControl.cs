@@ -89,5 +89,20 @@ public sealed class BoardControl : Panel
             float pixelY = y * cellHeight;
             e.Graphics.DrawLine(gridPen, 0, pixelY, ClientSize.Width, pixelY);
         }
+
+
+        // Vẽ chữ "TẠM DỪNG" nếu Game Pause
+        if (_game.State == GameState.Paused)
+        {
+
+            using var pauseBrush = new SolidBrush(Color.White);
+            using var format = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+            };
+
+            e.Graphics.DrawString("TẠM DỪNG", Font, pauseBrush, ClientRectangle, format);
+        }
     }
 }
