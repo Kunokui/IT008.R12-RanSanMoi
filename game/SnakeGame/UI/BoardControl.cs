@@ -107,7 +107,7 @@ public sealed class BoardControl : Panel
                 LineAlignment = StringAlignment.Center,
             };
 
-            e.Graphics.DrawString("TẠM DỪNG", Font, pauseBrush, ClientRectangle, format);
+            e.Graphics.DrawString("TẠM DỪNG", new Font(Font.FontFamily, 24, FontStyle.Bold), pauseBrush, ClientRectangle, format);
         }
     }
 }
