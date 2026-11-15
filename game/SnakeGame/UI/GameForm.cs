@@ -62,6 +62,10 @@ namespace SnakeGame.UI
 
         private void OnTimerTick(object? sender, EventArgs e)
         {
+            if (_engine.State == GameState.GameOver)
+            {
+                return;
+            }
             _engine.Tick();
             _board.Invalidate();
 
