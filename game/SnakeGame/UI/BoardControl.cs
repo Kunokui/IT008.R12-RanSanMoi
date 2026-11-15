@@ -19,6 +19,7 @@ public sealed class BoardControl : Panel
         DoubleBuffered = true;
         ResizeRedraw = true;
         BackColor = Color.FromArgb(24, 24, 24);
+        Dock = DockStyle.Fill;
     }
 
     protected override void OnPaint(PaintEventArgs e)
