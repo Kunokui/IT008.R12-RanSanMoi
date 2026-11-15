@@ -14,16 +14,10 @@
         protected override void Dispose(bool disposing)
         {
 
-            if (disposing)
-            {
-                _timer.Dispose();
-            }
             if (disposing && (components != null))
             {
                 components.Dispose();
             }
-
-
             base.Dispose(disposing);
         }
 

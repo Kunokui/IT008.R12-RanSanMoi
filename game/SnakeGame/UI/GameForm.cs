@@ -132,6 +132,18 @@ namespace SnakeGame.UI
             DialogResult = DialogResult.OK;
             Close();
         }
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _timer.Stop();
+            _timer.Dispose();
+            _scoreLabel.Font.Dispose();
+
+            _engine.ScoreChanged -= OnScoreChanged;
+            _engine.GameOver -= OnGameOver;
+
+            base.OnFormClosed(e);
+        }
+
     }
 
 
