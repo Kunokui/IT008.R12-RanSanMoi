@@ -6,7 +6,7 @@ namespace SnakeGame.Core
 {
 
     /// <summary>Điều khiển rắn bằng bàn phím.</summary>
-    public  class KeyboardController
+    public  class KeyboardController: IController
     {
         private readonly Queue<Direction> _directions = new();
 

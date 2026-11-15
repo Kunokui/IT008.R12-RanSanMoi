@@ -12,7 +12,7 @@ namespace SnakeGame.UI
 {
 
     /// <summary>Form chơi game.</summary>
-    /// Chú ý: Tạo keyboard controller trước, rồi truyền cùng Form này
+    /// Chú ý: Chưa biết số người chơi lấy ở đâu nên tạm xử lí mũi tên thôi nha :_)
     public partial class GameForm : Form
     {
         private readonly GameEngine _engine;
@@ -21,14 +21,14 @@ namespace SnakeGame.UI
         private readonly KeyboardController _keyboard;
         private readonly Label _scoreLabel;
 
-        public GameForm(GameEngine engine, KeyboardController keyboard)
+        public GameForm(GameSettings settings)
         {
-            ArgumentNullException.ThrowIfNull(engine);
-            ArgumentNullException.ThrowIfNull(keyboard);
+            ArgumentNullException.ThrowIfNull(settings);
+            InitializeComponent();
 
-            _engine = engine;
-            _keyboard = keyboard;
-
+            _engine = new GameEngine(settings, new Random());
+            _keyboard = new KeyboardController();
+            _engine.AddSnake(_keyboard);
 
             // Label hiển thị điểm số
             _scoreLabel = new Label
@@ -45,12 +45,12 @@ namespace SnakeGame.UI
             FormClosed += (_, _) => _engine.ScoreChanged -= OnScoreChanged;
             UpdateScoreDisplay();
 
-            _board = new BoardControl(engine);
+            _board = new BoardControl(_engine);
             Controls.Add(_board);
 
             _timer = new System.Windows.Forms.Timer
             {
-                Interval = engine.Interval,
+                Interval = _engine.Interval,
             };
             _timer.Tick += OnTimerTick;
             _timer.Start();
