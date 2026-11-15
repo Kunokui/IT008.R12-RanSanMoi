@@ -36,6 +36,10 @@ namespace SnakeGame.UI
             _keyboard = new KeyboardController();
             _engine.AddSnake(_keyboard);
 
+
+            _board = new BoardControl(_engine);
+            Controls.Add(_board);
+
             // Label hiển thị điểm số
             _scoreLabel = new Label
             {
@@ -54,9 +58,6 @@ namespace SnakeGame.UI
                 _engine.GameOver -= OnGameOver;
             };
             UpdateScoreDisplay();
-
-            _board = new BoardControl(_engine);
-            Controls.Add(_board);
 
             _timer = new System.Windows.Forms.Timer
             {
