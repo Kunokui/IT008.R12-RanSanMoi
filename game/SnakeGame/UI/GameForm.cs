@@ -1,12 +1,5 @@
-﻿using Microsoft.VisualBasic.Devices;
-using SnakeGame.Core;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+﻿using SnakeGame.Core;
 using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
