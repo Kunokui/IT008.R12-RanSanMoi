@@ -1,3 +1,5 @@
+using SnakeGame.Core.Foods;
+
 namespace SnakeGame.Core;
 
 /// <summary>
@@ -7,6 +9,7 @@ public sealed class Snake
 {
     // _body[0] là đầu, _body[^1] là đuôi.
     private readonly List<Point> _body;
+    private readonly List<TimedEffect> _effects = new();
 
     /// <summary>Tạo rắn từ danh sách đốt cho sẵn, đốt đầu tiên là đầu.</summary>
     public Snake(int id, IEnumerable<Point> body, Direction direction)
@@ -61,6 +64,15 @@ public sealed class Snake
     /// <summary>Người hoặc máy điều khiển rắn. Để null thì rắn cứ đi thẳng.</summary>
     public IController? Controller { get; set; }
 
+    /// <summary>Các hiệu ứng có thời hạn đang có (HUD đọc để hiện thời gian còn lại). Thêm bằng <see cref="GameEngine.AddEffect"/>.</summary>
+    public IReadOnlyList<TimedEffect> Effects => _effects;
+
+    /// <summary>Hiệu ứng loại <typeparamref name="T"/> đang có, hoặc null.</summary>
+    public T? GetEffect<T>() where T : TimedEffect => _effects.OfType<T>().FirstOrDefault();
+
+    /// <summary>Rắn có đang chịu hiệu ứng loại <typeparamref name="T"/> không.</summary>
+    public bool HasEffect<T>() where T : TimedEffect => GetEffect<T>() is not null;
+
     /// <summary>Cho rắn dài thêm <paramref name="segments"/> đốt, mọc dần trong các tick tiếp theo.</summary>
     public void Grow(int segments = 1)
     {
@@ -70,6 +82,10 @@ public sealed class Snake
 
     /// <summary>Ô <paramref name="point"/> có phải một đốt của rắn không.</summary>
     public bool Contains(Point point) => _body.Contains(point);
+
+    internal void AddEffect(TimedEffect effect) => _effects.Add(effect);
+
+    internal bool RemoveEffect(TimedEffect effect) => _effects.Remove(effect);
 
     /// <summary>Đưa đầu tới <paramref name="newHead"/>; đuôi dời theo, trừ khi rắn đang mọc dài.</summary>
     internal void MoveTo(Point newHead)

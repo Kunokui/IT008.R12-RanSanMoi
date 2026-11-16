@@ -220,6 +220,10 @@ public class GameEngine
             snake.MoveTo(snake.NextHead);
         }
 
+        // Trừ thời hạn hiệu ứng sau khi di chuyển và trước khi ăn mồi: hiệu ứng nhận ở tick này còn nguyên thời hạn,
+        // hiệu ứng N tick bảo vệ rắn trong đúng N lần di chuyển tiếp theo.
+        UpdateEffects();
+
         // 6. Ăn mồi. Hai rắn cùng lao vào một mồi thì đã chết vì đâm đầu ở bước 4.
         foreach (var (snake, food) in eaten)
         {
@@ -242,6 +246,7 @@ public class GameEngine
             }
         }
 
+        UpdateFoods();
         RefillFoods();
 
         foreach (var rule in Rules)
@@ -289,9 +294,87 @@ public class GameEngine
 
     protected virtual void OnGameOver(GameOverEventArgs e) => GameOver?.Invoke(this, e);
 
-    // Hỏi các rule theo thứ tự; không rule nào nhận xử lý thì rắn chết.
+    /// <summary>
+    /// Gắn hiệu ứng có thời hạn cho rắn rồi gọi <see cref="TimedEffect.OnApplied"/>. Rắn đã có hiệu ứng cùng loại thì
+    /// chỉ làm mới thời hạn của hiệu ứng cũ (không cộng dồn) và trả về hiệu ứng cũ.
+    /// </summary>
+    public TimedEffect AddEffect(Snake snake, TimedEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        ArgumentNullException.ThrowIfNull(effect);
+
+        var existing = snake.Effects.FirstOrDefault(e => e.GetType() == effect.GetType());
+        if (existing is not null)
+        {
+            existing.DurationTicks = effect.DurationTicks;
+            existing.RemainingTicks = Math.Max(existing.RemainingTicks, effect.RemainingTicks);
+            existing.OnApplied(this, snake);
+            return existing;
+        }
+
+        snake.AddEffect(effect);
+        effect.OnApplied(this, snake);
+        return effect;
+    }
+
+    /// <summary>Gỡ hiệu ứng khỏi rắn ngay (không chờ hết hạn) và gọi <see cref="TimedEffect.OnExpired"/>.</summary>
+    public void RemoveEffect(Snake snake, TimedEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        ArgumentNullException.ThrowIfNull(effect);
+        if (snake.RemoveEffect(effect))
+        {
+            effect.OnExpired(this, snake);
+        }
+    }
+
+    // Mỗi tick: gọi OnTick của hiệu ứng, trừ thời hạn, gỡ hiệu ứng đã hết hạn. Rắn chết thì hiệu ứng đứng yên.
+    private void UpdateEffects()
+    {
+        foreach (var snake in _snakes)
+        {
+            if (!snake.IsAlive)
+            {
+                continue;
+            }
+
+            foreach (var effect in snake.Effects.ToList())
+            {
+                effect.OnTick(this, snake);
+                effect.RemainingTicks--;
+                if (effect.RemainingTicks <= 0)
+                {
+                    RemoveEffect(snake, effect);
+                }
+            }
+        }
+    }
+
+    // Mồi có thời gian tồn tại (ví dụ mồi vàng) tự biến mất khi hết hạn.
+    private void UpdateFoods()
+    {
+        foreach (var food in Foods)
+        {
+            if (food.RemainingTicks is not null)
+            {
+                food.RemainingTicks--;
+            }
+        }
+
+        Foods.RemoveAll(f => f.IsExpired);
+    }
+
+    // Hỏi hiệu ứng của rắn trước (khiên, bóng ma…), rồi tới các rule theo thứ tự; không ai nhận xử lý thì rắn chết.
     private void HandleCollision(Snake snake, Collision collision)
     {
+        foreach (var effect in snake.Effects.ToList())
+        {
+            if (effect.OnCollision(this, snake, collision))
+            {
+                return;
+            }
+        }
+
         foreach (var rule in Rules)
         {
             if (rule.OnCollision(this, snake, collision))
