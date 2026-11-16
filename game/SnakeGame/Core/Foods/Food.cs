@@ -25,4 +25,13 @@ public sealed class Food
 
     /// <summary>Hiệu ứng thêm của mồi đặc biệt. Mồi thường để null.</summary>
     public IFoodEffect? Effect { get; init; }
+
+    /// <summary>
+    /// Số tick mồi còn nằm trên bàn trước khi tự biến mất (ví dụ mồi vàng). <c>null</c> là mồi không bao giờ biến mất.
+    /// Engine trừ đi 1 mỗi tick và bỏ mồi khỏi bàn khi về 0.
+    /// </summary>
+    public int? RemainingTicks { get; set; }
+
+    /// <summary>Mồi đã hết thời gian tồn tại chưa.</summary>
+    public bool IsExpired => RemainingTicks is <= 0;
 }

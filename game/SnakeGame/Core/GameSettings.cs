@@ -1,3 +1,4 @@
+using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 
 namespace SnakeGame.Core;
@@ -87,6 +88,22 @@ public sealed class GameSettings
 
     /// <summary>Các chế độ đang bật, engine gọi theo đúng thứ tự này.</summary>
     public List<IGameRule> Rules { get; } = new();
+
+    /// <summary>Xác suất (0–1) mỗi lần sinh mồi ra một mồi đặc biệt thay cho mồi thường.</summary>
+    public double SpecialFoodChance { get; set; } = 0.15;
+
+    /// <summary>Các loại mồi đặc biệt được phép xuất hiện. Danh sách rỗng thì chỉ có mồi thường.</summary>
+    public List<FoodType> SpecialFoods { get; } = new();
+
+    /// <summary>
+    /// Quy thời gian (giây) ra số tick theo <see cref="Interval"/> lúc bắt đầu ván, làm tròn lên và ít nhất 1 tick.
+    /// Dùng cho thời hạn hiệu ứng ("5 giây") để không phụ thuộc đồng hồ.
+    /// </summary>
+    public int SecondsToTicks(double seconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(seconds);
+        return Math.Max(1, (int)Math.Ceiling(seconds * 1000 / Interval));
+    }
 
     /// <summary>Tạo cài đặt từ các lựa chọn ở menu.</summary>
     public static GameSettings Create(MapSize map, GameSpeed speed, int foodCount = 1)
