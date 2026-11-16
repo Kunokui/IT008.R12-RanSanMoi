@@ -9,22 +9,23 @@ namespace SnakeGame.Core
 
         public void Enqueue(Direction direction)
         {
+
+            // Giới hạn số lượng trong hàng đợi 
+            if (_directions.Count > 3)
+            {
+                return;
+            }
+
             // Nếu hướng mới giống hướng cuối cùng thì không thêm vào.
             if (_directions.Count > 0)
             {
-                var lastDirection = _directions.Peek();
-                if (direction == lastDirection)
+                if (direction == _directions.Last())
                 {
                     return;
                 }
             }
             _directions.Enqueue(direction);
 
-            // Giới hạn số lượng trong hàng đợi 
-            if (_directions.Count > 3)
-            {
-                _directions.Dequeue();
-            }
         }
 
         public Direction? GetDirection(GameEngine game, Snake snake) =>

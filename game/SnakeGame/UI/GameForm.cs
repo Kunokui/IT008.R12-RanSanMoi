@@ -1,5 +1,4 @@
 ﻿using SnakeGame.Core;
-using System.Data;
 
 namespace SnakeGame.UI
 {

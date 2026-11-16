@@ -106,8 +106,9 @@ public sealed class BoardControl : Panel
                 Alignment = StringAlignment.Center,
                 LineAlignment = StringAlignment.Center,
             };
+            using var pauseFont = new Font(Font.FontFamily, 24, FontStyle.Bold);
 
-            e.Graphics.DrawString("TẠM DỪNG", new Font(Font.FontFamily, 24, FontStyle.Bold), pauseBrush, ClientRectangle, format);
+            e.Graphics.DrawString("TẠM DỪNG", pauseFont, pauseBrush, ClientRectangle, format);
         }
     }
 }
