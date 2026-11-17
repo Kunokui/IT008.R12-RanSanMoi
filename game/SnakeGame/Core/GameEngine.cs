@@ -7,7 +7,7 @@ namespace SnakeGame.Core;
 /// Toàn bộ luật chơi của một ván, không phụ thuộc WinForms. Giao diện gọi <see cref="Tick"/> mỗi lần Timer chạy,
 /// rồi vẽ lại theo <see cref="Snakes"/> và <see cref="Foods"/>.
 /// </summary>
-public class GameEngine
+public partial class GameEngine
 {
     private readonly List<Snake> _snakes = new();
     private bool _started;
