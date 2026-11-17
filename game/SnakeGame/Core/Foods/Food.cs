@@ -17,6 +17,12 @@ public sealed class Food
 
     public FoodType Type { get; }
 
+    /// <summary>
+    /// Mã cặp của mồi đi theo cặp (Cổng dịch chuyển): hai mồi cùng mã là hai đầu của một cổng. <c>null</c> là mồi lẻ.
+    /// Giao diện dùng mã này để vẽ hai đầu cổng cùng màu.
+    /// </summary>
+    public int? PairId { get; init; }
+
     /// <summary>Số điểm cộng cho rắn ăn được mồi.</summary>
     public int Points { get; init; } = 1;
 
