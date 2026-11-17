@@ -11,4 +11,10 @@ public enum FoodType
     /// rule Mồi độc tự sinh và tự xử lý khi rắn ăn.
     /// </summary>
     Poison,
+
+    /// <summary>
+    /// Cổng dịch chuyển: mồi đi theo cặp cùng <see cref="Food.PairId"/>, ăn một quả thì đầu rắn hiện ra ở quả kia.
+    /// Không tính vào <see cref="GameSettings.FoodCount"/>; rule Cổng dịch chuyển tự sinh và tự xử lý.
+    /// </summary>
+    Portal,
 }
