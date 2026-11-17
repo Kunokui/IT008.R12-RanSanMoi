@@ -110,7 +110,7 @@
             Controls.Add(lbHighScore);
             Name = "HighScoreForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "HighScoreForm";
+            Text = "Điểm Cao";
             Load += HighScoreForm_Load;
             ResumeLayout(false);
             PerformLayout();

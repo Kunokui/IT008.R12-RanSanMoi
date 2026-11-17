@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class CuaSoKetThuc
+    partial class ClosingForm
     {
         /// <summary>
         /// Required designer variable.
@@ -68,7 +68,7 @@
             Nobtt.UseVisualStyleBackColor = true;
             Nobtt.Click += Nobtt_Click;
             // 
-            // CuaSoKetThuc
+            // ClosingForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -76,9 +76,9 @@
             Controls.Add(Nobtt);
             Controls.Add(Yesbtt);
             Controls.Add(lbExit);
-            Name = "CuaSoKetThuc";
+            Name = "ClosingForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "FormClosing";
+            Text = "Thoát game";
             ResumeLayout(false);
             PerformLayout();
         }

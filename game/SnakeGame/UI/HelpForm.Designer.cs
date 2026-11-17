@@ -67,7 +67,7 @@
             Controls.Add(lbGuide);
             Name = "HelpForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "HelpForm";
+            Text = "Hướng dẫn";
             ResumeLayout(false);
             PerformLayout();
         }

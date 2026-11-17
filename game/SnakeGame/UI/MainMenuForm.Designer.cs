@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class CuaSoChinh
+    partial class MainMenuForm
     {
         /// <summary>
         /// Required designer variable.
@@ -187,7 +187,7 @@
             Controls.Add(Playbtt);
             Name = "MainMenuForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "MainMenuForm";
+            Text = "Rắn Săn Mồi";
             FormClosing += MainMenuForm_FormClosing;
             Load += MainMenuForm_Load;
             ResumeLayout(false);

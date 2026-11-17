@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class CuaSoThuaGame
+    partial class GameOverForm
     {
         /// <summary>
         /// Required designer variable.
@@ -149,7 +149,7 @@
             Controls.Add(lbGameOver);
             Name = "GameOverForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "GameOverForm";
+            Text = "Thua Rồi";
             Load += GameOverForm_Load;
             ((System.ComponentModel.ISupportInitialize)errorProvider1).EndInit();
             ResumeLayout(false);
