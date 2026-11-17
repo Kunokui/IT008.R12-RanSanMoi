@@ -41,7 +41,7 @@ namespace SnakeGame.UI
 
                 if (KQGame == DialogResult.OK)
                 {
-                    CuaSoThuaGame gameOVer = new CuaSoThuaGame(game.FinalScore);
+                    CuaSoThuaGame gameOVer = new CuaSoThuaGame(game.FinalScore, cboMode.Text);
                     DialogResult KQThua = gameOVer.ShowDialog();
 
                     choilai = (KQThua == DialogResult.OK);

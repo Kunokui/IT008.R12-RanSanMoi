@@ -5,7 +5,7 @@ using SnakeGame.UI;
 
 namespace SnakeGame.Tests
 {
-    public class HighScoreTests
+    public class HighScoreTests : IDisposable
     {
         // Tạo một đường dẫn file JSON tạm riêng biệt cho mỗi lần chạy test
         private readonly string _tempFile = Path.Combine(Path.GetTempPath(), $"highscore_test_{Guid.NewGuid()}.json");

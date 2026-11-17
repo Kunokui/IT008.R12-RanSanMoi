@@ -13,10 +13,12 @@ namespace SnakeGame.UI
     {
         public int Score = 0;
         int SoLanLuu = 1;
-        public CuaSoThuaGame(int score = 0)
+        string chedo = "Lỗi";
+        public CuaSoThuaGame(int score = 0, string Mode = "Lỗi")
         {
             InitializeComponent();
             Score = score;
+            chedo = Mode;
             ScoreNumber.Text = Score.ToString();
         }
 
@@ -46,7 +48,7 @@ namespace SnakeGame.UI
             errorProvider1.SetError(InputName, "");
 
             //Lưu điểm
-            HighScoreManager.AddScore(name, Score, "Cổ Điển");
+            HighScoreManager.AddScore(name, Score, chedo);
             SoLanLuu--;
 
             MessageBox.Show("Lưu điểm thành công!", "Thông báo");
