@@ -1,0 +1,69 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace SnakeGame.UI
+{
+    public partial class GameOverForm : Form
+    {
+        public int Score = 0;
+        int SoLanLuu = 1;
+        string chedo = "Lỗi";
+        public GameOverForm(int score = 0, string Mode = "Lỗi")
+        {
+            InitializeComponent();
+            Score = score;
+            chedo = Mode;
+            ScoreNumber.Text = Score.ToString();
+        }
+
+        private void GameOverForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Savebtt_Click(object sender, EventArgs e)
+        {
+            if (SoLanLuu <= 0)
+            {
+                MessageBox.Show("Bạn đã lưu điểm cho ván này rồi!", "Thông báo");
+                return;
+            }
+
+            // Kiểm tra tên bằng regex
+            string name = InputName.Text;
+
+            if (!Regex.IsMatch(name, @"^[\p{L}\p{N}_\s]{1,20}$") || string.IsNullOrWhiteSpace(name))
+            {
+                errorProvider1.SetError(InputName, "Tên từ 1-20 ký tự, không chứa ký tự đặc biệt!");
+                return;
+            }
+
+
+            errorProvider1.SetError(InputName, "");
+
+            //Lưu điểm
+            HighScoreManager.AddScore(name, Score, chedo);
+            SoLanLuu--;
+
+            MessageBox.Show("Lưu điểm thành công!", "Thông báo");
+
+        }
+
+        private void PlayAgainbtt_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.OK;
+            this.Close();
+        }
+
+        private void Menubtt_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}
