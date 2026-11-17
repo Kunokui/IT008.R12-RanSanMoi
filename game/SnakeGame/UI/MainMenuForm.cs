@@ -12,6 +12,8 @@ namespace SnakeGame.UI
 {
     public partial class MainMenuForm : Form
     {
+        ClosingForm closingForm = new ClosingForm();
+        DialogResult result = new DialogResult();
         public MainMenuForm()
         {
             InitializeComponent();
@@ -28,16 +30,15 @@ namespace SnakeGame.UI
 
         private void Playbtt_Click(object sender, EventArgs e)
         {
-            // Đợi Phước và Đức làm xong hàm GameSetting và GameForm
+
             this.Hide();
 
             GameOverForm gameover = new GameOverForm(120);
             DialogResult KQ = gameover.ShowDialog();
 
-            if (KQ == DialogResult.OK)
-            {
-                MessageBox.Show("Chơi lại");
-            }
+
+
+            this.Show();
         }
 
         private void HighScorebtt_Click(object sender, EventArgs e)
@@ -50,7 +51,6 @@ namespace SnakeGame.UI
 
         private void Exitbtt_Click(object sender, EventArgs e)
         {
-            ClosingForm closingForm = new ClosingForm();
             DialogResult result = closingForm.ShowDialog();
 
             if (result == DialogResult.Yes)
@@ -63,6 +63,25 @@ namespace SnakeGame.UI
         {
             HelpForm helpForm = new HelpForm();
             helpForm.ShowDialog();
+        }
+
+        private void MainMenuForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                result = closingForm.ShowDialog();
+            }
+            
+
+            if (result == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+            else if (result == DialogResult.No)
+            {
+                e.Cancel = true;
+            }
         }
     }
 }

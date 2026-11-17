@@ -188,6 +188,7 @@
             Name = "MainMenuForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "MainMenuForm";
+            FormClosing += MainMenuForm_FormClosing;
             Load += MainMenuForm_Load;
             ResumeLayout(false);
             PerformLayout();

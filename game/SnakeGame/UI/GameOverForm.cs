@@ -21,17 +21,6 @@ namespace SnakeGame.UI
             ScoreNumber.Text = Score.ToString();
         }
 
-        private void GoiLaiMenuForm() 
-        {
-            foreach (Form from in Application.OpenForms)
-            {
-                if (from is MainMenuForm)
-                {
-                    from.Show();
-                    break;
-                }
-            }
-        }
         private void GameOverForm_Load(object sender, EventArgs e)
         {
 
@@ -48,11 +37,12 @@ namespace SnakeGame.UI
             // Kiểm tra tên bằng regex
             string name = InputName.Text;
 
-            if (!Regex.IsMatch(name, @"^[\p{L}\p{N}_\s]{1,20}$"))
+            if (!Regex.IsMatch(name, @"^[\p{L}\p{N}_\s]{1,20}$") || string.IsNullOrWhiteSpace(name))
             {
                 errorProvider1.SetError(InputName, "Tên từ 1-20 ký tự, không chứa ký tự đặc biệt!");
                 return;
             }
+
 
             errorProvider1.SetError(InputName, "");
 
@@ -65,15 +55,11 @@ namespace SnakeGame.UI
         private void PlayAgainbtt_Click(object sender, EventArgs e)
         {
             this.DialogResult = DialogResult.OK;
-            GoiLaiMenuForm();
             this.Close();
-
         }
 
         private void Menubtt_Click(object sender, EventArgs e)
         {
-            GoiLaiMenuForm();
-
             this.Close();
         }
     }
