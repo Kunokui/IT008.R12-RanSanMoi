@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class ClosingForm : Form
+    public partial class CuaSoKetThuc : Form
     {
-        public ClosingForm()
+        public CuaSoKetThuc()
         {
             InitializeComponent();
         }

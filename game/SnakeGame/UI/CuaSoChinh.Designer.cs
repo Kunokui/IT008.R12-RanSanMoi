@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class MainMenuForm
+    partial class CuaSoChinh
     {
         /// <summary>
         /// Required designer variable.

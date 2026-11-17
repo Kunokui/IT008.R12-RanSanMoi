@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class GameOverForm
+    partial class CuaSoThuaGame
     {
         /// <summary>
         /// Required designer variable.

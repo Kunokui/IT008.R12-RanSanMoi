@@ -9,11 +9,11 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class GameOverForm : Form
+    public partial class CuaSoThuaGame : Form
     {
         public int Score = 0;
         int SoLanLuu = 1;
-        public GameOverForm(int score = 0)
+        public CuaSoThuaGame(int score = 0)
         {
             InitializeComponent();
             Score = score;

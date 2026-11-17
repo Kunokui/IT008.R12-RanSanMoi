@@ -1,6 +1,6 @@
 ﻿namespace SnakeGame.UI
 {
-    partial class ClosingForm
+    partial class CuaSoKetThuc
     {
         /// <summary>
         /// Required designer variable.

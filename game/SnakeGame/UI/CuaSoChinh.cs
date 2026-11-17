@@ -10,11 +10,11 @@ using SnakeGame.Core;
 
 namespace SnakeGame.UI
 {
-    public partial class MainMenuForm : Form
+    public partial class CuaSoChinh : Form
     {
-        ClosingForm closingForm = new ClosingForm();
+        CuaSoKetThuc closingForm = new CuaSoKetThuc();
         DialogResult result = new DialogResult();
-        public MainMenuForm()
+        public CuaSoChinh()
         {
             InitializeComponent();
             // Tùy chọn mặc định combobox khi chơi
@@ -33,7 +33,7 @@ namespace SnakeGame.UI
 
             this.Hide();
 
-            GameOverForm gameover = new GameOverForm(120);
+            CuaSoThuaGame gameover = new CuaSoThuaGame(120);
             DialogResult KQ = gameover.ShowDialog();
 
 
