@@ -30,11 +30,11 @@ namespace SnakeGame.UI
             string path = FilePath ?? DefaultFilePath;
             try
             {
-                if (!File.Exists(FilePath))
+                if (!File.Exists(path))
                 {
                     return new List<HighScoreEntry>();
                 }
-                string json = File.ReadAllText(FilePath);
+                string json = File.ReadAllText(path);
                 var list = JsonSerializer.Deserialize<List<HighScoreEntry>>(json);
                 return list ?? new List<HighScoreEntry>();
             }

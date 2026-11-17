@@ -12,8 +12,7 @@ namespace SnakeGame.UI
 {
     public partial class CuaSoChinh : Form
     {
-        CuaSoKetThuc closingForm = new CuaSoKetThuc();
-        DialogResult result = new DialogResult();
+        
         public CuaSoChinh()
         {
             InitializeComponent();
@@ -31,12 +30,27 @@ namespace SnakeGame.UI
         private void Playbtt_Click(object sender, EventArgs e)
         {
             GameSettings settings = TaoGameSetting();
-
-
             this.Hide();
 
-            CuaSoThuaGame gameover = new CuaSoThuaGame(120);
-            DialogResult KQ = gameover.ShowDialog();
+            bool choilai = true;
+
+            while (choilai)
+            {
+                GameForm game = new GameForm(settings);
+                DialogResult KQGame = game.ShowDialog();
+
+                if (KQGame == DialogResult.OK)
+                {
+                    CuaSoThuaGame gameOVer = new CuaSoThuaGame(game.FinalScore);
+                    DialogResult KQThua = gameOVer.ShowDialog();
+
+                    choilai = (KQThua == DialogResult.OK);
+                }else
+                {
+                    choilai = false;
+                }
+
+            }
 
 
 
@@ -53,12 +67,7 @@ namespace SnakeGame.UI
 
         private void Exitbtt_Click(object sender, EventArgs e)
         {
-            DialogResult result = closingForm.ShowDialog();
-
-            if (result == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
+            this.Close();
         }
 
         private void Guidebtt_Click(object sender, EventArgs e)
@@ -69,20 +78,14 @@ namespace SnakeGame.UI
 
         private void MainMenuForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            
+            CuaSoKetThuc closingForm = new CuaSoKetThuc();
             if (e.CloseReason == CloseReason.UserClosing)
             {
-                result = closingForm.ShowDialog();
-            }
-            
-
-            if (result == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
-            else if (result == DialogResult.No)
-            {
-                e.Cancel = true;
+                DialogResult kq = closingForm.ShowDialog();
+                if (kq != DialogResult.Yes)
+                {
+                    e.Cancel = true; 
+                }
             }
         }
 

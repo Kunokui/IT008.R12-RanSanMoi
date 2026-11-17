@@ -68,7 +68,7 @@
             Nobtt.UseVisualStyleBackColor = true;
             Nobtt.Click += Nobtt_Click;
             // 
-            // ClosingForm
+            // CuaSoKetThuc
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -76,7 +76,7 @@
             Controls.Add(Nobtt);
             Controls.Add(Yesbtt);
             Controls.Add(lbExit);
-            Name = "ClosingForm";
+            Name = "CuaSoKetThuc";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "FormClosing";
             ResumeLayout(false);

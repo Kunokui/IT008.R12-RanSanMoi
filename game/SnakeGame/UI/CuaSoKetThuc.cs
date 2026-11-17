@@ -26,6 +26,5 @@ namespace SnakeGame.UI
             this.DialogResult = DialogResult.No;
             this.Close();
         }
-
     }
 }
