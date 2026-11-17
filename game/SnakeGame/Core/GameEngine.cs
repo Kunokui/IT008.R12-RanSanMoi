@@ -7,7 +7,7 @@ namespace SnakeGame.Core;
 /// Toàn bộ luật chơi của một ván, không phụ thuộc WinForms. Giao diện gọi <see cref="Tick"/> mỗi lần Timer chạy,
 /// rồi vẽ lại theo <see cref="Snakes"/> và <see cref="Foods"/>.
 /// </summary>
-public class GameEngine
+public partial class GameEngine
 {
     private readonly List<Snake> _snakes = new();
     private bool _started;
@@ -22,6 +22,7 @@ public class GameEngine
         Random = random;
         Grid = new Grid(settings.Width, settings.Height);
         Rules = new List<IGameRule>(settings.Rules);
+        Interval = settings.Interval;
     }
 
     /// <summary>Điểm của một rắn thay đổi.</summary>
@@ -45,6 +46,13 @@ public class GameEngine
     /// <summary>Các mồi đang có trên bàn.</summary>
     public List<Food> Foods { get; } = new();
 
+    /// <summary>
+    /// Các ô tường nằm trong bàn (chế độ Mọc tường, chướng ngại…). Rule thêm hoặc bớt ô trực tiếp vào tập này;
+    /// đầu rắn đi vào ô tường thì engine báo va chạm <see cref="CollisionType.Obstacle"/>, mồi không sinh vào ô tường.
+    /// </summary>
+    /// <remarks>Cạnh bàn không nằm trong tập này: đi ra ngoài bàn vẫn là <see cref="CollisionType.Wall"/>.</remarks>
+    public HashSet<Point> Walls { get; } = new();
+
     /// <summary>Các chế độ đang bật, gọi theo thứ tự trong danh sách.</summary>
     public List<IGameRule> Rules { get; }
 
@@ -52,6 +60,15 @@ public class GameEngine
 
     /// <summary>Số tick đã chạy. Hiệu ứng có thời hạn tính theo số tick, không theo đồng hồ.</summary>
     public long TickCount { get; private set; }
+
+    /// <summary>
+    /// Khoảng cách hiện tại giữa hai tick (ms). Bắt đầu bằng <see cref="GameSettings.Interval"/> rồi giảm dần khi ăn mồi
+    /// (xem <see cref="GameSettings.GetInterval"/>). <c>GameForm</c> gán giá trị này cho <c>Timer.Interval</c> sau mỗi tick.
+    /// </summary>
+    public int Interval { get; private set; }
+
+    /// <summary>Tổng số mồi tất cả rắn đã ăn trong ván.</summary>
+    public int FoodsEaten { get; private set; }
 
     /// <summary>Thêm một rắn dài <paramref name="length"/> đốt ở vị trí xuất phát mặc định theo thứ tự thêm vào.</summary>
     public Snake AddSnake(IController? controller, int length = 3)
@@ -165,6 +182,18 @@ public class GameEngine
 
         moving.RemoveAll(s => !s.IsAlive);
 
+        // 2b. Đụng tường trong bàn. Xét sau bước 2 để ô đã xuyên cạnh (Không viền) mà trúng tường vẫn tính.
+        // Rule nhận xử lý (ví dụ Thư giãn) thì đầu được đi vào ô tường.
+        foreach (var snake in moving)
+        {
+            if (Walls.Contains(snake.NextHead))
+            {
+                HandleCollision(snake, new Collision(CollisionType.Obstacle, snake.NextHead));
+            }
+        }
+
+        moving.RemoveAll(s => !s.IsAlive);
+
         // 3. Rắn nào sắp ăn mồi. Ăn mồi (hoặc còn đốt chờ mọc) thì đuôi đứng yên ở tick này.
         var eaten = new Dictionary<Snake, Food>();
         foreach (var snake in moving)
@@ -223,6 +252,7 @@ public class GameEngine
                 AddScore(snake, food.Points);
             }
 
+            UpdateInterval();
             food.Effect?.Apply(this, snake, food);
             OnFoodEaten(new FoodEatenEventArgs(snake, food));
             foreach (var rule in Rules)
@@ -361,10 +391,14 @@ public class GameEngine
         }
     }
 
-    /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn.</summary>
-    private void RefillFoods()
+    /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn, chọn từ danh sách ô trống.</summary>
+    private void RefillFoods() => FoodSpawner.Refill(this, Settings.FoodCount);
+
+    // Tốc độ tăng dần theo tổng số mồi cả ván đã ăn.
+    private void UpdateInterval()
     {
-        // TODO (Phước, #2): sinh mồi từ danh sách ô trống, dùng Random của engine.
+        FoodsEaten++;
+        Interval = Settings.GetInterval(FoodsEaten);
     }
 
     // Vị trí xuất phát mặc định: rắn 1 ở giữa bên trái đi sang phải, rắn 2 ở giữa bên phải đi sang trái,

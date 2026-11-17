@@ -85,6 +85,16 @@ public sealed class Snake
         }
     }
 
+    /// <summary>
+    /// Đặt đầu sang ô <paramref name="point"/> mà không dời các đốt khác (đi qua cổng dịch chuyển).
+    /// Thân phía sau vẫn ở chỗ cũ và đi theo đầu ở các tick sau.
+    /// </summary>
+    internal void TeleportHead(Point point)
+    {
+        _body[0] = point;
+        NextHead = point;
+    }
+
     private static List<Point> BuildStraightBody(Point head, Direction direction, int length)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
