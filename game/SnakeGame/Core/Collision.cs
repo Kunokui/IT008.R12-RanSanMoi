@@ -14,6 +14,9 @@ public enum CollisionType
 
     /// <summary>Hai đầu đâm nhau: cùng vào một ô, hoặc đổi chỗ cho nhau trong cùng một tick.</summary>
     HeadOn,
+
+    /// <summary>Đầu đâm vào một ô tường trong bàn (<see cref="GameEngine.Walls"/>), ví dụ tường của chế độ Mọc tường.</summary>
+    Obstacle,
 }
 
 /// <summary>

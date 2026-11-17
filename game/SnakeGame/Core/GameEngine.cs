@@ -46,6 +46,13 @@ public class GameEngine
     /// <summary>Các mồi đang có trên bàn.</summary>
     public List<Food> Foods { get; } = new();
 
+    /// <summary>
+    /// Các ô tường nằm trong bàn (chế độ Mọc tường, chướng ngại…). Rule thêm hoặc bớt ô trực tiếp vào tập này;
+    /// đầu rắn đi vào ô tường thì engine báo va chạm <see cref="CollisionType.Obstacle"/>, mồi không sinh vào ô tường.
+    /// </summary>
+    /// <remarks>Cạnh bàn không nằm trong tập này: đi ra ngoài bàn vẫn là <see cref="CollisionType.Wall"/>.</remarks>
+    public HashSet<Point> Walls { get; } = new();
+
     /// <summary>Các chế độ đang bật, gọi theo thứ tự trong danh sách.</summary>
     public List<IGameRule> Rules { get; }
 
@@ -170,6 +177,18 @@ public class GameEngine
             if (snake.IsAlive && !Grid.Contains(snake.NextHead))
             {
                 KillSnake(snake);
+            }
+        }
+
+        moving.RemoveAll(s => !s.IsAlive);
+
+        // 2b. Đụng tường trong bàn. Xét sau bước 2 để ô đã xuyên cạnh (Không viền) mà trúng tường vẫn tính.
+        // Rule nhận xử lý (ví dụ Thư giãn) thì đầu được đi vào ô tường.
+        foreach (var snake in moving)
+        {
+            if (Walls.Contains(snake.NextHead))
+            {
+                HandleCollision(snake, new Collision(CollisionType.Obstacle, snake.NextHead));
             }
         }
 

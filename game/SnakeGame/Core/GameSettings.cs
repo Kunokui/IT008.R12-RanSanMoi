@@ -36,6 +36,10 @@ public sealed class GameSettings
     /// <summary>Các số mồi cùng lúc được phép chọn.</summary>
     public static readonly IReadOnlyList<int> AllowedFoodCounts = new[] { 1, 3, 5 };
 
+    /// <summary>Số rắn tối đa trong một ván (engine có sẵn 4 vị trí xuất phát).</summary>
+    public const int MaxPlayers = 4;
+
+    private PlayerKind[] _players = { PlayerKind.Arrows };
     private MapSize _map = MapSize.Medium;
     private GameSpeed _speed = GameSpeed.Normal;
 
@@ -53,6 +57,27 @@ public sealed class GameSettings
 
     /// <summary>Số mồi luôn có trên bàn (1, 3 hoặc 5). Bằng 0 thì engine không sinh mồi (dùng trong test).</summary>
     public int FoodCount { get; set; } = 1;
+
+    /// <summary>
+    /// Những người (hoặc máy) chơi ván này, theo thứ tự rắn 1, rắn 2… Mặc định một người dùng phím mũi tên.
+    /// </summary>
+    /// <remarks>
+    /// Gán cả danh sách mới, ví dụ hai người chung máy: <c>settings.Players = [PlayerKind.Arrows, PlayerKind.Wasd];</c>.
+    /// Phải có từ 1 tới <see cref="MaxPlayers"/> người, và mỗi kiểu bàn phím chỉ dùng cho một rắn (bot thì không giới hạn).
+    /// </remarks>
+    public IReadOnlyList<PlayerKind> Players
+    {
+        get => _players;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            ValidatePlayers(value);
+            _players = value.ToArray();
+        }
+    }
+
+    /// <summary>Ván có từ hai rắn trở lên (hai người chung máy, đấu với máy…). Ván nhiều rắn không lưu điểm cao.</summary>
+    public bool IsMultiplayer => _players.Length > 1;
 
     /// <summary>Cỡ bản đồ. Gán thuộc tính này sẽ đặt lại <see cref="Width"/> và <see cref="Height"/>.</summary>
     public MapSize Map
@@ -131,5 +156,31 @@ public sealed class GameSettings
         int steps = foodsEaten / SpeedUpEvery;
         int interval = Interval - steps * SpeedUpStep;
         return Math.Max(interval, Math.Min(MinInterval, Interval));
+    }
+
+    private static void ValidatePlayers(IReadOnlyList<PlayerKind> players)
+    {
+        if (players.Count is < 1 or > MaxPlayers)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(Players), players.Count, $"Ván phải có từ 1 tới {MaxPlayers} người chơi.");
+        }
+
+        foreach (var kind in players)
+        {
+            if (!Enum.IsDefined(kind))
+            {
+                throw new ArgumentOutOfRangeException(nameof(Players), kind, "Kiểu người chơi không hợp lệ.");
+            }
+        }
+
+        // Hai rắn cùng dùng một kiểu phím thì bấm một phím cả hai cùng rẽ.
+        foreach (var keyboard in new[] { PlayerKind.Arrows, PlayerKind.Wasd })
+        {
+            if (players.Count(p => p == keyboard) > 1)
+            {
+                throw new ArgumentException($"Chỉ một rắn được dùng phím {keyboard}.", nameof(Players));
+            }
+        }
     }
 }
