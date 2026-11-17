@@ -6,6 +6,12 @@ namespace SnakeGame.Core.Foods;
 /// </summary>
 public static class FoodFactory
 {
+    /// <summary>Số điểm của mồi vàng.</summary>
+    public const int GoldPoints = 5;
+
+    /// <summary>Mồi vàng nằm trên bàn bao nhiêu giây thì biến mất.</summary>
+    public const double GoldLifetimeSeconds = 5;
+
     /// <summary>Tạo mồi loại <paramref name="type"/> ở ô <paramref name="position"/>.</summary>
     public static Food Create(FoodType type, Point position, GameSettings settings)
     {
@@ -13,6 +19,12 @@ public static class FoodFactory
         return type switch
         {
             FoodType.Normal => new Food(position),
+            FoodType.Gold => new Food(position, FoodType.Gold)
+            {
+                Points = GoldPoints,
+                Growth = 1,
+                RemainingTicks = settings.SecondsToTicks(GoldLifetimeSeconds),
+            },
             _ => throw new NotSupportedException($"Chưa hỗ trợ loại mồi {type}."),
         };
     }

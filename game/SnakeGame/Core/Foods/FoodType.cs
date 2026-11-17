@@ -17,4 +17,10 @@ public enum FoodType
     /// Không tính vào <see cref="GameSettings.FoodCount"/>; rule Cổng dịch chuyển tự sinh và tự xử lý.
     /// </summary>
     Portal,
+
+    /// <summary>
+    /// Mồi vàng: +<see cref="FoodFactory.GoldPoints"/> điểm, +1 đốt, tự biến mất sau
+    /// <see cref="FoodFactory.GoldLifetimeSeconds"/> giây nếu không ai ăn. Tính vào <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    Gold,
 }

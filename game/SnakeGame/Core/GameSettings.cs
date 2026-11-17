@@ -117,8 +117,11 @@ public sealed class GameSettings
     /// <summary>Xác suất (0–1) mỗi lần sinh mồi ra một mồi đặc biệt thay cho mồi thường.</summary>
     public double SpecialFoodChance { get; set; } = 0.15;
 
-    /// <summary>Các loại mồi đặc biệt được phép xuất hiện. Danh sách rỗng thì chỉ có mồi thường.</summary>
-    public List<FoodType> SpecialFoods { get; } = new();
+    /// <summary>
+    /// Các loại mồi đặc biệt được phép xuất hiện (mặc định bật tất cả loại đã làm xong).
+    /// Gọi <c>SpecialFoods.Clear()</c> để chỉ có mồi thường.
+    /// </summary>
+    public List<FoodType> SpecialFoods { get; } = new() { FoodType.Gold };
 
     /// <summary>
     /// Quy thời gian (giây) ra số tick theo <see cref="Interval"/> lúc bắt đầu ván, làm tròn lên và ít nhất 1 tick.
