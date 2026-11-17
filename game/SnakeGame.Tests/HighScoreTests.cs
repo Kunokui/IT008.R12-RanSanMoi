@@ -51,5 +51,22 @@ namespace SnakeGame.Tests
             Assert.Equal(120, list[0].Score); 
             Assert.Equal(30, list[9].Score); 
         }
+        [Fact]
+        public void Load_FileHong_TraVeDanhSachRong()
+        {
+            File.WriteAllText(_tempFile, "{ dữ liệu bị lỗi ]]]");
+
+            var list = HighScoreManager.Load(_tempFile);
+
+            Assert.NotNull(list);
+            Assert.Empty(list);
+        }
+        [Fact]
+        public void Load_FileKhongTonTai_TraVeDanhSachRong()
+        {
+            var list = HighScoreManager.Load(_tempFile);
+            Assert.NotNull(list);
+            Assert.Empty(list);
+        }
     }
 }
