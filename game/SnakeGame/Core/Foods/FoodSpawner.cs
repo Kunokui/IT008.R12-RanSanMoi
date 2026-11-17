@@ -7,8 +7,9 @@ namespace SnakeGame.Core.Foods;
 public static class FoodSpawner
 {
     /// <summary>
-    /// Các ô trống: nằm trong bàn, không có thân rắn còn sống, không có mồi, và không bị <paramref name="isBlocked"/> chặn
-    /// (rule Mọc tường, chướng ngại, boss… truyền hàm này vào sau).
+    /// Các ô trống: nằm trong bàn, không có thân rắn còn sống, không có mồi, không phải tường
+    /// (<see cref="GameEngine.Walls"/>), và không bị <paramref name="isBlocked"/> chặn (dùng cho trường hợp riêng,
+    /// ví dụ không sinh mồi sát đầu rắn).
     /// </summary>
     public static List<Point> GetEmptyCells(GameEngine game, Func<Point, bool>? isBlocked = null)
     {
@@ -33,7 +34,9 @@ public static class FoodSpawner
             occupied.Add(food.Position);
         }
 
-        var cells = new List<Point>(game.Grid.Width * game.Grid.Height - occupied.Count);
+        occupied.UnionWith(game.Walls);
+
+        var cells = new List<Point>(Math.Max(0, game.Grid.Width * game.Grid.Height - occupied.Count));
         for (int y = 0; y < game.Grid.Height; y++)
         {
             for (int x = 0; x < game.Grid.Width; x++)
@@ -66,11 +69,15 @@ public static class FoodSpawner
         return food;
     }
 
-    /// <summary>Sinh thêm mồi cho tới khi trên bàn có đủ <paramref name="count"/> mồi, hoặc hết ô trống.</summary>
+    /// <summary>
+    /// Sinh thêm mồi cho tới khi trên bàn có đủ <paramref name="count"/> mồi, hoặc hết ô trống.
+    /// Mồi độc không được tính, để chế độ Mồi độc không làm bớt mồi ăn được.
+    /// </summary>
     public static void Refill(GameEngine game, int count, Func<Point, bool>? isBlocked = null)
     {
         ArgumentNullException.ThrowIfNull(game);
-        while (game.Foods.Count < count)
+        int edible = game.Foods.Count(f => f.Type != FoodType.Poison);
+        for (; edible < count; edible++)
         {
             if (SpawnFood(game, isBlocked) is null)
             {
