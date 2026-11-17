@@ -185,6 +185,7 @@ public class SpecialFoodFrameworkTests
     public void PickType_KhongBatMoiDacBiet_LuonLaMoiThuong()
     {
         var settings = new GameSettings { SpecialFoodChance = 1 };
+        settings.SpecialFoods.Clear();
 
         Assert.Equal(FoodType.Normal, FoodFactory.PickType(settings, new Random(1)));
     }

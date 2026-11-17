@@ -220,6 +220,7 @@ public class PoisonFoodCountTests
         game.Start();
 
         Assert.Equal(2, game.Foods.Count);
-        Assert.Single(game.Foods, f => f.Type == FoodType.Normal);
+        // Mồi sinh thêm có thể là mồi thường hoặc mồi đặc biệt (vàng…), miễn không phải mồi do rule quản lý.
+        Assert.Single(game.Foods, f => !FoodSpawner.IsRuleManaged(f.Type));
     }
 }
