@@ -14,5 +14,6 @@ namespace SnakeGame.UI
         {
             InitializeComponent();
         }
+
     }
 }

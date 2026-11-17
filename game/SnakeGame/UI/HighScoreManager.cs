@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
@@ -24,10 +23,11 @@ namespace SnakeGame.UI
     }
     public static class HighScoreManager
     {
-        private static string FilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "highscore.json");
+        private static string DefaultFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "highscore.json");
 
-        public static List<HighScoreEntry> Load()
+        public static List<HighScoreEntry> Load(string? FilePath = null)
         {
+            string path = FilePath ?? DefaultFilePath;
             try
             {
                 if (!File.Exists(FilePath))
@@ -38,16 +38,17 @@ namespace SnakeGame.UI
                 var list = JsonSerializer.Deserialize<List<HighScoreEntry>>(json);
                 return list ?? new List<HighScoreEntry>();
             }
-            catch
+            catch (Exception)
             {
                 // Nếu file bị lỗi hoặc trống thì trả về danh sách rỗng để không văng game
                 return new List<HighScoreEntry>();
             }
         }
 
-        public static void AddScore(string playerName, int score, string mode)
+        public static void AddScore(string playerName, int score, string mode, string? FilePath = null)
         {
-            List<HighScoreEntry> list = Load();
+            string path = FilePath ?? DefaultFilePath;
+            List<HighScoreEntry> list = Load(path);
             list.Add(new HighScoreEntry
             {
                 PlayerName = playerName.Trim(),
@@ -55,7 +56,7 @@ namespace SnakeGame.UI
                 Date = DateTime.Now,
                 Mode = mode
             });
-            
+
             list.Sort();
 
             // Giữ lại 10 điểm cao nhất
@@ -63,10 +64,18 @@ namespace SnakeGame.UI
             {
                 list.RemoveRange(10, list.Count - 10);
             }
-            
+
             var options = new JsonSerializerOptions { WriteIndented = true };
             string json = JsonSerializer.Serialize(list, options);
-            File.WriteAllText(FilePath, json);
+
+            try
+            {
+                File.WriteAllText(path, json);
+            }
+            catch (Exception)
+            {
+
+            }
         }
     }
 }

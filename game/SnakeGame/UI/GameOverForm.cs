@@ -6,7 +6,6 @@ using System.Drawing;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace SnakeGame.UI
 {
@@ -49,6 +48,8 @@ namespace SnakeGame.UI
             //Lưu điểm
             HighScoreManager.AddScore(name, Score, "Cổ Điển");
             SoLanLuu--;
+
+            MessageBox.Show("Lưu điểm thành công!", "Thông báo");
 
         }
 
