@@ -30,6 +30,8 @@ namespace SnakeGame.UI
 
         private void Playbtt_Click(object sender, EventArgs e)
         {
+            GameSettings settings = TaoGameSetting();
+
 
             this.Hide();
 
@@ -82,6 +84,29 @@ namespace SnakeGame.UI
             {
                 e.Cancel = true;
             }
+        }
+
+        private GameSettings TaoGameSetting ()
+        {
+            GameSettings settings = GameSettings.Create(
+                (MapSize)cboMapSize.SelectedIndex,
+                (GameSpeed)cboSpeed.SelectedIndex
+            );
+
+            switch (cboMode.SelectedIndex)
+            {
+                case 0:
+                    settings.Rules.Add(new ClassicRule());
+                    break;
+                case 1:
+                    settings.Rules.Add(new BorderlessRule());
+                    break;
+                default:
+                    settings.Rules.Add(new ClassicRule());
+                    break;
+            }
+
+            return settings;
         }
     }
 }
