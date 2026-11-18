@@ -25,6 +25,10 @@ public static class FoodFactory
                 Growth = 1,
                 RemainingTicks = settings.SecondsToTicks(GoldLifetimeSeconds),
             },
+            FoodType.Lightning => new Food(position, FoodType.Lightning)
+            {
+                Effect = new GrantEffect("Tia chớp", () => new LightningEffect(LightningEffect.DurationTicksFor(settings))),
+            },
             _ => throw new NotSupportedException($"Chưa hỗ trợ loại mồi {type}."),
         };
     }

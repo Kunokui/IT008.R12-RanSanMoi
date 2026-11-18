@@ -23,4 +23,10 @@ public enum FoodType
     /// <see cref="FoodFactory.GoldLifetimeSeconds"/> giây nếu không ai ăn. Tính vào <see cref="GameSettings.FoodCount"/>.
     /// </summary>
     Gold,
+
+    /// <summary>
+    /// Mồi tia chớp: +1 điểm, +1 đốt, rồi rắn nhận <see cref="LightningEffect"/> (ván nhanh hơn, điểm x2 trong 5 giây).
+    /// Tính vào <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    Lightning,
 }
