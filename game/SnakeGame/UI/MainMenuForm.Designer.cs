@@ -1,0 +1,211 @@
+﻿namespace SnakeGame.UI
+{
+    partial class MainMenuForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            Playbtt = new Button();
+            TieuDetxt = new Label();
+            HighScorebtt = new Button();
+            Guidebtt = new Button();
+            Exitbtt = new Button();
+            cboMapSize = new ComboBox();
+            lbMapSize = new Label();
+            lbSpeed = new Label();
+            cboSpeed = new ComboBox();
+            lbMode = new Label();
+            cboMode = new ComboBox();
+            SuspendLayout();
+            // 
+            // Playbtt
+            // 
+            Playbtt.Anchor = AnchorStyles.None;
+            Playbtt.Font = new Font("Segoe UI", 16F);
+            Playbtt.Location = new Point(414, 154);
+            Playbtt.Name = "Playbtt";
+            Playbtt.Size = new Size(268, 78);
+            Playbtt.TabIndex = 0;
+            Playbtt.Text = "Chơi";
+            Playbtt.UseVisualStyleBackColor = true;
+            Playbtt.Click += Playbtt_Click;
+            // 
+            // TieuDetxt
+            // 
+            TieuDetxt.Anchor = AnchorStyles.None;
+            TieuDetxt.AutoSize = true;
+            TieuDetxt.Font = new Font("Segoe UI", 30F);
+            TieuDetxt.Location = new Point(365, 44);
+            TieuDetxt.Name = "TieuDetxt";
+            TieuDetxt.Size = new Size(369, 81);
+            TieuDetxt.TabIndex = 2;
+            TieuDetxt.Text = "Rắn Săn Mồi";
+            // 
+            // HighScorebtt
+            // 
+            HighScorebtt.Anchor = AnchorStyles.None;
+            HighScorebtt.Font = new Font("Segoe UI", 16F);
+            HighScorebtt.Location = new Point(414, 238);
+            HighScorebtt.Name = "HighScorebtt";
+            HighScorebtt.Size = new Size(268, 78);
+            HighScorebtt.TabIndex = 3;
+            HighScorebtt.Text = "Điểm Cao";
+            HighScorebtt.UseVisualStyleBackColor = true;
+            HighScorebtt.Click += HighScorebtt_Click;
+            // 
+            // Guidebtt
+            // 
+            Guidebtt.Anchor = AnchorStyles.None;
+            Guidebtt.Font = new Font("Segoe UI", 16F);
+            Guidebtt.Location = new Point(414, 322);
+            Guidebtt.Name = "Guidebtt";
+            Guidebtt.Size = new Size(268, 78);
+            Guidebtt.TabIndex = 4;
+            Guidebtt.Text = "Hướng Dẫn";
+            Guidebtt.UseVisualStyleBackColor = true;
+            Guidebtt.Click += Guidebtt_Click;
+            // 
+            // Exitbtt
+            // 
+            Exitbtt.Anchor = AnchorStyles.None;
+            Exitbtt.Font = new Font("Segoe UI", 16F);
+            Exitbtt.Location = new Point(414, 406);
+            Exitbtt.Name = "Exitbtt";
+            Exitbtt.Size = new Size(268, 78);
+            Exitbtt.TabIndex = 5;
+            Exitbtt.Text = "Thoát";
+            Exitbtt.UseVisualStyleBackColor = true;
+            Exitbtt.Click += Exitbtt_Click;
+            // 
+            // cboMapSize
+            // 
+            cboMapSize.Anchor = AnchorStyles.None;
+            cboMapSize.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMapSize.Font = new Font("Segoe UI", 14F);
+            cboMapSize.FormattingEnabled = true;
+            cboMapSize.Items.AddRange(new object[] { "Nhỏ", "Vừa", "Lớn" });
+            cboMapSize.Location = new Point(80, 200);
+            cboMapSize.Name = "cboMapSize";
+            cboMapSize.Size = new Size(258, 46);
+            cboMapSize.TabIndex = 6;
+            // 
+            // lbMapSize
+            // 
+            lbMapSize.Anchor = AnchorStyles.None;
+            lbMapSize.AutoSize = true;
+            lbMapSize.Font = new Font("Segoe UI", 12F);
+            lbMapSize.Location = new Point(149, 165);
+            lbMapSize.Name = "lbMapSize";
+            lbMapSize.Size = new Size(125, 32);
+            lbMapSize.TabIndex = 7;
+            lbMapSize.Text = "Cỡ bản đồ";
+            // 
+            // lbSpeed
+            // 
+            lbSpeed.Anchor = AnchorStyles.None;
+            lbSpeed.AutoSize = true;
+            lbSpeed.Font = new Font("Segoe UI", 12F);
+            lbSpeed.Location = new Point(171, 332);
+            lbSpeed.Name = "lbSpeed";
+            lbSpeed.Size = new Size(87, 32);
+            lbSpeed.TabIndex = 9;
+            lbSpeed.Text = "Tốc độ";
+            // 
+            // cboSpeed
+            // 
+            cboSpeed.Anchor = AnchorStyles.None;
+            cboSpeed.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSpeed.Font = new Font("Segoe UI", 14F);
+            cboSpeed.FormattingEnabled = true;
+            cboSpeed.Items.AddRange(new object[] { "Chậm", "Vừa", "Nhanh" });
+            cboSpeed.Location = new Point(80, 367);
+            cboSpeed.Name = "cboSpeed";
+            cboSpeed.Size = new Size(258, 46);
+            cboSpeed.TabIndex = 8;
+            // 
+            // lbMode
+            // 
+            lbMode.Anchor = AnchorStyles.None;
+            lbMode.AutoSize = true;
+            lbMode.Font = new Font("Segoe UI", 12F);
+            lbMode.Location = new Point(831, 165);
+            lbMode.Name = "lbMode";
+            lbMode.Size = new Size(91, 32);
+            lbMode.TabIndex = 11;
+            lbMode.Text = "Chế độ";
+            // 
+            // cboMode
+            // 
+            cboMode.Anchor = AnchorStyles.None;
+            cboMode.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMode.Font = new Font("Segoe UI", 14F);
+            cboMode.FormattingEnabled = true;
+            cboMode.Items.AddRange(new object[] { "Cổ điển", "Không viền" });
+            cboMode.Location = new Point(748, 200);
+            cboMode.Name = "cboMode";
+            cboMode.Size = new Size(258, 46);
+            cboMode.TabIndex = 10;
+            // 
+            // MainMenuForm
+            // 
+            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1078, 594);
+            Controls.Add(lbMode);
+            Controls.Add(cboMode);
+            Controls.Add(lbSpeed);
+            Controls.Add(cboSpeed);
+            Controls.Add(lbMapSize);
+            Controls.Add(cboMapSize);
+            Controls.Add(Exitbtt);
+            Controls.Add(Guidebtt);
+            Controls.Add(HighScorebtt);
+            Controls.Add(TieuDetxt);
+            Controls.Add(Playbtt);
+            Name = "MainMenuForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Rắn Săn Mồi";
+            FormClosing += MainMenuForm_FormClosing;
+            Load += MainMenuForm_Load;
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private Button Playbtt;
+        private Label TieuDetxt;
+        private Button HighScorebtt;
+        private Button Guidebtt;
+        private Button Exitbtt;
+        private ComboBox cboMapSize;
+        private Label lbMapSize;
+        private Label lbSpeed;
+        private ComboBox cboSpeed;
+        private Label lbMode;
+        private ComboBox cboMode;
+    }
+}
