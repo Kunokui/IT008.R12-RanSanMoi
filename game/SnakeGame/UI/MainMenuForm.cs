@@ -96,18 +96,8 @@ namespace SnakeGame.UI
                 (GameSpeed)cboSpeed.SelectedIndex
             );
 
-            switch (cboMode.SelectedIndex)
-            {
-                case 0:
-                    settings.Rules.Add(new ClassicRule());
-                    break;
-                case 1:
-                    settings.Rules.Add(new BorderlessRule());
-                    break;
-                default:
-                    settings.Rules.Add(new ClassicRule());
-                    break;
-            }
+            GameMode mode = (GameMode)cboMode.SelectedIndex;
+            ModeCatalog.Apply(settings, new[] { mode });
 
             return settings;
         }

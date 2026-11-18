@@ -163,7 +163,7 @@
             cboMode.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMode.Font = new Font("Segoe UI", 14F);
             cboMode.FormattingEnabled = true;
-            cboMode.Items.AddRange(new object[] { "Cổ điển", "Không viền" });
+            cboMode.Items.AddRange(new object[] { "Cổ điển", "Không viền", "Thư giãn", "Cổng dịch chuyển", "Mọc tường", "Mồi độc" });
             cboMode.Location = new Point(748, 200);
             cboMode.Name = "cboMode";
             cboMode.Size = new Size(258, 46);
