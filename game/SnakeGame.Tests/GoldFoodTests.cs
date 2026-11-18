@@ -81,6 +81,8 @@ public class GoldFoodTests
     public void Spawn_TiLe100_LuonRaMoiVang()
     {
         var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 5, SpecialFoodChance = 1 };
+        settings.SpecialFoods.Clear();
+        settings.SpecialFoods.Add(FoodType.Gold);
         var game = new GameEngine(settings, new Random(3));
         game.AddSnake((IController?)null);
 
@@ -95,16 +97,16 @@ public class GoldFoodTests
     {
         var settings = new GameSettings();
         var random = new Random(7);
-        int vang = 0;
+        int dacBiet = 0;
         for (int i = 0; i < 1000; i++)
         {
-            if (FoodFactory.PickType(settings, random) == FoodType.Gold)
+            if (FoodFactory.PickType(settings, random) != FoodType.Normal)
             {
-                vang++;
+                dacBiet++;
             }
         }
 
         // 15% của 1000 lần ≈ 150; cho biên rộng để test không phụ thuộc may rủi.
-        Assert.InRange(vang, 100, 200);
+        Assert.InRange(dacBiet, 100, 200);
     }
 }
