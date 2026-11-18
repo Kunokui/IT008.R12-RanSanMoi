@@ -27,6 +27,15 @@ public abstract class TimedEffect
     /// <summary>Số tick còn lại.</summary>
     public int RemainingTicks { get; internal set; }
 
+    /// <summary>
+    /// Nhân với khoảng cách giữa hai tick khi hiệu ứng còn hạn: nhỏ hơn 1 là nhanh hơn (tia chớp), lớn hơn 1 là chậm hơn (băng).
+    /// Cả ván dùng chung một Timer nên hệ số của mọi rắn còn sống được nhân dồn vào <see cref="GameEngine.Interval"/>.
+    /// </summary>
+    public virtual double SpeedMultiplier => 1.0;
+
+    /// <summary>Nhân với điểm của mồi rắn ăn được khi hiệu ứng còn hạn (tia chớp: x2).</summary>
+    public virtual int ScoreMultiplier => 1;
+
     /// <summary>Gọi một lần ngay khi rắn nhận hiệu ứng (hoặc được làm mới thời hạn).</summary>
     public virtual void OnApplied(GameEngine game, Snake snake)
     {

@@ -253,7 +253,7 @@ public partial class GameEngine
 
             if (food.Points != 0)
             {
-                AddScore(snake, food.Points);
+                AddScore(snake, food.Points * GetScoreMultiplier(snake));
             }
 
             UpdateInterval();
@@ -293,6 +293,7 @@ public partial class GameEngine
     {
         ArgumentNullException.ThrowIfNull(snake);
         snake.IsAlive = false;
+        RecalculateInterval(); // Hiệu ứng của rắn chết không còn làm nhanh/chậm ván.
     }
 
     /// <summary>Kết thúc ván ngay (rule có thể gọi, ví dụ khi thắng boss).</summary>
@@ -328,11 +329,13 @@ public partial class GameEngine
             existing.DurationTicks = effect.DurationTicks;
             existing.RemainingTicks = Math.Max(existing.RemainingTicks, effect.RemainingTicks);
             existing.OnApplied(this, snake);
+            RecalculateInterval();
             return existing;
         }
 
         snake.AddEffect(effect);
         effect.OnApplied(this, snake);
+        RecalculateInterval();
         return effect;
     }
 
@@ -344,6 +347,7 @@ public partial class GameEngine
         if (snake.RemoveEffect(effect))
         {
             effect.OnExpired(this, snake);
+            RecalculateInterval();
         }
     }
 
@@ -481,7 +485,44 @@ public partial class GameEngine
     private void UpdateInterval()
     {
         FoodsEaten++;
-        Interval = Settings.GetInterval(FoodsEaten);
+        RecalculateInterval();
+    }
+
+    /// <summary>Interval nhỏ nhất engine cho phép, kể cả khi nhiều hiệu ứng tăng tốc cộng dồn.</summary>
+    public const int MinTickInterval = 20;
+
+    /// <summary>Hệ số nhân điểm mồi của rắn: tích <see cref="TimedEffect.ScoreMultiplier"/> của các hiệu ứng đang có.</summary>
+    public int GetScoreMultiplier(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        int multiplier = 1;
+        foreach (var effect in snake.Effects)
+        {
+            multiplier *= effect.ScoreMultiplier;
+        }
+
+        return multiplier;
+    }
+
+    // Interval = mức tăng tốc theo số mồi đã ăn × hệ số tốc độ của mọi hiệu ứng trên các rắn còn sống.
+    private void RecalculateInterval()
+    {
+        double multiplier = 1.0;
+        foreach (var snake in _snakes)
+        {
+            if (!snake.IsAlive)
+            {
+                continue;
+            }
+
+            foreach (var effect in snake.Effects)
+            {
+                multiplier *= effect.SpeedMultiplier;
+            }
+        }
+
+        int interval = (int)Math.Round(Settings.GetInterval(FoodsEaten) * multiplier);
+        Interval = Math.Max(MinTickInterval, interval);
     }
 
     // Vị trí xuất phát mặc định: rắn 1 ở giữa bên trái đi sang phải, rắn 2 ở giữa bên phải đi sang trái,
