@@ -4,15 +4,14 @@ namespace SnakeGame.UI
 {
 
     /// <summary>Form chơi game.</summary>
-    /// Chú ý: Chưa biết số người chơi lấy ở đâu nên tạm xử lí mũi tên thôi nha :_)
+    /// Moi them Wasd.
     public partial class GameForm : Form
     {
 
-
+        private readonly Dictionary<PlayerKind, KeyboardController> _controllers = new();
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
-        private readonly KeyboardController _keyboard;
         private readonly Label _scoreLabel;
         public int FinalScore { get; private set; }
 
@@ -25,9 +24,19 @@ namespace SnakeGame.UI
             _engine = new GameEngine(settings, new Random());
             _engine.GameOver += OnGameOver;
 
-            _keyboard = new KeyboardController();
-            _engine.AddSnake(_keyboard);
-
+            foreach (var player in settings.Players)
+            {
+                if (player == PlayerKind.Arrows || player == PlayerKind.Wasd)
+                {
+                    KeyboardController controller = new();
+                    _controllers.Add(player, controller);
+                    _engine.AddSnake(_controllers[player]);
+                }
+                else
+                {
+                    // Tạm thời chưa có controller cho các loại khác.
+                }
+            }
 
             _board = new BoardControl(_engine);
             Controls.Add(_board);
@@ -98,7 +107,9 @@ namespace SnakeGame.UI
                     return true;
             }
 
-            Direction? direction = (keyData & Keys.KeyCode) switch
+            bool isControlledByKeyboard = false;
+
+            Direction? directionArrows = (keyData & Keys.KeyCode) switch
             {
                 Keys.Up => Direction.Up,
                 Keys.Down => Direction.Down,
@@ -106,11 +117,31 @@ namespace SnakeGame.UI
                 Keys.Right => Direction.Right,
                 _ => null,
             };
-            if (direction is Direction nextDirection)
+            if (directionArrows is Direction nextDirectionArrows)
             {
-                _keyboard.Enqueue(nextDirection);
-                return true;
+                if (_controllers.TryGetValue(PlayerKind.Arrows, out KeyboardController? _keyboardArrows))
+                    _keyboardArrows.Enqueue(nextDirectionArrows);
+                isControlledByKeyboard = true;
             }
+
+            Direction? directionWasd = (keyData & Keys.KeyCode) switch
+            {
+                Keys.W => Direction.Up,
+                Keys.S => Direction.Down,
+                Keys.A => Direction.Left,
+                Keys.D => Direction.Right,
+                _ => null,
+            };
+            if (directionWasd is Direction nextDirectionWasd)
+            {
+                if (_controllers.TryGetValue(PlayerKind.Wasd, out KeyboardController? _keyboardWasd))
+                    _keyboardWasd.Enqueue(nextDirectionWasd);
+                isControlledByKeyboard = true;
+            }
+
+            if (isControlledByKeyboard)
+                return true;
+
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
