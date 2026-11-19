@@ -29,4 +29,11 @@ public enum FoodType
     /// Tính vào <see cref="GameSettings.FoodCount"/>.
     /// </summary>
     Lightning,
+
+    /// <summary>
+    /// Mồi băng: +1 điểm, +1 đốt. Chơi một mình thì ván chậm lại 5 giây (<see cref="IceEffect"/>);
+    /// chơi nhiều người thì các đối thủ bị đóng băng 2 giây (<see cref="FrozenEffect"/>).
+    /// Tính vào <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    Ice,
 }
