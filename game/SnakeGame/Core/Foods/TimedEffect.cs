@@ -36,6 +36,11 @@ public abstract class TimedEffect
     /// <summary>Nhân với điểm của mồi rắn ăn được khi hiệu ứng còn hạn (tia chớp: x2).</summary>
     public virtual int ScoreMultiplier => 1;
 
+    /// <summary>
+    /// <c>true</c> thì rắn bị đóng băng: đứng yên, bỏ qua lệnh điều khiển, nhưng vẫn là chướng ngại cho rắn khác.
+    /// </summary>
+    public virtual bool Freezes => false;
+
     /// <summary>Gọi một lần ngay khi rắn nhận hiệu ứng (hoặc được làm mới thời hạn).</summary>
     public virtual void OnApplied(GameEngine game, Snake snake)
     {

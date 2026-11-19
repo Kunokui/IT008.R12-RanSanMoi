@@ -149,12 +149,22 @@ public partial class GameEngine
         TickCount++;
 
         // Chỉ rắn còn sống lúc đầu tick mới di chuyển. Rắn chết không còn là chướng ngại.
-        var moving = _snakes.FindAll(s => s.IsAlive);
+        // Rắn bị đóng băng (mồi băng) còn sống nhưng đứng yên: không di chuyển, vẫn là chướng ngại.
+        var alive = _snakes.FindAll(s => s.IsAlive);
+        var frozen = alive.FindAll(IsFrozen);
+        var moving = alive.FindAll(s => !IsFrozen(s));
 
         // 1. Đổi hướng theo controller (bỏ qua lệnh quay đầu 180°) và tính ô đầu mới.
-        foreach (var snake in moving)
+        // Controller vẫn được hỏi đúng một lần mỗi tick; rắn bị đóng băng thì bỏ lệnh đó.
+        foreach (var snake in alive)
         {
             var wanted = snake.Controller?.GetDirection(this, snake);
+            if (frozen.Contains(snake))
+            {
+                snake.NextHead = snake.Head;
+                continue;
+            }
+
             if (wanted is Direction direction && direction != snake.Direction.Opposite())
             {
                 snake.Direction = direction;
@@ -205,13 +215,16 @@ public partial class GameEngine
             }
         }
 
-        bool KeepsTail(Snake s) => s.PendingGrowth > 0 || (eaten.TryGetValue(s, out var f) && f.Growth > 0);
+        bool KeepsTail(Snake s) =>
+            frozen.Contains(s) || s.PendingGrowth > 0 || (eaten.TryGetValue(s, out var f) && f.Growth > 0);
 
         // 4. Va chạm thân và đầu. Tìm hết trước rồi mới xử lý, để mọi rắn được xét như di chuyển cùng lúc.
+        // Rắn bị đóng băng được xét như chướng ngại đứng yên (cả thân, kể cả đuôi).
+        var obstacles = moving.Concat(frozen).ToList();
         var collisions = new List<(Snake Snake, Collision Collision)>();
         foreach (var snake in moving)
         {
-            var collision = FindBodyCollision(snake, moving, KeepsTail);
+            var collision = FindBodyCollision(snake, obstacles, KeepsTail);
             if (collision is not null)
             {
                 collisions.Add((snake, collision));
@@ -415,9 +428,10 @@ public partial class GameEngine
         var head = snake.NextHead;
 
         // Hai đầu cùng vào một ô, hoặc hai rắn đổi chỗ đầu cho nhau.
+        // Rắn bị đóng băng đứng yên nên đâm vào đầu nó tính là đâm vào thân (xét ở dưới), không phải đối đầu.
         foreach (var other in moving)
         {
-            if (other == snake)
+            if (other == snake || IsFrozen(other))
             {
                 continue;
             }
@@ -486,6 +500,13 @@ public partial class GameEngine
     {
         FoodsEaten++;
         RecalculateInterval();
+    }
+
+    /// <summary>Rắn có đang bị đóng băng không (có hiệu ứng với <see cref="TimedEffect.Freezes"/> = true).</summary>
+    public static bool IsFrozen(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        return snake.Effects.Any(e => e.Freezes);
     }
 
     /// <summary>Interval nhỏ nhất engine cho phép, kể cả khi nhiều hiệu ứng tăng tốc cộng dồn.</summary>
