@@ -149,10 +149,20 @@ public partial class GameEngine
         TickCount++;
 
         // Chỉ rắn còn sống lúc đầu tick mới di chuyển. Rắn chết không còn là chướng ngại.
-        // Rắn bị đóng băng (mồi băng) còn sống nhưng đứng yên: không di chuyển, vẫn là chướng ngại.
+        // Rắn đứng yên ở tick này (bị đóng băng, hoặc khiên vừa đỡ va chạm) vẫn là chướng ngại, cả thân lẫn đuôi.
         var alive = _snakes.FindAll(s => s.IsAlive);
         var frozen = alive.FindAll(IsFrozen);
         var moving = alive.FindAll(s => !IsFrozen(s));
+
+        // Hiệu ứng (ví dụ khiên) đỡ va chạm bằng cách đặt NextHead = Head: rắn đứng yên ở tick này.
+        void MoveStoppedToFrozen()
+        {
+            foreach (var snake in moving.FindAll(s => s.IsAlive && IsStanding(s)))
+            {
+                moving.Remove(snake);
+                frozen.Add(snake);
+            }
+        }
 
         // 1. Đổi hướng theo controller (bỏ qua lệnh quay đầu 180°) và tính ô đầu mới.
         // Controller vẫn được hỏi đúng một lần mỗi tick; rắn bị đóng băng thì bỏ lệnh đó.
@@ -191,6 +201,7 @@ public partial class GameEngine
         }
 
         moving.RemoveAll(s => !s.IsAlive);
+        MoveStoppedToFrozen();
 
         // 2b. Đụng tường trong bàn. Xét sau bước 2 để ô đã xuyên cạnh (Không viền) mà trúng tường vẫn tính.
         // Rule nhận xử lý (ví dụ Thư giãn) thì đầu được đi vào ô tường.
@@ -203,6 +214,7 @@ public partial class GameEngine
         }
 
         moving.RemoveAll(s => !s.IsAlive);
+        MoveStoppedToFrozen();
 
         // 3. Rắn nào sắp ăn mồi. Ăn mồi (hoặc còn đốt chờ mọc) thì đuôi đứng yên ở tick này.
         var eaten = new Dictionary<Snake, Food>();
@@ -236,11 +248,17 @@ public partial class GameEngine
             HandleCollision(snake, collision);
         }
 
-        // 5. Rắn còn sống di chuyển.
+        // 5. Rắn còn sống di chuyển. Rắn được khiên đỡ va chạm ở bước 4 thì đứng yên và không ăn mồi định ăn.
         foreach (var snake in moving)
         {
             if (!snake.IsAlive)
             {
+                continue;
+            }
+
+            if (IsStanding(snake))
+            {
+                eaten.Remove(snake);
                 continue;
             }
 
@@ -428,10 +446,10 @@ public partial class GameEngine
         var head = snake.NextHead;
 
         // Hai đầu cùng vào một ô, hoặc hai rắn đổi chỗ đầu cho nhau.
-        // Rắn bị đóng băng đứng yên nên đâm vào đầu nó tính là đâm vào thân (xét ở dưới), không phải đối đầu.
+        // Rắn đứng yên (đóng băng, khiên) thì đâm vào đầu nó tính là đâm vào thân (xét ở dưới), không phải đối đầu.
         foreach (var other in moving)
         {
-            if (other == snake || IsFrozen(other))
+            if (other == snake || IsStanding(other))
             {
                 continue;
             }
@@ -508,6 +526,9 @@ public partial class GameEngine
         ArgumentNullException.ThrowIfNull(snake);
         return snake.Effects.Any(e => e.Freezes);
     }
+
+    // Rắn đứng yên ở tick đang xử lý: đầu không đổi ô (bị đóng băng, hoặc khiên vừa đỡ va chạm).
+    private static bool IsStanding(Snake snake) => snake.NextHead == snake.Head;
 
     /// <summary>Interval nhỏ nhất engine cho phép, kể cả khi nhiều hiệu ứng tăng tốc cộng dồn.</summary>
     public const int MinTickInterval = 20;
