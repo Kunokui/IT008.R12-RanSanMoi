@@ -121,7 +121,7 @@ public sealed class GameSettings
     /// Các loại mồi đặc biệt được phép xuất hiện (mặc định bật tất cả loại đã làm xong).
     /// Gọi <c>SpecialFoods.Clear()</c> để chỉ có mồi thường.
     /// </summary>
-    public List<FoodType> SpecialFoods { get; } = new() { FoodType.Gold, FoodType.Lightning, FoodType.Ice };
+    public List<FoodType> SpecialFoods { get; } = new() { FoodType.Gold, FoodType.Lightning, FoodType.Ice, FoodType.Shield };
 
     /// <summary>
     /// Quy thời gian (giây) ra số tick theo <see cref="Interval"/> lúc bắt đầu ván, làm tròn lên và ít nhất 1 tick.

@@ -30,6 +30,10 @@ public static class FoodFactory
                 Effect = new GrantEffect("Tia chớp", () => new LightningEffect(LightningEffect.DurationTicksFor(settings))),
             },
             FoodType.Ice => new Food(position, FoodType.Ice) { Effect = new IceFoodEffect() },
+            FoodType.Shield => new Food(position, FoodType.Shield)
+            {
+                Effect = new GrantEffect("Khiên", () => new ShieldEffect()),
+            },
             _ => throw new NotSupportedException($"Chưa hỗ trợ loại mồi {type}."),
         };
     }

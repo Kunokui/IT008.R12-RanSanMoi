@@ -36,4 +36,10 @@ public enum FoodType
     /// Tính vào <see cref="GameSettings.FoodCount"/>.
     /// </summary>
     Ice,
+
+    /// <summary>
+    /// Mồi khiên: +1 điểm, +1 đốt, rồi rắn nhận <see cref="ShieldEffect"/> đỡ được một lần va chạm.
+    /// Tính vào <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    Shield,
 }
