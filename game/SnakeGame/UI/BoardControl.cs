@@ -50,6 +50,9 @@ public sealed class BoardControl : Panel
         using var foodBrush = new SolidBrush(Color.OrangeRed);
         using var wallBrush = new SolidBrush(Color.DimGray);
 
+        //Màu của cổng.
+        Color[] portalColors = [Color.DeepSkyBlue, Color.MediumPurple, Color.HotPink, Color.Gold];
+
         // Vẽ sau che vẽ trước.
 
         // Vẽ tường trước.
