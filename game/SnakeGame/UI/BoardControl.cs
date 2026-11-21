@@ -1,5 +1,6 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
+using SnakeGame.Core.Modes;
 
 namespace SnakeGame.UI;
 
@@ -47,9 +48,21 @@ public sealed class BoardControl : Panel
         using var bodyBrush = new SolidBrush(Color.ForestGreen);
         using var headBrush = new SolidBrush(Color.LimeGreen);
         using var foodBrush = new SolidBrush(Color.OrangeRed);
-
+        using var wallBrush = new SolidBrush(Color.DimGray);
 
         // Vẽ sau che vẽ trước.
+
+        // Vẽ tường trước.
+        foreach (var point in _game.Walls)
+        {
+            float inset = cellSize * 0.08f;
+            e.Graphics.FillRectangle(wallBrush,
+                offsetX + point.X * cellSize + inset,
+                offsetY + point.Y * cellSize + inset,
+                cellSize - 2 * inset,
+                cellSize - 2 * inset);
+        }
+
         // Vẽ mồi trước.
         foreach (Food food in _game.Foods)
         {

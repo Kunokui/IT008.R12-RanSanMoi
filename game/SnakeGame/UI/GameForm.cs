@@ -32,9 +32,9 @@ namespace SnakeGame.UI
                     _controllers.Add(player, controller);
                     _engine.AddSnake(_controllers[player]);
                 }
-                else
+                else if (player == PlayerKind.BotEasy)
                 {
-                    // Tạm thời chưa có controller cho các loại khác.
+                    // Chua biet lam sao.
                 }
             }
 
