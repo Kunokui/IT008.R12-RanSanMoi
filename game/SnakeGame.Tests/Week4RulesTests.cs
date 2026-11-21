@@ -172,7 +172,8 @@ public class PoisonRuleTests
 
         var poison = Assert.Single(game.Foods, f => f.Type == FoodType.Poison);
         Assert.True(Math.Max(Math.Abs(poison.Position.X - snake.Head.X), Math.Abs(poison.Position.Y - snake.Head.Y)) > 2);
-        Assert.Single(game.Foods, f => f.Type == FoodType.Normal); // mồi thường vẫn đủ FoodCount
+        // Mồi do spawner sinh vẫn đủ FoodCount. Mồi đó có thể là mồi thường hoặc mồi đặc biệt (vàng…).
+        Assert.Single(game.Foods, f => !FoodSpawner.IsRuleManaged(f.Type));
     }
 
     [Fact]
@@ -247,7 +248,7 @@ public class PortalRuleTests
         Assert.NotNull(portals[0].PairId);
         Assert.Equal(portals[0].PairId, portals[1].PairId);
         Assert.NotEqual(portals[0].Position, portals[1].Position);
-        Assert.Single(game.Foods, f => f.Type == FoodType.Normal);
+        Assert.Single(game.Foods, f => !FoodSpawner.IsRuleManaged(f.Type));
     }
 
     [Fact]
