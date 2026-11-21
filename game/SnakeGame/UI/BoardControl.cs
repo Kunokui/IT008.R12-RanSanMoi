@@ -67,7 +67,14 @@ public sealed class BoardControl : Panel
                 cellSize - 2 * inset);
         }
 
-        // Vẽ mồi trước.
+        /// <summary>
+        /// Vẽ mồi.
+        /// </summary>
+        /// <remarks>
+        /// Mồi độc: darkgreen + lightgreen X
+        /// Mồi cổng: 4 loại + viền trắng\
+        /// Mồi thường: orangeRed
+        /// </remarks>
         foreach (Food food in _game.Foods)
         {
             // Vẽ nhỏ hơn xíu cho dễ nhìn :>>
@@ -118,7 +125,7 @@ public sealed class BoardControl : Panel
             }
         }
 
-        // Vẽ rắn  
+        // Vẽ rắn
         foreach (Snake snake in _game.Snakes)
         {
             for (int i = 0; i < snake.Body.Count; i++)
