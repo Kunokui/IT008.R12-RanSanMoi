@@ -12,7 +12,7 @@ namespace SnakeGame.UI
 {
     public partial class MainMenuForm : Form
     {
-        
+
         public MainMenuForm()
         {
             InitializeComponent();
@@ -20,6 +20,7 @@ namespace SnakeGame.UI
             cboMapSize.SelectedIndex = 1;
             cboSpeed.SelectedIndex = 1;
             cboMode.SelectedIndex = 0;
+            cboPlayers.SelectedIndex = 0;
         }
 
         private void MainMenuForm_Load(object sender, EventArgs e)
@@ -45,7 +46,8 @@ namespace SnakeGame.UI
                     DialogResult KQThua = gameOVer.ShowDialog();
 
                     choilai = (KQThua == DialogResult.OK);
-                }else
+                }
+                else
                 {
                     choilai = false;
                 }
@@ -84,12 +86,12 @@ namespace SnakeGame.UI
                 DialogResult kq = closingForm.ShowDialog();
                 if (kq != DialogResult.Yes)
                 {
-                    e.Cancel = true; 
+                    e.Cancel = true;
                 }
             }
         }
 
-        private GameSettings TaoGameSetting ()
+        private GameSettings TaoGameSetting()
         {
             GameSettings settings = GameSettings.Create(
                 (MapSize)cboMapSize.SelectedIndex,
@@ -99,7 +101,9 @@ namespace SnakeGame.UI
             GameMode mode = (GameMode)cboMode.SelectedIndex;
             ModeCatalog.Apply(settings, new[] { mode });
 
+
             return settings;
         }
+
     }
 }
