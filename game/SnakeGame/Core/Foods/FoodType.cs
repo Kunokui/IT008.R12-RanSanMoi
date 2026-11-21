@@ -42,4 +42,10 @@ public enum FoodType
     /// Tính vào <see cref="GameSettings.FoodCount"/>.
     /// </summary>
     Shield,
+
+    /// <summary>
+    /// Mồi bóng ma: +1 điểm, +1 đốt, rồi rắn nhận <see cref="GhostEffect"/> đi xuyên thân và tường trong 5 giây.
+    /// Tính vào <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    Ghost,
 }

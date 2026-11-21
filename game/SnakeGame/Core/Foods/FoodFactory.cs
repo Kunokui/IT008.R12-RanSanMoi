@@ -34,6 +34,10 @@ public static class FoodFactory
             {
                 Effect = new GrantEffect("Khiên", () => new ShieldEffect()),
             },
+            FoodType.Ghost => new Food(position, FoodType.Ghost)
+            {
+                Effect = new GrantEffect("Bóng ma", () => new GhostEffect(GhostEffect.DurationTicksFor(settings))),
+            },
             _ => throw new NotSupportedException($"Chưa hỗ trợ loại mồi {type}."),
         };
     }
