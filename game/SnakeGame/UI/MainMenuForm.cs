@@ -34,13 +34,18 @@ namespace SnakeGame.UI
             this.Hide();
 
             bool choilai = true;
+            bool hainguoi = (cboPlayers.SelectedIndex == 1);
 
             while (choilai)
             {
                 GameForm game = new GameForm(settings);
                 DialogResult KQGame = game.ShowDialog();
-
-                if (KQGame == DialogResult.OK)
+                
+                if (KQGame == DialogResult.OK && hainguoi)
+                {
+                    // Chờ màn kết quả 2 người của Đức
+                }
+                else if (KQGame == DialogResult.OK)
                 {
                     using GameOverForm gameOVer = new GameOverForm(game.FinalScore, cboMode.Text);
                     DialogResult KQThua = gameOVer.ShowDialog();
@@ -101,6 +106,15 @@ namespace SnakeGame.UI
             GameMode mode = (GameMode)cboMode.SelectedIndex;
             ModeCatalog.Apply(settings, new[] { mode });
 
+            switch (cboPlayers.SelectedIndex)
+            {
+                case 0:
+                    settings.Players = new[] { PlayerKind.Arrows };
+                    break;
+                case 1:
+                    settings.Players = new[] { PlayerKind.Arrows, PlayerKind.Wasd };
+                    break;
+            }
 
             return settings;
         }
