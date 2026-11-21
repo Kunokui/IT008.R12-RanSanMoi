@@ -11,7 +11,7 @@ namespace SnakeGame.Core
         {
 
             // Giới hạn số lượng trong hàng đợi 
-            if (_directions.Count > 3)
+            if (_directions.Count >= 3)
             {
                 return;
             }
