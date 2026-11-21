@@ -1,0 +1,59 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using SnakeGame.Core;
+using SnakeGame.Core.Foods;
+using Point = SnakeGame.Core.Point;
+
+namespace SnakeGame.AI
+{
+    public class GreedyBot : IBotStrategy
+    {
+        public Direction? ChooseDirection(GameEngine game, Snake snake)
+        {
+            // Lấy các quả mồi ăn được trên bàn (không ăn mồi độc)
+            List<Food> goodFoods = game.Foods.Where(f => f.Type != FoodType.Poison).ToList();
+            Direction? bestDir = null;
+            int minDistance = int.MaxValue;
+
+            // Duyệt các hướng an toàn
+            foreach (Direction dir in AiController.GetValidDirections(snake))
+            {
+                Point nextPos = AiController.GetNextPosition(game, snake, dir);
+
+                if (!AiController.IsSafe(game, snake, nextPos))
+                {
+                    continue;
+                }
+
+                if (goodFoods.Count == 0)
+                {
+                    // Ưu tiên giữ hướng đang đi nếu nó an toàn
+                    if (dir == snake.Direction || bestDir == null)
+                    {
+                        bestDir = dir;
+                    }
+                    continue;
+                }
+                // Tính khoảng cách từ ô kế tới quả mồi gần nó nhất
+                foreach (Food food in goodFoods)
+                {
+                    int dist = TinhKhoangCach(nextPos, food.Position);
+
+                    if (dist < minDistance || (dist == minDistance && dir == snake.Direction))
+                    {
+                        minDistance = dist;
+                        bestDir = dir;
+                    }
+                }
+            }
+            // Trả về hướng tốt nhất còn không thì đi thẳng
+            return bestDir ?? snake.Direction;
+        }
+
+        private static int TinhKhoangCach(Point a, Point b)
+        {
+            return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+        }
+    }
+}

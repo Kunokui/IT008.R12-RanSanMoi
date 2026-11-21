@@ -71,7 +71,12 @@ namespace SnakeGame.AI
             }
 
             Food? foodAtNext = game.FoodAt(next);
-            // 3. Kiểm tra va chạm với thân của tất cả các rắn đang sống (kể cả chính mình)
+            // 3. Ăn mồi độc (chế độ Mọc mồi độc)
+            if (foodAtNext is not null && foodAtNext.Type == FoodType.Poison)
+            {
+                return false;
+            }
+            // 4. Kiểm tra va chạm với thân của tất cả các rắn đang sống (kể cả chính mình)
             bool snakeWillGrow = snake.PendingGrowth > 0 || (foodAtNext is not null && foodAtNext.Growth > 0);
             foreach (Snake other in game.Snakes)
             {
