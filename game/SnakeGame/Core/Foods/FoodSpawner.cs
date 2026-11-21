@@ -53,8 +53,9 @@ public static class FoodSpawner
     }
 
     /// <summary>
-    /// Đặt một mồi thường vào một ô trống ngẫu nhiên (dùng <see cref="GameEngine.Random"/> để test lặp lại được)
-    /// và thêm vào <see cref="GameEngine.Foods"/>. Trả về null nếu bàn đã kín.
+    /// Đặt một mồi vào một ô trống ngẫu nhiên (dùng <see cref="GameEngine.Random"/> để test lặp lại được)
+    /// và thêm vào <see cref="GameEngine.Foods"/>. Loại mồi chọn bằng <see cref="FoodFactory.PickType"/>.
+    /// Trả về null nếu bàn đã kín.
     /// </summary>
     public static Food? SpawnFood(GameEngine game, Func<Point, bool>? isBlocked = null)
     {
@@ -64,7 +65,8 @@ public static class FoodSpawner
             return null;
         }
 
-        var food = new Food(cells[game.Random.Next(cells.Count)]);
+        var position = cells[game.Random.Next(cells.Count)];
+        var food = FoodFactory.Create(FoodFactory.PickType(game.Settings, game.Random), position, game.Settings);
         game.Foods.Add(food);
         return food;
     }
