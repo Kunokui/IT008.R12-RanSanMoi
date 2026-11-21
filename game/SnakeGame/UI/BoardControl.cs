@@ -43,9 +43,9 @@ public sealed class BoardControl : Panel
         float offsetY = (ClientSize.Height - boardHeight) / 2f;
         var boardBounds = new RectangleF(offsetX, offsetY, boardWidth, boardHeight);
 
-        // Các brush và pen dùng để vẽ rắn, mồi và lưới.
+        // Các brush và pen dùng để vẽ rắn, khiên, mồi và lưới.
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
-        using var bodyBrush = new SolidBrush(Color.ForestGreen);
+        using var shieldPen = new Pen(Color.Cyan, Math.Max(2f, cellSize * 0.1f));
         using var headBrush = new SolidBrush(Color.LimeGreen);
         using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
         using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
@@ -54,8 +54,10 @@ public sealed class BoardControl : Panel
         //Màu của cổng. Hiện tại là 4 màu.
         Color[] portalColors = [Color.DeepSkyBlue, Color.MediumPurple, Color.HotPink, Color.Gold];
 
-        // Vẽ sau che vẽ trước.
+        //Màu của rắn. Hiện tại là 4 màu.
+        Color[] snakeColors =[Color.SeaGreen, Color.Coral, Color.Teal, Color.SandyBrown];
 
+        // Vẽ sau che vẽ trước.
         // Vẽ tường trước.
         foreach (var point in _game.Walls)
         {
@@ -125,9 +127,30 @@ public sealed class BoardControl : Panel
             }
         }
 
-        // Vẽ rắn
+        /// <summary>
+        /// Vẽ rắn. Lưu ý có vẽ khiên.
+        /// </summary>
+        /// <remarks>
+        /// Màu: quyết định theo id.
+        /// Rắn hẹo (chết) màu xám.
+        /// Rắn BÓNG ma vẽ nhạt. (Giảm alpha).
+        /// <strong>
+        /// Khiên: Viền trắng.
+        /// Chưa lấy được giá trị hasShield? và isGhost?
+        /// </strong>
+        /// </remarks>
+        /// 
         foreach (Snake snake in _game.Snakes)
         {
+            Color color = snakeColors[snake.Id % snakeColors.Length];
+            int alpha = 255;
+
+            if (!snake.IsAlive) color = Color.Gray;
+            if (false /*isGhost*/)
+                alpha = 100;
+
+            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, color));
+
             for (int i = 0; i < snake.Body.Count; i++)
             {
                 SnakeGame.Core.Point point = snake.Body[i];
@@ -137,8 +160,11 @@ public sealed class BoardControl : Panel
                     cellSize,
                     cellSize);
 
-                // Đầu rắn 
+                // Đầu rắn và thân rắn.
                 e.Graphics.FillRectangle(i == 0 ? headBrush : bodyBrush, cell);
+
+                if (false /*hasShield*/)
+                    e.Graphics.DrawRectangle(shieldPen, cell);
             }
         }
 
