@@ -47,10 +47,11 @@ public sealed class BoardControl : Panel
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
         using var bodyBrush = new SolidBrush(Color.ForestGreen);
         using var headBrush = new SolidBrush(Color.LimeGreen);
-        using var foodBrush = new SolidBrush(Color.OrangeRed);
+        using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
+        using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
         using var wallBrush = new SolidBrush(Color.DimGray);
 
-        //Màu của cổng.
+        //Màu của cổng. Hiện tại là 4 màu.
         Color[] portalColors = [Color.DeepSkyBlue, Color.MediumPurple, Color.HotPink, Color.Gold];
 
         // Vẽ sau che vẽ trước.
@@ -73,12 +74,48 @@ public sealed class BoardControl : Panel
             float insetX = cellSize * 0.2f;
             float insetY = cellSize * 0.2f;
 
-            e.Graphics.FillEllipse(
-                foodBrush,
-                offsetX + food.Position.X * cellSize + insetX,
-                offsetY + food.Position.Y * cellSize + insetY,
+            //rect của mồi
+            var rect = new RectangleF(
+                offsetX + food.Position.X,
+                offsetY + food.Position.Y,
                 cellSize - 2 * insetX,
                 cellSize - 2 * insetY);
+
+            switch (food.Type)
+            {
+                // Mồi độc: màu xanh đậm thêm dấu X màu xanh nhạt
+                case FoodType.Poison:
+                    using (var pen = new Pen(Color.LightGreen, Math.Max(1f, cellSize * 0.08f)))
+                    {
+                        e.Graphics.FillEllipse(poisonFoodBrush, rect);
+                        e.Graphics.DrawLine(pen, rect.Left, rect.Top, rect.Right, rect.Bottom);
+                        e.Graphics.DrawLine(pen, rect.Right, rect.Top, rect.Left, rect.Bottom);
+                    }
+                    break;
+
+                case FoodType.Portal:
+                    int index = 0;
+
+                    if (food.PairId is int id)
+                        // Xử lí trường hợp id âm (sau khi cộng vào thì ra dương).
+                        index = ((id % portalColors.Length) + portalColors.Length) % portalColors.Length;
+
+                    // Tạo brush theo index
+                    using (var brush = new SolidBrush(portalColors[index]))
+                    // Vẽ cổng: màu cổng + viền trắng.
+                    using (var pen = new Pen(Color.White, Math.Max(1f, cellSize * 0.07f)))
+                    {
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.DrawEllipse(pen, rect);
+                    }
+                    break;
+
+                default: // Mồi thường
+                    using (var brush = new SolidBrush(Color.OrangeRed))
+                        e.Graphics.FillEllipse(brush, rect);
+                    break;
+
+            }
         }
 
         // Vẽ rắn  
