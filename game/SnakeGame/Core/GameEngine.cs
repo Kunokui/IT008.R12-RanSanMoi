@@ -149,12 +149,32 @@ public partial class GameEngine
         TickCount++;
 
         // Chỉ rắn còn sống lúc đầu tick mới di chuyển. Rắn chết không còn là chướng ngại.
-        var moving = _snakes.FindAll(s => s.IsAlive);
+        // Rắn đứng yên ở tick này (bị đóng băng, hoặc khiên vừa đỡ va chạm) vẫn là chướng ngại, cả thân lẫn đuôi.
+        var alive = _snakes.FindAll(s => s.IsAlive);
+        var frozen = alive.FindAll(IsFrozen);
+        var moving = alive.FindAll(s => !IsFrozen(s));
+
+        // Hiệu ứng (ví dụ khiên) đỡ va chạm bằng cách đặt NextHead = Head: rắn đứng yên ở tick này.
+        void MoveStoppedToFrozen()
+        {
+            foreach (var snake in moving.FindAll(s => s.IsAlive && IsStanding(s)))
+            {
+                moving.Remove(snake);
+                frozen.Add(snake);
+            }
+        }
 
         // 1. Đổi hướng theo controller (bỏ qua lệnh quay đầu 180°) và tính ô đầu mới.
-        foreach (var snake in moving)
+        // Controller vẫn được hỏi đúng một lần mỗi tick; rắn bị đóng băng thì bỏ lệnh đó.
+        foreach (var snake in alive)
         {
             var wanted = snake.Controller?.GetDirection(this, snake);
+            if (frozen.Contains(snake))
+            {
+                snake.NextHead = snake.Head;
+                continue;
+            }
+
             if (wanted is Direction direction && direction != snake.Direction.Opposite())
             {
                 snake.Direction = direction;
@@ -181,6 +201,7 @@ public partial class GameEngine
         }
 
         moving.RemoveAll(s => !s.IsAlive);
+        MoveStoppedToFrozen();
 
         // 2b. Đụng tường trong bàn. Xét sau bước 2 để ô đã xuyên cạnh (Không viền) mà trúng tường vẫn tính.
         // Rule nhận xử lý (ví dụ Thư giãn) thì đầu được đi vào ô tường.
@@ -193,6 +214,7 @@ public partial class GameEngine
         }
 
         moving.RemoveAll(s => !s.IsAlive);
+        MoveStoppedToFrozen();
 
         // 3. Rắn nào sắp ăn mồi. Ăn mồi (hoặc còn đốt chờ mọc) thì đuôi đứng yên ở tick này.
         var eaten = new Dictionary<Snake, Food>();
@@ -205,13 +227,16 @@ public partial class GameEngine
             }
         }
 
-        bool KeepsTail(Snake s) => s.PendingGrowth > 0 || (eaten.TryGetValue(s, out var f) && f.Growth > 0);
+        bool KeepsTail(Snake s) =>
+            frozen.Contains(s) || s.PendingGrowth > 0 || (eaten.TryGetValue(s, out var f) && f.Growth > 0);
 
         // 4. Va chạm thân và đầu. Tìm hết trước rồi mới xử lý, để mọi rắn được xét như di chuyển cùng lúc.
+        // Rắn bị đóng băng được xét như chướng ngại đứng yên (cả thân, kể cả đuôi).
+        var obstacles = moving.Concat(frozen).ToList();
         var collisions = new List<(Snake Snake, Collision Collision)>();
         foreach (var snake in moving)
         {
-            var collision = FindBodyCollision(snake, moving, KeepsTail);
+            var collision = FindBodyCollision(snake, obstacles, KeepsTail);
             if (collision is not null)
             {
                 collisions.Add((snake, collision));
@@ -223,11 +248,17 @@ public partial class GameEngine
             HandleCollision(snake, collision);
         }
 
-        // 5. Rắn còn sống di chuyển.
+        // 5. Rắn còn sống di chuyển. Rắn được khiên đỡ va chạm ở bước 4 thì đứng yên và không ăn mồi định ăn.
         foreach (var snake in moving)
         {
             if (!snake.IsAlive)
             {
+                continue;
+            }
+
+            if (IsStanding(snake))
+            {
+                eaten.Remove(snake);
                 continue;
             }
 
@@ -239,6 +270,10 @@ public partial class GameEngine
             snake.MoveTo(snake.NextHead);
         }
 
+        // Trừ thời hạn hiệu ứng sau khi di chuyển và trước khi ăn mồi: hiệu ứng nhận ở tick này còn nguyên thời hạn,
+        // hiệu ứng N tick bảo vệ rắn trong đúng N lần di chuyển tiếp theo.
+        UpdateEffects();
+
         // 6. Ăn mồi. Hai rắn cùng lao vào một mồi thì đã chết vì đâm đầu ở bước 4.
         foreach (var (snake, food) in eaten)
         {
@@ -249,7 +284,7 @@ public partial class GameEngine
 
             if (food.Points != 0)
             {
-                AddScore(snake, food.Points);
+                AddScore(snake, food.Points * GetScoreMultiplier(snake));
             }
 
             UpdateInterval();
@@ -261,6 +296,7 @@ public partial class GameEngine
             }
         }
 
+        UpdateFoods();
         RefillFoods();
 
         foreach (var rule in Rules)
@@ -288,6 +324,7 @@ public partial class GameEngine
     {
         ArgumentNullException.ThrowIfNull(snake);
         snake.IsAlive = false;
+        RecalculateInterval(); // Hiệu ứng của rắn chết không còn làm nhanh/chậm ván.
     }
 
     /// <summary>Kết thúc ván ngay (rule có thể gọi, ví dụ khi thắng boss).</summary>
@@ -308,9 +345,90 @@ public partial class GameEngine
 
     protected virtual void OnGameOver(GameOverEventArgs e) => GameOver?.Invoke(this, e);
 
-    // Hỏi các rule theo thứ tự; không rule nào nhận xử lý thì rắn chết.
+    /// <summary>
+    /// Gắn hiệu ứng có thời hạn cho rắn rồi gọi <see cref="TimedEffect.OnApplied"/>. Rắn đã có hiệu ứng cùng loại thì
+    /// chỉ làm mới thời hạn của hiệu ứng cũ (không cộng dồn) và trả về hiệu ứng cũ.
+    /// </summary>
+    public TimedEffect AddEffect(Snake snake, TimedEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        ArgumentNullException.ThrowIfNull(effect);
+
+        var existing = snake.Effects.FirstOrDefault(e => e.GetType() == effect.GetType());
+        if (existing is not null)
+        {
+            existing.DurationTicks = effect.DurationTicks;
+            existing.RemainingTicks = Math.Max(existing.RemainingTicks, effect.RemainingTicks);
+            existing.OnApplied(this, snake);
+            RecalculateInterval();
+            return existing;
+        }
+
+        snake.AddEffect(effect);
+        effect.OnApplied(this, snake);
+        RecalculateInterval();
+        return effect;
+    }
+
+    /// <summary>Gỡ hiệu ứng khỏi rắn ngay (không chờ hết hạn) và gọi <see cref="TimedEffect.OnExpired"/>.</summary>
+    public void RemoveEffect(Snake snake, TimedEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        ArgumentNullException.ThrowIfNull(effect);
+        if (snake.RemoveEffect(effect))
+        {
+            effect.OnExpired(this, snake);
+            RecalculateInterval();
+        }
+    }
+
+    // Mỗi tick: gọi OnTick của hiệu ứng, trừ thời hạn, gỡ hiệu ứng đã hết hạn. Rắn chết thì hiệu ứng đứng yên.
+    private void UpdateEffects()
+    {
+        foreach (var snake in _snakes)
+        {
+            if (!snake.IsAlive)
+            {
+                continue;
+            }
+
+            foreach (var effect in snake.Effects.ToList())
+            {
+                effect.OnTick(this, snake);
+                effect.RemainingTicks--;
+                if (effect.RemainingTicks <= 0)
+                {
+                    RemoveEffect(snake, effect);
+                }
+            }
+        }
+    }
+
+    // Mồi có thời gian tồn tại (ví dụ mồi vàng) tự biến mất khi hết hạn.
+    private void UpdateFoods()
+    {
+        foreach (var food in Foods)
+        {
+            if (food.RemainingTicks is not null)
+            {
+                food.RemainingTicks--;
+            }
+        }
+
+        Foods.RemoveAll(f => f.IsExpired);
+    }
+
+    // Hỏi hiệu ứng của rắn trước (khiên, bóng ma…), rồi tới các rule theo thứ tự; không ai nhận xử lý thì rắn chết.
     private void HandleCollision(Snake snake, Collision collision)
     {
+        foreach (var effect in snake.Effects.ToList())
+        {
+            if (effect.OnCollision(this, snake, collision))
+            {
+                return;
+            }
+        }
+
         foreach (var rule in Rules)
         {
             if (rule.OnCollision(this, snake, collision))
@@ -328,9 +446,10 @@ public partial class GameEngine
         var head = snake.NextHead;
 
         // Hai đầu cùng vào một ô, hoặc hai rắn đổi chỗ đầu cho nhau.
+        // Rắn đứng yên (đóng băng, khiên) thì đâm vào đầu nó tính là đâm vào thân (xét ở dưới), không phải đối đầu.
         foreach (var other in moving)
         {
-            if (other == snake)
+            if (other == snake || IsStanding(other))
             {
                 continue;
             }
@@ -398,7 +517,54 @@ public partial class GameEngine
     private void UpdateInterval()
     {
         FoodsEaten++;
-        Interval = Settings.GetInterval(FoodsEaten);
+        RecalculateInterval();
+    }
+
+    /// <summary>Rắn có đang bị đóng băng không (có hiệu ứng với <see cref="TimedEffect.Freezes"/> = true).</summary>
+    public static bool IsFrozen(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        return snake.Effects.Any(e => e.Freezes);
+    }
+
+    // Rắn đứng yên ở tick đang xử lý: đầu không đổi ô (bị đóng băng, hoặc khiên vừa đỡ va chạm).
+    private static bool IsStanding(Snake snake) => snake.NextHead == snake.Head;
+
+    /// <summary>Interval nhỏ nhất engine cho phép, kể cả khi nhiều hiệu ứng tăng tốc cộng dồn.</summary>
+    public const int MinTickInterval = 20;
+
+    /// <summary>Hệ số nhân điểm mồi của rắn: tích <see cref="TimedEffect.ScoreMultiplier"/> của các hiệu ứng đang có.</summary>
+    public int GetScoreMultiplier(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        int multiplier = 1;
+        foreach (var effect in snake.Effects)
+        {
+            multiplier *= effect.ScoreMultiplier;
+        }
+
+        return multiplier;
+    }
+
+    // Interval = mức tăng tốc theo số mồi đã ăn × hệ số tốc độ của mọi hiệu ứng trên các rắn còn sống.
+    private void RecalculateInterval()
+    {
+        double multiplier = 1.0;
+        foreach (var snake in _snakes)
+        {
+            if (!snake.IsAlive)
+            {
+                continue;
+            }
+
+            foreach (var effect in snake.Effects)
+            {
+                multiplier *= effect.SpeedMultiplier;
+            }
+        }
+
+        int interval = (int)Math.Round(Settings.GetInterval(FoodsEaten) * multiplier);
+        Interval = Math.Max(MinTickInterval, interval);
     }
 
     // Vị trí xuất phát mặc định: rắn 1 ở giữa bên trái đi sang phải, rắn 2 ở giữa bên phải đi sang trái,

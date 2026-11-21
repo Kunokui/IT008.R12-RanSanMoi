@@ -1,5 +1,6 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
+using SnakeGame.Core.Modes;
 
 namespace SnakeGame.UI;
 
@@ -42,32 +43,114 @@ public sealed class BoardControl : Panel
         float offsetY = (ClientSize.Height - boardHeight) / 2f;
         var boardBounds = new RectangleF(offsetX, offsetY, boardWidth, boardHeight);
 
-        // Các brush và pen dùng để vẽ rắn, mồi và lưới.
+        // Các brush và pen dùng để vẽ rắn, khiên, mồi và lưới.
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
-        using var bodyBrush = new SolidBrush(Color.ForestGreen);
+        using var shieldPen = new Pen(Color.Cyan, Math.Max(2f, cellSize * 0.1f));
         using var headBrush = new SolidBrush(Color.LimeGreen);
-        using var foodBrush = new SolidBrush(Color.OrangeRed);
+        using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
+        using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
+        using var wallBrush = new SolidBrush(Color.DimGray);
 
+        //Màu của cổng. Hiện tại là 4 màu.
+        Color[] portalColors = [Color.DeepSkyBlue, Color.MediumPurple, Color.HotPink, Color.Gold];
+
+        //Màu của rắn. Hiện tại là 4 màu.
+        Color[] snakeColors =[Color.SeaGreen, Color.Coral, Color.Teal, Color.SandyBrown];
 
         // Vẽ sau che vẽ trước.
-        // Vẽ mồi trước.
+        // Vẽ tường trước.
+        foreach (var point in _game.Walls)
+        {
+            float inset = cellSize * 0.08f;
+            e.Graphics.FillRectangle(wallBrush,
+                offsetX + point.X * cellSize + inset,
+                offsetY + point.Y * cellSize + inset,
+                cellSize - 2 * inset,
+                cellSize - 2 * inset);
+        }
+
+        /// <summary>
+        /// Vẽ mồi.
+        /// </summary>
+        /// <remarks>
+        /// Mồi độc: darkgreen + lightgreen X
+        /// Mồi cổng: 4 loại + viền trắng\
+        /// Mồi thường: orangeRed
+        /// </remarks>
         foreach (Food food in _game.Foods)
         {
             // Vẽ nhỏ hơn xíu cho dễ nhìn :>>
             float insetX = cellSize * 0.2f;
             float insetY = cellSize * 0.2f;
 
-            e.Graphics.FillEllipse(
-                foodBrush,
-                offsetX + food.Position.X * cellSize + insetX,
-                offsetY + food.Position.Y * cellSize + insetY,
+            //rect của mồi
+            var rect = new RectangleF(
+                offsetX + food.Position.X,
+                offsetY + food.Position.Y,
                 cellSize - 2 * insetX,
                 cellSize - 2 * insetY);
+
+            switch (food.Type)
+            {
+                // Mồi độc: màu xanh đậm thêm dấu X màu xanh nhạt
+                case FoodType.Poison:
+                    using (var pen = new Pen(Color.LightGreen, Math.Max(1f, cellSize * 0.08f)))
+                    {
+                        e.Graphics.FillEllipse(poisonFoodBrush, rect);
+                        e.Graphics.DrawLine(pen, rect.Left, rect.Top, rect.Right, rect.Bottom);
+                        e.Graphics.DrawLine(pen, rect.Right, rect.Top, rect.Left, rect.Bottom);
+                    }
+                    break;
+
+                case FoodType.Portal:
+                    int index = 0;
+
+                    if (food.PairId is int id)
+                        // Xử lí trường hợp id âm (sau khi cộng vào thì ra dương).
+                        index = ((id % portalColors.Length) + portalColors.Length) % portalColors.Length;
+
+                    // Tạo brush theo index
+                    using (var brush = new SolidBrush(portalColors[index]))
+                    // Vẽ cổng: màu cổng + viền trắng.
+                    using (var pen = new Pen(Color.White, Math.Max(1f, cellSize * 0.07f)))
+                    {
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.DrawEllipse(pen, rect);
+                    }
+                    break;
+
+                default: // Mồi thường
+                    using (var brush = new SolidBrush(Color.OrangeRed))
+                        e.Graphics.FillEllipse(brush, rect);
+                    break;
+
+            }
         }
 
-        // Vẽ rắn  
+        /// <summary>
+        /// Vẽ rắn. Lưu ý có vẽ khiên.
+        /// </summary>
+        /// <remarks>
+        /// Màu: quyết định theo id.
+        /// Rắn hẹo (chết) màu xám.
+        /// Rắn BÓNG ma vẽ nhạt. (Giảm alpha).
+        /// <strong>
+        /// Khiên: Viền trắng.
+        /// Chưa lấy được giá trị hasShield? và isGhost?
+        /// </strong>
+        /// </remarks>
+        /// 
         foreach (Snake snake in _game.Snakes)
         {
+            Color color = snakeColors[snake.Id % snakeColors.Length];
+            int alpha = 255;
+
+            if (!snake.IsAlive) color = Color.Gray;
+            if (false /*isGhost*/)
+                alpha = 100;
+
+            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, color));
+
             for (int i = 0; i < snake.Body.Count; i++)
             {
                 SnakeGame.Core.Point point = snake.Body[i];
@@ -77,8 +160,11 @@ public sealed class BoardControl : Panel
                     cellSize,
                     cellSize);
 
-                // Đầu rắn 
+                // Đầu rắn và thân rắn.
                 e.Graphics.FillRectangle(i == 0 ? headBrush : bodyBrush, cell);
+
+                if (false /*hasShield*/)
+                    e.Graphics.DrawRectangle(shieldPen, cell);
             }
         }
 
