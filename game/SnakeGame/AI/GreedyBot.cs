@@ -38,7 +38,7 @@ namespace SnakeGame.AI
                 // Tính khoảng cách từ ô kế tới quả mồi gần nó nhất
                 foreach (Food food in goodFoods)
                 {
-                    int dist = TinhKhoangCach(nextPos, food.Position);
+                    int dist = TinhKhoangCach(game, nextPos, food.Position);
 
                     if (dist < minDistance || (dist == minDistance && dir == snake.Direction))
                     {
@@ -51,9 +51,18 @@ namespace SnakeGame.AI
             return bestDir ?? snake.Direction;
         }
 
-        private static int TinhKhoangCach(Point a, Point b)
+        private static int TinhKhoangCach(GameEngine game, Point a, Point b)
         {
-            return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+            int dx = Math.Abs(a.X - b.X);
+            int dy = Math.Abs(a.Y - b.Y);
+
+            // Tính thêm khoảng cách xuyên tường
+            if (AiController.CanWrapWall(game))
+            {
+                dx = Math.Min(dx, game.Grid.Width - dx);
+                dy = Math.Min(dy, game.Grid.Height - dy);
+            }
+            return dx + dy;
         }
     }
 }

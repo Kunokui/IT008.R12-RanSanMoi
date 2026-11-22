@@ -25,6 +25,10 @@ namespace SnakeGame.AI
             return LoaiBot.ChooseDirection(game, snake);
         }
 
+        public static bool CanWrapWall(GameEngine game)
+        {
+            return game.Rules.Any(r => r is BorderlessRule || r is RelaxRule);
+        }
         private static readonly Direction[] AllDirections =
         {
             Direction.Up,
@@ -48,8 +52,8 @@ namespace SnakeGame.AI
         public static Point GetNextPosition(GameEngine game, Snake snake, Direction dir)
         {
             Point next = snake.Head.Move(dir);
-            // Nếu đang bật chế độ Không viền và bước ra ngoài biên -> xuyên sang cạnh đối diện
-            bool isBorderless = game.Rules.Any(r => r is BorderlessRule);
+            // Nếu đang bật chế độ Không viền/Thư giãn và bước ra ngoài biên -> xuyên sang cạnh đối diện
+            bool isBorderless = game.Rules.Any(r => r is BorderlessRule or RelaxRule);
             if (isBorderless && !game.Grid.Contains(next))
             {
                 next = BorderlessRule.Wrap(next, game.Grid);

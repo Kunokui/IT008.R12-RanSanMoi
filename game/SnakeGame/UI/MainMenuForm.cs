@@ -44,6 +44,8 @@ namespace SnakeGame.UI
                 if (KQGame == DialogResult.OK && hainguoi)
                 {
                     // Chờ màn kết quả 2 người của Đức
+                    var kq = MessageBox.Show("Hết ván! Chơi lại không?", "Kết quả", MessageBoxButtons.YesNo);
+                    choilai = (kq == DialogResult.Yes);
                 }
                 else if (KQGame == DialogResult.OK)
                 {
