@@ -54,7 +54,7 @@ namespace SnakeGame.UI
                 MessageBox.Show("Lưu điểm thành công!", "Thông báo");
             }else
             {
-                MessageBox.Show("Lỗi", "Thông báo");
+                MessageBox.Show("Lưu điểm thất bại! Thử lại sau", "Thông báo");
             }
         }
 

@@ -16,6 +16,12 @@ namespace SnakeGame.UI
         public MainMenuForm()
         {
             InitializeComponent();
+
+            foreach (ModeInfo info in ModeCatalog.All)
+            {
+                cboMode.Items.Add(info.Ten);
+            }
+
             // Tùy chọn mặc định combobox khi chơi
             cboMapSize.SelectedIndex = 1;
             cboSpeed.SelectedIndex = 1;
@@ -105,7 +111,7 @@ namespace SnakeGame.UI
                 (GameSpeed)cboSpeed.SelectedIndex
             );
 
-            GameMode mode = (GameMode)cboMode.SelectedIndex;
+            GameMode mode = ModeCatalog.All[cboMode.SelectedIndex].Mode;
             ModeCatalog.Apply(settings, new[] { mode });
 
             switch (cboPlayers.SelectedIndex)
