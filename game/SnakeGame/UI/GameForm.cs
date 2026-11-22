@@ -1,6 +1,5 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
-using System.Reflection.Metadata.Ecma335;
 
 namespace SnakeGame.UI
 {
@@ -16,7 +15,7 @@ namespace SnakeGame.UI
         private readonly System.Windows.Forms.Timer _timer;
         private readonly Label _scoreLabel;
         public int FinalScore { get; private set; }
-        public Snake? Winner { get; private set; }
+
 
         public GameForm(GameSettings settings)
         {
@@ -191,11 +190,6 @@ namespace SnakeGame.UI
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
-            Winner = e.Winner;
-            string[] results = _engine.Snakes
-                .Select(s => { return s.Id.ToString() + " " + s.Score.ToString(); })
-                .ToArray();
-
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
             _timer.Stop();
             DialogResult = DialogResult.OK;
