@@ -83,10 +83,10 @@ public sealed class BoardControl : Panel
             float insetX = cellSize * 0.2f;
             float insetY = cellSize * 0.2f;
 
-            //rect của mồi
+            //rect của mồi: đổi ô sang pixel (nhân cellSize) rồi thụt vào insetX/insetY.
             var rect = new RectangleF(
-                offsetX + food.Position.X,
-                offsetY + food.Position.Y,
+                offsetX + food.Position.X * cellSize + insetX,
+                offsetY + food.Position.Y * cellSize + insetY,
                 cellSize - 2 * insetX,
                 cellSize - 2 * insetY);
 
@@ -135,8 +135,8 @@ public sealed class BoardControl : Panel
         /// Rắn hẹo (chết) màu xám.
         /// Rắn BÓNG ma vẽ nhạt. (Giảm alpha).
         /// <strong>
-        /// Khiên: Viền trắng.
-        /// Chưa lấy được giá trị hasShield? và isGhost?
+        /// Khiên: viền xanh (shieldPen), đọc bằng snake.HasEffect&lt;ShieldEffect&gt;().
+        /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;().
         /// </strong>
         /// </remarks>
         /// 
@@ -146,8 +146,10 @@ public sealed class BoardControl : Panel
             int alpha = 255;
 
             if (!snake.IsAlive) color = Color.Gray;
-            if (false /*isGhost*/)
+            if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
+
+            bool hasShield = snake.HasEffect<ShieldEffect>();
 
             using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, color));
 
@@ -163,7 +165,7 @@ public sealed class BoardControl : Panel
                 // Đầu rắn và thân rắn.
                 e.Graphics.FillRectangle(i == 0 ? headBrush : bodyBrush, cell);
 
-                if (false /*hasShield*/)
+                if (hasShield)
                     e.Graphics.DrawRectangle(shieldPen, cell);
             }
         }
