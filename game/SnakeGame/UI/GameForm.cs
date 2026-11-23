@@ -1,6 +1,5 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
-using System.Reflection.Metadata.Ecma335;
 
 namespace SnakeGame.UI
 {

@@ -101,7 +101,7 @@ public sealed class BoardControl : Panel
                         e.Graphics.DrawLine(pen, rect.Right, rect.Top, rect.Left, rect.Bottom);
                     }
                     break;
-
+                // Mồi cổng: màu cổng + viền trắng.
                 case FoodType.Portal:
                     int index = 0;
 
@@ -118,8 +118,8 @@ public sealed class BoardControl : Panel
                         e.Graphics.DrawEllipse(pen, rect);
                     }
                     break;
-
-                default: // Mồi thường
+                // Mồi thường
+                default: 
                     using (var brush = new SolidBrush(Color.OrangeRed))
                         e.Graphics.FillEllipse(brush, rect);
                     break;
