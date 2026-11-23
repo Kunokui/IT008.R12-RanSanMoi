@@ -25,8 +25,8 @@ namespace SnakeGame.UI
             this.lbWinner.Text = winnerText;
 
             // Làm tạm 2 người trước.
-            string scoreText1 = "Nguoi 1: " + scores[0].ToString();
-            string scoreText2 = "Nguoi 2: " + scores[1].ToString();
+            string scoreText1 = "Người 1: " + scores[0].ToString();
+            string scoreText2 = "Người 2: " + scores[1].ToString();
 
             this.lbSnake1.Text = scoreText1;
             this.lbSnake2.Text = scoreText2;
