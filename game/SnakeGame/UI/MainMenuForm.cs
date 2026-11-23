@@ -12,14 +12,21 @@ namespace SnakeGame.UI
 {
     public partial class MainMenuForm : Form
     {
-        
+
         public MainMenuForm()
         {
             InitializeComponent();
+
+            foreach (ModeInfo info in ModeCatalog.All)
+            {
+                cboMode.Items.Add(info.Ten);
+            }
+
             // Tùy chọn mặc định combobox khi chơi
             cboMapSize.SelectedIndex = 1;
             cboSpeed.SelectedIndex = 1;
             cboMode.SelectedIndex = 0;
+            cboPlayers.SelectedIndex = 0;
         }
 
         private void MainMenuForm_Load(object sender, EventArgs e)
@@ -33,19 +40,27 @@ namespace SnakeGame.UI
             this.Hide();
 
             bool choilai = true;
+            bool hainguoi = (cboPlayers.SelectedIndex == 1);
 
             while (choilai)
             {
                 GameForm game = new GameForm(settings);
                 DialogResult KQGame = game.ShowDialog();
-
-                if (KQGame == DialogResult.OK)
+                
+                if (KQGame == DialogResult.OK && hainguoi)
                 {
-                    GameOverForm gameOVer = new GameOverForm(game.FinalScore, cboMode.Text);
+                    // Chờ màn kết quả 2 người của Đức
+                    var kq = MessageBox.Show("Hết ván! Chơi lại không?", "Kết quả", MessageBoxButtons.YesNo);
+                    choilai = (kq == DialogResult.Yes);
+                }
+                else if (KQGame == DialogResult.OK)
+                {
+                    using GameOverForm gameOVer = new GameOverForm(game.FinalScore, cboMode.Text);
                     DialogResult KQThua = gameOVer.ShowDialog();
 
                     choilai = (KQThua == DialogResult.OK);
-                }else
+                }
+                else
                 {
                     choilai = false;
                 }
@@ -84,32 +99,33 @@ namespace SnakeGame.UI
                 DialogResult kq = closingForm.ShowDialog();
                 if (kq != DialogResult.Yes)
                 {
-                    e.Cancel = true; 
+                    e.Cancel = true;
                 }
             }
         }
 
-        private GameSettings TaoGameSetting ()
+        private GameSettings TaoGameSetting()
         {
             GameSettings settings = GameSettings.Create(
                 (MapSize)cboMapSize.SelectedIndex,
                 (GameSpeed)cboSpeed.SelectedIndex
             );
 
-            switch (cboMode.SelectedIndex)
+            GameMode mode = ModeCatalog.All[cboMode.SelectedIndex].Mode;
+            ModeCatalog.Apply(settings, new[] { mode });
+
+            switch (cboPlayers.SelectedIndex)
             {
                 case 0:
-                    settings.Rules.Add(new ClassicRule());
+                    settings.Players = new[] { PlayerKind.Arrows };
                     break;
                 case 1:
-                    settings.Rules.Add(new BorderlessRule());
-                    break;
-                default:
-                    settings.Rules.Add(new ClassicRule());
+                    settings.Players = new[] { PlayerKind.Arrows, PlayerKind.Wasd };
                     break;
             }
 
             return settings;
         }
+
     }
 }

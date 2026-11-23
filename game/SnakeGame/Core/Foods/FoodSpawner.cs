@@ -55,6 +55,7 @@ public static class FoodSpawner
     /// <summary>
     /// Đặt một mồi vào một ô trống ngẫu nhiên (dùng <see cref="GameEngine.Random"/> để test lặp lại được)
     /// và thêm vào <see cref="GameEngine.Foods"/>. Loại mồi chọn bằng <see cref="FoodFactory.PickType"/>.
+    /// Mỗi lúc trên bàn chỉ có tối đa một mồi đặc biệt: đã có thì mồi mới luôn là mồi thường.
     /// Trả về null nếu bàn đã kín.
     /// </summary>
     public static Food? SpawnFood(GameEngine game, Func<Point, bool>? isBlocked = null)
@@ -66,13 +67,18 @@ public static class FoodSpawner
         }
 
         var position = cells[game.Random.Next(cells.Count)];
-        var food = FoodFactory.Create(FoodFactory.PickType(game.Settings, game.Random), position, game.Settings);
+        bool allowSpecial = !game.Foods.Any(f => IsSpecial(f.Type));
+        var type = FoodFactory.PickType(game.Settings, game.Random, allowSpecial);
+        var food = FoodFactory.Create(type, position, game.Settings);
         game.Foods.Add(food);
         return food;
     }
 
     /// <summary>Loại mồi do rule tự sinh và tự xử lý, không thuộc số mồi <see cref="GameSettings.FoodCount"/>.</summary>
     public static bool IsRuleManaged(FoodType type) => type is FoodType.Poison or FoodType.Portal;
+
+    /// <summary>Mồi đặc biệt do spawner sinh (vàng, tia chớp, băng, khiên, bóng ma): không phải mồi thường, không do rule quản lý.</summary>
+    public static bool IsSpecial(FoodType type) => type != FoodType.Normal && !IsRuleManaged(type);
 
     /// <summary>
     /// Sinh thêm mồi cho tới khi trên bàn có đủ <paramref name="count"/> mồi, hoặc hết ô trống.

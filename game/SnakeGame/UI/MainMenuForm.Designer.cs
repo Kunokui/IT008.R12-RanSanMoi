@@ -39,6 +39,8 @@
             cboSpeed = new ComboBox();
             lbMode = new Label();
             cboMode = new ComboBox();
+            lbPlayers = new Label();
+            cboPlayers = new ComboBox();
             SuspendLayout();
             // 
             // Playbtt
@@ -163,17 +165,41 @@
             cboMode.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMode.Font = new Font("Segoe UI", 14F);
             cboMode.FormattingEnabled = true;
-            cboMode.Items.AddRange(new object[] { "Cổ điển", "Không viền" });
             cboMode.Location = new Point(748, 200);
             cboMode.Name = "cboMode";
             cboMode.Size = new Size(258, 46);
             cboMode.TabIndex = 10;
+            // 
+            // lbPlayers
+            // 
+            lbPlayers.Anchor = AnchorStyles.None;
+            lbPlayers.AutoSize = true;
+            lbPlayers.Font = new Font("Segoe UI", 12F);
+            lbPlayers.Location = new Point(796, 332);
+            lbPlayers.Name = "lbPlayers";
+            lbPlayers.Size = new Size(162, 32);
+            lbPlayers.TabIndex = 13;
+            lbPlayers.Text = "Số người chơi";
+            // 
+            // cboPlayers
+            // 
+            cboPlayers.Anchor = AnchorStyles.None;
+            cboPlayers.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPlayers.Font = new Font("Segoe UI", 14F);
+            cboPlayers.FormattingEnabled = true;
+            cboPlayers.Items.AddRange(new object[] { "1 người ", "2 người chung máy" });
+            cboPlayers.Location = new Point(748, 367);
+            cboPlayers.Name = "cboPlayers";
+            cboPlayers.Size = new Size(258, 46);
+            cboPlayers.TabIndex = 12;
             // 
             // MainMenuForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1078, 594);
+            Controls.Add(lbPlayers);
+            Controls.Add(cboPlayers);
             Controls.Add(lbMode);
             Controls.Add(cboMode);
             Controls.Add(lbSpeed);
@@ -207,5 +233,7 @@
         private ComboBox cboSpeed;
         private Label lbMode;
         private ComboBox cboMode;
+        private Label lbPlayers;
+        private ComboBox cboPlayers;
     }
 }
