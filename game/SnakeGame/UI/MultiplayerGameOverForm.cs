@@ -5,24 +5,28 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using SnakeGame;
+using SnakeGame.Core;
 
 namespace SnakeGame.UI
 {
     public partial class MultiplayerGameOverForm : Form
     {
-        public MultiplayerGameOverForm(int score1, int score2)
-        {
+        public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID)
+        { 
             InitializeComponent();
-
-            string winnerText = "Người chiến thắng: Người ";
-            if (score1 > score2) winnerText += "1";
-            if (score1 < score2) winnerText += "2";
-            if (score1 == score2) winnerText = "Hòa";
+            string winnerText = "";
+            if (winnerID == null)
+                winnerText = "Hòa";
+            else if (winnerID == 0)
+                winnerText = "Người chiến thắng: Người 1";
+            else winnerText = "Người chiến thắng: Người 2";
 
             this.lbWinner.Text = winnerText;
 
-            string scoreText1 = "Nguoi 1: " + score1.ToString();
-            string scoreText2 = "Nguoi 2: " + score2.ToString();
+            // Làm tạm 2 người trước.
+            string scoreText1 = "Nguoi 1: " + scores[0].ToString();
+            string scoreText2 = "Nguoi 2: " + scores[1].ToString();
 
             this.lbSnake1.Text = scoreText1;
             this.lbSnake2.Text = scoreText2;
