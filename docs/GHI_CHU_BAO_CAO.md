@@ -173,12 +173,16 @@ Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ng�
 - **Greedy:** chọn hướng làm khoảng cách Manhattan tới mồi nhỏ nhất mà không đâm ngay. Nhược điểm: tự nhốt mình vào ngõ cụt → dùng làm ví dụ "vì sao cần thuật toán tốt hơn".
 - **BFS:** đường ngắn nhất tới mồi trên lưới, O(W·H). Trước khi đi, **giả lập rắn sau khi ăn**, kiểm tra bằng BFS lần nữa xem đầu còn đường tới đuôi không; không còn thì đi theo đuôi để câu giờ.
 - **Hamilton:** chu trình đi qua mọi ô đúng một lần (dựng được khi bàn có ít nhất một cạnh chẵn) → **không bao giờ thua**; thêm đường tắt khi an toàn để ăn nhanh hơn.
+  - **Vì sao cần cạnh chẵn (câu hỏi hay):** tô bàn như bàn cờ vua, mỗi bước đi đổi màu ô, nên chu trình qua mọi ô phải có số ô đen bằng số ô trắng, tức tổng số ô chẵn. Bàn Vừa cũ 25 × 17 = 425 ô (lẻ) nên **không thể** có chu trình; nhóm đổi thành 26 × 17 (23/11).
 - **Vẽ đường đi dự tính lên bàn** (bật/tắt bằng phím) để thầy *thấy* thuật toán trong video.
 - Bằng chứng: test bot không tự đâm ở các thế cờ dựng sẵn; chạy N ván với seed cố định, so điểm trung bình 3 mức bot (bảng số liệu này rất hợp để đưa vào báo cáo).
 
 ### (Dự phòng) LAN
 
 Nếu giữ LAN: máy chủ là **nguồn sự thật duy nhất**, chạy engine; máy khách chỉ gửi phím lên và áp `GameSnapshot` nhận về (JSON một dòng, có số phiên bản). Luồng nền đọc socket, đẩy vào hàng đợi có `lock`, Timer tick lấy ra (producer–consumer chương 8). → [GameSnapshot.cs](../game/SnakeGame/Core/GameSnapshot.cs)
+
+- **Snapshot phiên bản 2 (23/11):** có thêm hiệu ứng của rắn và thời gian còn lại của mồi. Hiệu ứng là *đối tượng có code*, không gửi qua mạng được, nên gửi **tên lớp + số tick**, máy nhận tạo lại đúng lớp bằng `switch` trên tên. Tác dụng khi ăn của mồi đặc biệt cũng là code, nên lấy lại từ `FoodFactory` theo loại mồi. Có test duyệt mọi lớp con của `TimedEffect` bằng reflection, quên đăng ký lớp mới là test báo ngay.
+- **Áp snapshot lỗi không làm hỏng ván:** dựng danh sách rắn mới xong mới thay, gặp hiệu ứng lạ thì báo lỗi trước khi đụng vào trạng thái cũ (tính nguyên tử, như transaction).
 
 ## 4. Các kỹ thuật khác (trả lời khi được hỏi)
 
@@ -286,3 +290,4 @@ Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì c
 |---|---|---|
 | 18/11/2026 | Toàn bộ Core, UI, Tests trên `main` | Kỹ thuật, hạn chế, dàn ý, câu hỏi |
 | 21/11/2026 | Yêu cầu của thầy; `GameForm` WASD (PR #18); nhánh `phuoc/moi-dac-biet` (TimedEffect, Băng, Khiên, Tia chớp); nhánh `doanh/greedy-bot` | Sắp lại theo 3 yêu cầu; mục 1 chiến lược; mục 2 sơ đồ; mục 3 năm bài toán; mục 6 video |
+| 23/11/2026 | Phần 1 của #23: `PlayerKind.BotMedium/BotHard`, vị trí xuất phát mỗi rắn một hàng, snapshot phiên bản 2, cỡ Vừa 26 × 17; tối đa một mồi đặc biệt (PR #27) | Mục 3 LAN, bài 5 Hamilton |

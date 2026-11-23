@@ -8,7 +8,7 @@ public class GameSettingsTests
 {
     [Theory]
     [InlineData(MapSize.Small, 15, 10)]
-    [InlineData(MapSize.Medium, 25, 17)]
+    [InlineData(MapSize.Medium, 26, 17)]
     [InlineData(MapSize.Large, 35, 24)]
     public void Map_DatCoBanDo_DoiKichThuocBan(MapSize map, int width, int height)
     {

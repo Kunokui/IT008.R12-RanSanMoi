@@ -567,16 +567,20 @@ public partial class GameEngine
         Interval = Math.Max(MinTickInterval, interval);
     }
 
-    // Vị trí xuất phát mặc định: rắn 1 ở giữa bên trái đi sang phải, rắn 2 ở giữa bên phải đi sang trái,
-    // rắn 3 sát cạnh trên, rắn 4 sát cạnh dưới.
+    // Vị trí xuất phát mặc định, mỗi rắn một hàng riêng nên không rắn nào đối đầu ngay khi vào ván:
+    // rắn 1 ở một phần ba phía trên, bên trái, đi sang phải; rắn 2 đối xứng ở một phần ba phía dưới, bên phải, đi sang trái;
+    // rắn 3 sát cạnh trên đi sang phải; rắn 4 sát cạnh dưới đi sang trái.
+    // Trước đây rắn 1 và 2 cùng nằm ở hàng giữa, đi ngược chiều nhau, khoảng 8 tick là đâm đầu nếu không ai bẻ lái.
     private (Point Head, Direction Direction) GetSpawn(int index, int length)
     {
         int w = Grid.Width;
         int h = Grid.Height;
+        int upper = h / 3;
+        int lower = h - 1 - h / 3;
         return (index % 4) switch
         {
-            0 => (new Point(length + 1, h / 2), Direction.Right),
-            1 => (new Point(w - length - 2, h / 2), Direction.Left),
+            0 => (new Point(length + 1, upper), Direction.Right),
+            1 => (new Point(w - length - 2, lower), Direction.Left),
             2 => (new Point(length + 1, 1), Direction.Right),
             _ => (new Point(w - length - 2, h - 2), Direction.Left),
         };
