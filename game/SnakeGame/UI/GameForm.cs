@@ -179,9 +179,12 @@ namespace SnakeGame.UI
                         return effect.Ten;
 
                     int remaining = Math.Max(0, effect.RemainingTicks);
-                    int duration = Math.Max(1, effect.DurationTicks);
+                    double remainingSeconds = remaining * _engine.Interval / 1000.0;
+                    int duration = Math.Max(1, effect.DurationTicks); 
+                    double durationSeconds = duration * _engine.Interval / 1000.0;
 
-                    return $"{effect.Ten}: {remaining}/{duration} tick";
+
+                    return $"{effect.Ten}: {remainingSeconds}/{durationSeconds} giây";
 
                 }));
 
