@@ -45,7 +45,7 @@ namespace SnakeGame.UI
             }
         }
 
-        public static void AddScore(string playerName, int score, string mode, string? FilePath = null)
+        public static bool AddScore(string playerName, int score, string mode, string? FilePath = null)
         {
             string path = FilePath ?? DefaultFilePath;
             List<HighScoreEntry> list = Load(path);
@@ -74,8 +74,10 @@ namespace SnakeGame.UI
             }
             catch (Exception)
             {
-
+                return false;
             }
+
+            return true;
         }
     }
 }

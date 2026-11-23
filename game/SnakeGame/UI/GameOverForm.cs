@@ -48,11 +48,14 @@ namespace SnakeGame.UI
             errorProvider1.SetError(InputName, "");
 
             //Lưu điểm
-            HighScoreManager.AddScore(name, Score, chedo);
-            SoLanLuu--;
+            if (HighScoreManager.AddScore(name, Score, chedo)) {
+                SoLanLuu--;
 
-            MessageBox.Show("Lưu điểm thành công!", "Thông báo");
-
+                MessageBox.Show("Lưu điểm thành công!", "Thông báo");
+            }else
+            {
+                MessageBox.Show("Lưu điểm thất bại! Thử lại sau", "Thông báo");
+            }
         }
 
         private void PlayAgainbtt_Click(object sender, EventArgs e)
