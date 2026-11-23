@@ -78,7 +78,7 @@ public class GoldFoodTests
     }
 
     [Fact]
-    public void Spawn_TiLe100_LuonRaMoiVang()
+    public void Spawn_TiLe100_MotMoiVangConLaiLaMoiThuong()
     {
         var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 5, SpecialFoodChance = 1 };
         settings.SpecialFoods.Clear();
@@ -88,8 +88,10 @@ public class GoldFoodTests
 
         game.Start();
 
+        // Mỗi lúc tối đa một mồi đặc biệt, nên dù tỉ lệ 100% cũng chỉ có một mồi vàng.
         Assert.Equal(5, game.Foods.Count);
-        Assert.All(game.Foods, f => Assert.Equal(FoodType.Gold, f.Type));
+        Assert.Single(game.Foods, f => f.Type == FoodType.Gold);
+        Assert.Equal(4, game.Foods.Count(f => f.Type == FoodType.Normal));
     }
 
     [Fact]
