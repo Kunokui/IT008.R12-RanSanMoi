@@ -9,10 +9,12 @@ public partial class GameEngine
     public GameSnapshot CreateSnapshot()
     {
         var snakes = _snakes
-            .Select(s => new SnakeSnapshot(s.Id, s.Body.ToArray(), s.Direction, s.IsAlive, s.Score, s.PendingGrowth))
+            .Select(s => new SnakeSnapshot(
+                s.Id, s.Body.ToArray(), s.Direction, s.IsAlive, s.Score, s.PendingGrowth,
+                s.Effects.Select(e => new EffectSnapshot(e.GetType().Name, e.RemainingTicks, e.DurationTicks)).ToArray()))
             .ToArray();
         var foods = Foods
-            .Select(f => new FoodSnapshot(f.Position, f.Type, f.Points, f.Growth, f.PairId))
+            .Select(f => new FoodSnapshot(f.Position, f.Type, f.Points, f.Growth, f.PairId, f.RemainingTicks))
             .ToArray();
         var walls = Walls.OrderBy(p => p.Y).ThenBy(p => p.X).ToArray();
 
@@ -22,11 +24,14 @@ public partial class GameEngine
     }
 
     /// <summary>
-    /// Thay toàn bộ trạng thái ván bằng <paramref name="snapshot"/> (rắn, mồi, tường, tick, trạng thái).
+    /// Thay toàn bộ trạng thái ván bằng <paramref name="snapshot"/> (rắn, hiệu ứng, mồi, tường, tick, trạng thái).
     /// Rắn cùng <see cref="Snake.Id"/> giữ lại <see cref="Snake.Controller"/> cũ. Sau khi áp, <see cref="Start"/>
-    /// không còn sinh mồi hay gọi <c>OnStart</c> nữa. Không phát event; giao diện tự vẽ lại và đọc điểm.
+    /// không còn sinh mồi hay gọi <c>OnStart</c> nữa. Không phát event và không gọi <c>OnApplied</c> của hiệu ứng;
+    /// giao diện tự vẽ lại và đọc điểm.
     /// </summary>
-    /// <exception cref="ArgumentException">Snapshot khác phiên bản hoặc khác kích thước bàn.</exception>
+    /// <exception cref="ArgumentException">
+    /// Snapshot khác phiên bản, khác kích thước bàn, hoặc có hiệu ứng engine không biết.
+    /// </exception>
     public void ApplySnapshot(GameSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -50,7 +55,8 @@ public partial class GameEngine
             controllers.TryAdd(snake.Id, snake.Controller);
         }
 
-        _snakes.Clear();
+        // Dựng danh sách rắn mới trước rồi mới thay, để snapshot lỗi (hiệu ứng lạ) không làm hỏng ván đang có.
+        var snakes = new List<Snake>();
         foreach (var s in snapshot.Snakes)
         {
             var snake = new Snake(s.Id, s.Body, s.Direction)
@@ -64,13 +70,28 @@ public partial class GameEngine
                 snake.Grow(s.PendingGrowth);
             }
 
-            _snakes.Add(snake);
+            foreach (var e in s.Effects ?? [])
+            {
+                snake.AddEffect(RestoreEffect(e));
+            }
+
+            snakes.Add(snake);
         }
+
+        _snakes.Clear();
+        _snakes.AddRange(snakes);
 
         Foods.Clear();
         foreach (var f in snapshot.Foods)
         {
-            Foods.Add(new Food(f.Position, f.Type) { Points = f.Points, Growth = f.Growth, PairId = f.PairId });
+            Foods.Add(new Food(f.Position, f.Type)
+            {
+                Points = f.Points,
+                Growth = f.Growth,
+                PairId = f.PairId,
+                RemainingTicks = f.RemainingTicks,
+                Effect = RestoreFoodEffect(f.Type, f.Position),
+            });
         }
 
         Walls.Clear();
@@ -82,4 +103,29 @@ public partial class GameEngine
         FoodsEaten = snapshot.FoodsEaten;
         _started = true;
     }
+
+    // Tạo lại hiệu ứng từ tên lớp. Thêm lớp hiệu ứng mới thì thêm một dòng ở đây
+    // (test Snapshot_MoiLopHieuUng_DeuTaoLaiDuoc sẽ báo nếu quên).
+    private static TimedEffect RestoreEffect(EffectSnapshot e)
+    {
+        TimedEffect effect = e.Type switch
+        {
+            nameof(LightningEffect) => new LightningEffect(e.DurationTicks),
+            nameof(IceEffect) => new IceEffect(e.DurationTicks),
+            nameof(FrozenEffect) => new FrozenEffect(e.DurationTicks),
+            nameof(GhostEffect) => new GhostEffect(e.DurationTicks),
+            nameof(ShieldEffect) => new ShieldEffect(),
+            _ => throw new ArgumentException($"Snapshot có hiệu ứng lạ: {e.Type}.", nameof(e)),
+        };
+        effect.DurationTicks = e.DurationTicks;
+        effect.RemainingTicks = e.RemainingTicks;
+        return effect;
+    }
+
+    // Tác dụng khi ăn của mồi đặc biệt không nằm trong snapshot (là code, không phải dữ liệu):
+    // lấy lại từ FoodFactory theo loại mồi. Mồi độc và cổng do rule xử lý nên không có.
+    private IFoodEffect? RestoreFoodEffect(FoodType type, Point position) =>
+        type is FoodType.Normal || FoodSpawner.IsRuleManaged(type)
+            ? null
+            : FoodFactory.Create(type, position, Settings).Effect;
 }
