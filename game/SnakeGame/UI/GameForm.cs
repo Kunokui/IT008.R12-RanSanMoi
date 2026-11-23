@@ -1,5 +1,6 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
+using SnakeGame.AI;
 
 namespace SnakeGame.UI
 {
@@ -36,9 +37,9 @@ namespace SnakeGame.UI
                 }
                 else if (player == PlayerKind.BotEasy)
                 {
-                    // Chua biet lam sao.
+                    _engine.AddSnake(new AiController(new GreedyBot()));
                 }
-            }
+;            }
 
             _board = new BoardControl(_engine);
             Controls.Add(_board);
