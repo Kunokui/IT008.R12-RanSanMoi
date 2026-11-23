@@ -47,11 +47,14 @@ public static class FoodFactory
     /// một loại trong <see cref="GameSettings.SpecialFoods"/>, còn lại là mồi thường.
     /// Không có mồi đặc biệt nào được bật thì không rút số ngẫu nhiên, nên ván không có mồi đặc biệt vẫn lặp lại y hệt.
     /// </summary>
-    public static FoodType PickType(GameSettings settings, Random random)
+    /// <param name="allowSpecial">
+    /// <c>false</c> khi trên bàn đã có một mồi đặc biệt: luôn trả mồi thường và cũng không rút số ngẫu nhiên.
+    /// </param>
+    public static FoodType PickType(GameSettings settings, Random random, bool allowSpecial = true)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(random);
-        if (settings.SpecialFoods.Count == 0 || settings.SpecialFoodChance <= 0)
+        if (!allowSpecial || settings.SpecialFoods.Count == 0 || settings.SpecialFoodChance <= 0)
         {
             return FoodType.Normal;
         }
