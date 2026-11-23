@@ -18,4 +18,10 @@ public enum PlayerKind
 
     /// <summary>Máy chơi, AI Dễ (<c>GreedyBot</c>).</summary>
     BotEasy,
+
+    /// <summary>Máy chơi, AI Trung bình (<c>BfsBot</c>, Doanh làm ở #26).</summary>
+    BotMedium,
+
+    /// <summary>Máy chơi, AI Khó (<c>HamiltonBot</c>, Đạt làm ở #23).</summary>
+    BotHard,
 }

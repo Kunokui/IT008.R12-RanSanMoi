@@ -9,7 +9,7 @@ public enum MapSize
     /// <summary>15 × 10 ô.</summary>
     Small,
 
-    /// <summary>25 × 17 ô.</summary>
+    /// <summary>26 × 17 ô. Cạnh 26 chẵn để AI Khó dựng được chu trình Hamilton (bàn hai cạnh lẻ thì không có).</summary>
     Medium,
 
     /// <summary>35 × 24 ô.</summary>
@@ -45,7 +45,7 @@ public sealed class GameSettings
     private GameSpeed _speed = GameSpeed.Normal;
 
     /// <summary>Số cột của bàn.</summary>
-    public int Width { get; set; } = 25;
+    public int Width { get; set; } = 26;
 
     /// <summary>Số hàng của bàn.</summary>
     public int Height { get; set; } = 17;
@@ -148,7 +148,7 @@ public sealed class GameSettings
     public static (int Width, int Height) GetMapDimensions(MapSize map) => map switch
     {
         MapSize.Small => (15, 10),
-        MapSize.Medium => (25, 17),
+        MapSize.Medium => (26, 17),
         MapSize.Large => (35, 24),
         _ => throw new ArgumentOutOfRangeException(nameof(map)),
     };
