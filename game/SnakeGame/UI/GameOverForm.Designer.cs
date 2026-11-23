@@ -35,9 +35,7 @@
             InputName = new TextBox();
             PlayAgainbtt = new Button();
             Menubtt = new Button();
-            ScoreNumber = new Label();
             errorProvider1 = new ErrorProvider(components);
-            Savebtt = new Button();
             ((System.ComponentModel.ISupportInitialize)errorProvider1).BeginInit();
             SuspendLayout();
             // 
@@ -107,40 +105,15 @@
             Menubtt.UseVisualStyleBackColor = true;
             Menubtt.Click += Menubtt_Click;
             // 
-            // ScoreNumber
-            // 
-            ScoreNumber.Anchor = AnchorStyles.None;
-            ScoreNumber.AutoSize = true;
-            ScoreNumber.Font = new Font("Segoe UI", 16F);
-            ScoreNumber.Location = new Point(386, 111);
-            ScoreNumber.Name = "ScoreNumber";
-            ScoreNumber.Size = new Size(37, 45);
-            ScoreNumber.TabIndex = 6;
-            ScoreNumber.Text = "0";
-            // 
             // errorProvider1
             // 
             errorProvider1.ContainerControl = this;
-            // 
-            // Savebtt
-            // 
-            Savebtt.Anchor = AnchorStyles.None;
-            Savebtt.Font = new Font("Segoe UI", 16F);
-            Savebtt.Location = new Point(292, 314);
-            Savebtt.Name = "Savebtt";
-            Savebtt.Size = new Size(226, 73);
-            Savebtt.TabIndex = 7;
-            Savebtt.Text = "Lưu Điểm";
-            Savebtt.UseVisualStyleBackColor = true;
-            Savebtt.Click += Savebtt_Click;
             // 
             // GameOverForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(Savebtt);
-            Controls.Add(ScoreNumber);
             Controls.Add(Menubtt);
             Controls.Add(PlayAgainbtt);
             Controls.Add(InputName);
@@ -164,8 +137,6 @@
         private TextBox InputName;
         private Button PlayAgainbtt;
         private Button Menubtt;
-        private Label ScoreNumber;
         private ErrorProvider errorProvider1;
-        private Button Savebtt;
     }
 }
