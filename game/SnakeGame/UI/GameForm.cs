@@ -1,4 +1,6 @@
 ﻿using SnakeGame.Core;
+using SnakeGame.Core.Foods;
+using SnakeGame.AI;
 
 namespace SnakeGame.UI
 {
@@ -14,7 +16,8 @@ namespace SnakeGame.UI
         private readonly System.Windows.Forms.Timer _timer;
         private readonly Label _scoreLabel;
         public int FinalScore { get; private set; }
-
+        public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
+        public Snake? Winner { get; private set; }
 
         public GameForm(GameSettings settings)
         {
@@ -34,7 +37,7 @@ namespace SnakeGame.UI
                 }
                 else if (player == PlayerKind.BotEasy)
                 {
-                    // Chua biet lam sao.
+                    _engine.AddSnake(new AiController(new GreedyBot()));
                 }
             }
 
@@ -75,6 +78,9 @@ namespace SnakeGame.UI
                 return;
             }
             _engine.Tick();
+            // Gọi UpdateScoreDisplay vì phần hiệu ứng có remainingTick giảm theo thời gian.
+            // Không phải chỉ khi OnScoreChanged.
+            UpdateScoreDisplay();
             _board.Invalidate();
 
             // Lỡ engine đổi interval thì đổi theo.
@@ -152,15 +158,45 @@ namespace SnakeGame.UI
 
         private void UpdateScoreDisplay()
         {
-            _scoreLabel.Text = _engine.Snakes.Count == 0
-                ? "Chưa có rắn"
-                : string.Join("    ", _engine.Snakes.Select(
-                    snake => $"Rắn {snake.Id + 1}: {snake.Score}"));
+            if (_engine.Snakes.Count == 0)
+            {
+                _scoreLabel.Text = "Chưa có rắn";
+                return;
+            }
+
+            // Có sử dụng LINQ
+            _scoreLabel.Text = string.Join("    ", _engine.Snakes.Select(snake =>
+            {
+                string score = $"Rắn {snake.Id + 1}: {snake.Score}";
+
+                if (snake.Effects.Count == 0)
+                    return score;
+
+                string effects = string.Join(", ", snake.Effects.Select(effect =>
+                {
+                    // ShieldEffect có thời hạn vô tận cho đến khi dính sát thương...
+                    if (effect is ShieldEffect)
+                        return effect.Ten;
+
+                    int remaining = Math.Max(0, effect.RemainingTicks);
+                    double remainingSeconds = remaining * _engine.Interval / 1000.0;
+                    int duration = Math.Max(1, effect.DurationTicks); 
+                    double durationSeconds = duration * _engine.Interval / 1000.0;
+
+
+                    return $"{effect.Ten}: {remainingSeconds:0.0}/{durationSeconds:0.0} giây";
+
+                }));
+
+                return $"{score} [{effects}]";
+            }));
         }
 
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
+            Winner = e.Winner;
+            Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
             _timer.Stop();
             DialogResult = DialogResult.OK;

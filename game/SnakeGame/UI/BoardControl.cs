@@ -101,7 +101,7 @@ public sealed class BoardControl : Panel
                         e.Graphics.DrawLine(pen, rect.Right, rect.Top, rect.Left, rect.Bottom);
                     }
                     break;
-
+                // Mồi cổng: màu cổng + viền trắng.
                 case FoodType.Portal:
                     int index = 0;
 
@@ -118,12 +118,107 @@ public sealed class BoardControl : Panel
                         e.Graphics.DrawEllipse(pen, rect);
                     }
                     break;
+                // Mồi VÀNG: Hình tròn vàng có thêm chấm trắng
+                case FoodType.Gold:
+                    using (var brush = new SolidBrush(Color.Gold))
+                    using (var shine = new SolidBrush(Color.White))
+                    {
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.FillEllipse(shine,
+                            rect.Left + rect.Width * 0.28f, rect.Top + rect.Height * 0.2f,
+                            rect.Width * 0.2f, rect.Height * 0.2f);
+                    }
+                    break;
+                // Mồi TIA CHỚP: màu vàng, sét trắng viền cam.
+                case FoodType.Lightning:
+                    using (var brush = new SolidBrush(Color.Yellow))
+                    using (var boltBrush = new SolidBrush(Color.White))
+                    using (var pen = new Pen(Color.DarkOrange, Math.Max(1f, cellSize * 0.04f)))
+                    {
+                        PointF[] bolt =
+                        [
+                            new(rect.Left + rect.Width * 0.55f, rect.Top),
+                            new(rect.Left + rect.Width * 0.2f, rect.Top + rect.Height * 0.55f),
+                            new(rect.Left + rect.Width * 0.45f, rect.Top + rect.Height * 0.55f),
+                            new(rect.Left + rect.Width * 0.35f, rect.Bottom),
+                            new(rect.Right, rect.Top + rect.Height * 0.35f),
+                            new(rect.Left + rect.Width * 0.62f, rect.Top + rect.Height * 0.35f),
+                        ];
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.FillPolygon(boltBrush, bolt);
+                        e.Graphics.DrawPolygon(pen, bolt);
+                    }
+                    break;
+                // Mồi BĂNG: màu xanh, hình thoi màu trắng
+                case FoodType.Ice:
+                    using (var brush = new SolidBrush(Color.DeepSkyBlue))
+                    using (var diamondBrush = new SolidBrush(Color.White))
+                    using (var pen = new Pen(Color.LightCyan, Math.Max(1f, cellSize * 0.06f)))
+                    {
+                        PointF[] diamond =
+                        [
+                            new(rect.Left + rect.Width * 0.5f, rect.Top),
+                            new(rect.Right, rect.Top + rect.Height * 0.5f),
+                            new(rect.Left + rect.Width * 0.5f, rect.Bottom),
+                            new(rect.Left, rect.Top + rect.Height * 0.5f),
+                        ];
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.FillPolygon(diamondBrush, diamond);
+                        e.Graphics.DrawPolygon(pen, diamond);
+                    }
+                    break;
+                // Mồi Khiên: Hình khiên xanh dương nhạt
+                case FoodType.Shield:
+                    using (var brush = new SolidBrush(Color.White))
+                    using (var shieldBrush = new SolidBrush(Color.RoyalBlue))
+                    using (var pen = new Pen(Color.White, Math.Max(1f, cellSize * 0.05f)))
+                    {
 
-                default: // Mồi thường
+                        PointF[] shield =
+                        [
+                            new(rect.Left + rect.Width * 0.15f, rect.Top + rect.Height * 0.1f),
+                            new(rect.Right - rect.Width * 0.15f, rect.Top + rect.Height * 0.1f),
+                            new(rect.Right - rect.Width * 0.2f, rect.Top + rect.Height * 0.58f),
+                            new(rect.Left + rect.Width * 0.5f, rect.Bottom),
+                            new(rect.Left + rect.Width * 0.2f, rect.Top + rect.Height * 0.58f),
+                        ];
+                        e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.FillPolygon(shieldBrush, shield);
+                        e.Graphics.DrawPolygon(pen, shield);
+                    }
+                    break;
+                // Mồi BÓNG MA: Bóng ma tím có hai mắt trắng
+                case FoodType.Ghost:
+                    using (var brush = new SolidBrush(Color.MediumPurple))
+                    using (var eyes = new SolidBrush(Color.White))
+                    {
+                        PointF[] ghost =
+                        [
+                            new(rect.Left + rect.Width * 0.2f, rect.Bottom),
+                            new(rect.Left + rect.Width * 0.2f, rect.Top + rect.Height * 0.4f),
+                            new(rect.Left + rect.Width * 0.3f, rect.Top + rect.Height * 0.15f),
+                            new(rect.Left + rect.Width * 0.5f, rect.Top),
+                            new(rect.Left + rect.Width * 0.7f, rect.Top + rect.Height * 0.15f),
+                            new(rect.Right - rect.Width * 0.2f, rect.Top + rect.Height * 0.4f),
+                            new(rect.Right - rect.Width * 0.2f, rect.Bottom),
+                            new(rect.Left + rect.Width * 0.65f, rect.Top + rect.Height * 0.8f),
+                            new(rect.Left + rect.Width * 0.5f, rect.Bottom),
+                            new(rect.Left + rect.Width * 0.35f, rect.Top + rect.Height * 0.8f),
+                        ];
+                        e.Graphics.FillPolygon(brush, ghost);
+                        e.Graphics.FillEllipse(eyes,
+                            rect.Left + rect.Width * 0.35f, rect.Top + rect.Height * 0.35f,
+                            rect.Width * 0.1f, rect.Height * 0.14f);
+                        e.Graphics.FillEllipse(eyes,
+                            rect.Left + rect.Width * 0.58f, rect.Top + rect.Height * 0.35f,
+                            rect.Width * 0.1f, rect.Height * 0.14f);
+                    }
+                    break;
+                // Mồi thường
+                default: 
                     using (var brush = new SolidBrush(Color.OrangeRed))
                         e.Graphics.FillEllipse(brush, rect);
                     break;
-
             }
         }
 
