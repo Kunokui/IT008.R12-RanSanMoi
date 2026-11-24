@@ -27,6 +27,8 @@ namespace SnakeGame.UI
             cboSpeed.SelectedIndex = 1;
             cboMode.SelectedIndex = 0;
             cboPlayers.SelectedIndex = 0;
+            cboBotNumber.SelectedIndex = 0;
+            cboBotLevel.SelectedIndex = 0;
         }
 
         private void MainMenuForm_Load(object sender, EventArgs e)
@@ -114,15 +116,35 @@ namespace SnakeGame.UI
             GameMode mode = ModeCatalog.All[cboMode.SelectedIndex].Mode;
             ModeCatalog.Apply(settings, new[] { mode });
 
-            switch (cboPlayers.SelectedIndex)
+            var players = new List<PlayerKind> { PlayerKind.Arrows };
+
+            if (cboPlayers.SelectedIndex == 1)
+            {
+                players.Add(PlayerKind.Wasd);
+            }
+            
+            PlayerKind botKind = PlayerKind.BotEasy;
+
+            switch (cboBotLevel.SelectedIndex)
             {
                 case 0:
-                    settings.Players = new[] { PlayerKind.Arrows };
+                    botKind = PlayerKind.BotEasy;
                     break;
                 case 1:
-                    settings.Players = new[] { PlayerKind.Arrows, PlayerKind.Wasd };
+                    botKind = PlayerKind.BotMedium;
+                    break;
+                case 2:
+                    botKind = PlayerKind.BotHard;
                     break;
             }
+
+            int botCount = cboBotNumber.SelectedIndex;
+            for (int i = 0; i < botCount && players.Count < GameSettings.MaxPlayers; i++)
+            {
+                players.Add(botKind);
+            }
+
+            settings.Players = players;
 
             return settings;
         }
