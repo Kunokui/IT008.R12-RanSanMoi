@@ -18,9 +18,8 @@ namespace SnakeGame.UI
             string winnerText = "";
             if (winnerID == null)
                 winnerText = "Hòa";
-            else if (winnerID == 0)
-                winnerText = "Người chiến thắng: Người 1";
-            else winnerText = "Người chiến thắng: Người 2";
+            else
+                winnerText = "Người chiến thắng: Người " + (winnerID + 1);
 
             this.lbWinner.Text = winnerText;
 
