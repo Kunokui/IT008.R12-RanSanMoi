@@ -183,7 +183,7 @@ public sealed class BoardControl : Panel
                             new(rect.Left + rect.Width * 0.2f, rect.Top + rect.Height * 0.58f),
                         ];
                         e.Graphics.FillEllipse(brush, rect);
-                        e.Graphics.FillPolygon(brush, shield);
+                        e.Graphics.FillPolygon(shieldBrush, shield);
                         e.Graphics.DrawPolygon(pen, shield);
                     }
                     break;

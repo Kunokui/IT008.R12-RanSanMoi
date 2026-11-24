@@ -39,7 +39,7 @@ namespace SnakeGame.UI
                 {
                     _engine.AddSnake(new AiController(new GreedyBot()));
                 }
-;            }
+            }
 
             _board = new BoardControl(_engine);
             Controls.Add(_board);
@@ -184,7 +184,7 @@ namespace SnakeGame.UI
                     double durationSeconds = duration * _engine.Interval / 1000.0;
 
 
-                    return $"{effect.Ten}: {remainingSeconds}/{durationSeconds} giây";
+                    return $"{effect.Ten}: {remainingSeconds:0.0}/{durationSeconds:0.0} giây";
 
                 }));
 

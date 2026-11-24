@@ -153,13 +153,11 @@
 
         #endregion
 
-        private Label ScoreNumber;
         private Button Menubtt;
         private Button PlayAgainbtt;
         private Label lbScore;
         private Label lbGameOver;
         private ErrorProvider errorProvider1;
-        private Button Savebtt;
         private Label lbWinner;
         private Label lbSnake1;
         private Label lbSnake2;
