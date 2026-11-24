@@ -40,18 +40,18 @@ namespace SnakeGame.UI
             this.Hide();
 
             bool choilai = true;
-            bool hainguoi = (cboPlayers.SelectedIndex == 1);
+            bool nhieunguoi = settings.IsMultiplayer;
 
             while (choilai)
             {
-                GameForm game = new GameForm(settings);
+                using GameForm game = new GameForm(settings);
                 DialogResult KQGame = game.ShowDialog();
-                
-                if (KQGame == DialogResult.OK && hainguoi)
+
+                if (KQGame == DialogResult.OK && nhieunguoi)
                 {
-                    // Chờ màn kết quả 2 người của Đức
-                    var kq = MessageBox.Show("Hết ván! Chơi lại không?", "Kết quả", MessageBoxButtons.YesNo);
-                    choilai = (kq == DialogResult.Yes);
+                    // Ván nhiều rắn: màn kết quả của Đức (ai còn sống thắng, điểm từng người), không lưu điểm cao.
+                    using MultiplayerGameOverForm ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id);
+                    choilai = (ketqua.ShowDialog() == DialogResult.OK);
                 }
                 else if (KQGame == DialogResult.OK)
                 {
