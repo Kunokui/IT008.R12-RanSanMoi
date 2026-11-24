@@ -1,0 +1,365 @@
+﻿using SnakeGame.Core;
+using SnakeGame.Core.Foods;
+using SnakeGame.Core.Modes;
+using Point = SnakeGame.Core.Point;
+
+namespace SnakeGame.AI
+{
+    public class BfsBot : IBotStrategy
+    {
+        private static readonly Direction[] AllDirections =
+        {
+            Direction.Up,
+            Direction.Down,
+            Direction.Left,
+            Direction.Right,
+        };
+
+        public Direction? ChooseDirection(GameEngine game, Snake snake)
+        {
+            // Tập hợp các ô ngay trước đầu rắn đối thủ 
+            HashSet<Point> enemyHeadZones = GetEnemyHeadZones(game, snake);
+
+            // Tập hợp các ô vật cản trên bàn 
+            HashSet<Point> blockedWithEnemy = BuildBlockedCells(game, snake, enemyHeadZones);
+
+            // Lấy danh sách các ô có mồi ăn được 
+            HashSet<Point> foodPositions = game.Foods
+                .Where(f => f.Type != FoodType.Poison)
+                .Select(f => f.Position)
+                .ToHashSet();
+
+            // Tìm đường BFS ngắn nhất tới mồi và kiểm tra sau khi ăn còn thấy đuôi không
+            if (foodPositions.Count > 0)
+            {
+                List<Point>? pathToFood = FindShortestPath(game, snake.Head, snake.Direction, foodPositions, blockedWithEnemy);
+                if (pathToFood is not null && pathToFood.Count > 0)
+                {
+                    if (CanReachTailAfterPath(game, snake, pathToFood, enemyHeadZones))
+                    {
+                        return GetDirectionToNeighbor(game, snake.Head, pathToFood[0]);
+                    }
+                }
+            }
+
+            // Nếu ăn mồi sẽ bị tự nhốt
+            Direction? tailDir = ChooseDirectionTowardsTail(game, snake, blockedWithEnemy);
+            if (tailDir is not null)
+            {
+                return tailDir;
+            }
+
+            // Không còn đường về đuôi 
+            // (Thử tránh vùng trước đầu đối thủ trước; nếu bí quá thì bỏ qua vùng đầu đối thủ miễn là IsSafe)
+            Direction? mostOpenDir = ChooseMostOpenDirection(game, snake, blockedWithEnemy, avoidCells: enemyHeadZones)
+                                  ?? ChooseMostOpenDirection(game, snake, BuildBlockedCells(game, snake, null), avoidCells: null);
+
+            return mostOpenDir ?? snake.Direction;
+        }
+
+
+        private static HashSet<Point> GetEnemyHeadZones(GameEngine game, Snake self)
+        {
+            var danger = new HashSet<Point>();
+            foreach (Snake other in game.Snakes)
+            {
+                if (other == self || !other.IsAlive)
+                {
+                    continue;
+                }
+
+                // Các ô mà đầu đối thủ có thể bước tới ngay ở tick này
+                foreach (Direction dir in AiController.GetValidDirections(other))
+                {
+                    Point enemyNext = AiController.GetNextPosition(game, other, dir);
+                    if (game.Grid.Contains(enemyNext))
+                    {
+                        danger.Add(enemyNext);
+                    }
+                }
+            }
+            return danger;
+        }
+
+
+        private static HashSet<Point> BuildBlockedCells(GameEngine game, Snake self, HashSet<Point>? extraBlocked)
+        {
+            var blocked = new HashSet<Point>(game.Walls);
+
+            // Mồi độc coi như tường
+            foreach (Food food in game.Foods)
+            {
+                if (food.Type == FoodType.Poison)
+                {
+                    blocked.Add(food.Position);
+                }
+            }
+
+            // Thân các rắn đang sống (trừ đốt đuôi cuối nếu rắn đó không đang mọc dài)
+            foreach (Snake s in game.Snakes)
+            {
+                if (!s.IsAlive)
+                {
+                    continue;
+                }
+
+                int count = s.PendingGrowth > 0 ? s.Length : s.Length - 1;
+                for (int i = 0; i < count; i++)
+                {
+                    blocked.Add(s.Body[i]);
+                }
+            }
+
+            // Cộng thêm các ô ngay trước đầu đối thủ
+            if (extraBlocked is not null)
+            {
+                foreach (Point p in extraBlocked)
+                {
+                    blocked.Add(p);
+                }
+            }
+
+            return blocked;
+        }
+
+        // BFS tìm đường tới ô mồi gần nhất
+        private static List<Point>? FindShortestPath(
+            GameEngine game,
+            Point start,
+            Direction currentDir,
+            HashSet<Point> targets,
+            HashSet<Point> blocked)
+        {
+            var queue = new Queue<Point>();
+            var parent = new Dictionary<Point, Point>();
+            var visited = new HashSet<Point> { start };
+
+            // Bước đầu tiên từ đầu rắn: không được quay đầu 180°
+            Direction opposite = currentDir.Opposite();
+            foreach (Direction dir in AllDirections)
+            {
+                if (dir == opposite)
+                {
+                    continue;
+                }
+
+                Point next = StepPosition(game, start, dir);
+                if (!game.Grid.Contains(next) || blocked.Contains(next) || !visited.Add(next))
+                {
+                    continue;
+                }
+
+                parent[next] = start;
+                if (targets.Contains(next))
+                {
+                    return ReconstructPath(parent, start, next);
+                }
+                queue.Enqueue(next);
+            }
+
+            // Các bước tiếp theo trong hàng đợi BFS
+            while (queue.Count > 0)
+            {
+                Point current = queue.Dequeue();
+                foreach (Direction dir in AllDirections)
+                {
+                    Point next = StepPosition(game, current, dir);
+                    if (!game.Grid.Contains(next) || blocked.Contains(next) || !visited.Add(next))
+                    {
+                        continue;
+                    }
+
+                    parent[next] = current;
+                    if (targets.Contains(next))
+                    {
+                        return ReconstructPath(parent, start, next);
+                    }
+                    queue.Enqueue(next);
+                }
+            }
+
+            return null;
+        }
+
+        private static List<Point> ReconstructPath(Dictionary<Point, Point> parent, Point start, Point goal)
+        {
+            var path = new List<Point>();
+            Point cur = goal;
+            while (cur != start)
+            {
+                path.Add(cur);
+                cur = parent[cur];
+            }
+            path.Reverse(); // Đảo lại để path[0] là ô kế tiếp ngay sau đầu rắn
+            return path;
+        }
+
+        // Giả lập ăn mồi
+        private static bool CanReachTailAfterPath(
+            GameEngine game,
+            Snake snake,
+            List<Point> pathToFood,
+            HashSet<Point> enemyHeadZones)
+        {
+            // Giả lập vị trí thân rắn sau khi đi hết pathToFood và ăn mồi (dài thêm 1 đốt)
+            int newLength = snake.Length + 1;
+            var virtualBody = new List<Point>(newLength);
+
+            // Phần đầu của thân mới là các bước cuối của pathToFood (đảo ngược từ đích về đầu)
+            for (int i = pathToFood.Count - 1; i >= 0 && virtualBody.Count < newLength; i--)
+            {
+                virtualBody.Add(pathToFood[i]);
+            }
+
+            // Nếu pathToFood ngắn hơn chiều dài rắn thì nối thêm phần thân cũ chưa kịp dời hết
+            for (int i = 0; i < snake.Body.Count && virtualBody.Count < newLength; i++)
+            {
+                virtualBody.Add(snake.Body[i]);
+            }
+
+            Point newHead = virtualBody[0];
+            Point newTail = virtualBody[^1];
+
+            // Tạo tập vật cản sau khi ăn mồi (bỏ ô newTail ra để làm đích đến)
+            HashSet<Point> virtualBlocked = BuildBlockedCells(game, snake, enemyHeadZones);
+            
+            // Xoá vị trí thân cũ của rắn (vì sau khi bò tới mồi, thân cũ đã dời đi)
+            foreach (Point oldPart in snake.Body)
+            {
+                virtualBlocked.Remove(oldPart);
+            }
+            // Đưa vị trí thân mới sau khi ăn mồi vào
+            for (int i = 0; i < virtualBody.Count - 1; i++)
+            {
+                virtualBlocked.Add(virtualBody[i]);
+            }
+            virtualBlocked.Remove(newTail);
+
+            Direction virtualDir = virtualBody.Count >= 2
+                ? GetDirectionToNeighbor(game, virtualBody[1], newHead)
+                : snake.Direction;
+
+            // Kiểm tra xem từ đầu mới (newHead) còn tìm được đường BFS về tới đuôi mới (newTail) không
+            var tailTarget = new HashSet<Point> { newTail };
+            List<Point>? pathToTail = FindShortestPath(game, newHead, virtualDir, tailTarget, virtualBlocked);
+            return pathToTail is not null;
+        }
+
+        // Khi chưa ăn mồi được ngay: chọn bước đi vẫn nhìn thấy đuôi (ưu tiên bước kéo dài đường về đuôi để câu giờ)
+        private static Direction? ChooseDirectionTowardsTail(GameEngine game, Snake snake, HashSet<Point> blocked)
+        {
+            Point tail = snake.Tail;
+            var blockedExceptTail = new HashSet<Point>(blocked);
+            blockedExceptTail.Remove(tail);
+
+            Direction? bestDir = null;
+            int maxDistToTail = -1;
+
+            foreach (Direction dir in AiController.GetValidDirections(snake))
+            {
+                Point next = AiController.GetNextPosition(game, snake, dir);
+                if (!AiController.IsSafe(game, snake, next) || blocked.Contains(next))
+                {
+                    continue;
+                }
+
+                // Kiểm tra từ ô next có đường về đuôi không
+                var blockedAfterStep = new HashSet<Point>(blockedExceptTail) { next };
+                var tailTarget = new HashSet<Point> { tail };
+
+                int dist = next == tail
+                    ? 1
+                    : FindShortestPath(game, next, dir, tailTarget, blockedExceptTail)?.Count ?? -1;
+
+                if (dist > maxDistToTail)
+                {
+                    maxDistToTail = dist;
+                    bestDir = dir;
+                }
+            }
+
+            return bestDir;
+        }
+
+        // Chọn bước đi nhiều ô trống nhất
+        private static Direction? ChooseMostOpenDirection(
+            GameEngine game,
+            Snake snake,
+            HashSet<Point> blocked,
+            HashSet<Point>? avoidCells)
+        {
+            Direction? bestDir = null;
+            int maxOpenCells = -1;
+
+            foreach (Direction dir in AiController.GetValidDirections(snake))
+            {
+                Point next = AiController.GetNextPosition(game, snake, dir);
+                if (!AiController.IsSafe(game, snake, next))
+                {
+                    continue;
+                }
+
+                if (avoidCells is not null && avoidCells.Contains(next))
+                {
+                    continue;
+                }
+
+                int openCells = CountReachableCells(game, next, blocked);
+                if (openCells > maxOpenCells || (openCells == maxOpenCells && dir == snake.Direction))
+                {
+                    maxOpenCells = openCells;
+                    bestDir = dir;
+                }
+            }
+
+            return bestDir;
+        }
+
+        // Dùng BFS đếm tổng số ô trống liên thông có thể đi tới được từ ô start
+        private static int CountReachableCells(GameEngine game, Point start, HashSet<Point> blocked)
+        {
+            var queue = new Queue<Point>();
+            var visited = new HashSet<Point> { start };
+            queue.Enqueue(start);
+
+            int maxCheck = game.Grid.Width * game.Grid.Height;
+            while (queue.Count > 0 && visited.Count < maxCheck)
+            {
+                Point current = queue.Dequeue();
+                foreach (Direction dir in AllDirections)
+                {
+                    Point next = StepPosition(game, current, dir);
+                    if (game.Grid.Contains(next) && !blocked.Contains(next) && visited.Add(next))
+                    {
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+
+            return visited.Count;
+        }
+
+        // Các hàm phụ trợ
+        private static Point StepPosition(GameEngine game, Point from, Direction dir)
+        {
+            Point next = from.Move(dir);
+            if (AiController.CanWrapWall(game) && !game.Grid.Contains(next))
+            {
+                next = BorderlessRule.Wrap(next, game.Grid);
+            }
+            return next;
+        }
+
+        private static Direction GetDirectionToNeighbor(GameEngine game, Point from, Point to)
+        {
+            foreach (Direction dir in AllDirections)
+            {
+                if (StepPosition(game, from, dir) == to)
+                {
+                    return dir;
+                }
+            }
+            return Direction.Right;
+        }
+    }
+}
