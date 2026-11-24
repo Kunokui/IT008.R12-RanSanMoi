@@ -9,6 +9,7 @@ namespace SnakeGame.AI
 {
     public class GreedyBot : IBotStrategy
     {
+        public IReadOnlyList<Point> PlannedPath { get; private set; } = Array.Empty<Point>();
         public Direction? ChooseDirection(GameEngine game, Snake snake)
         {
             // Lấy các quả mồi ăn được trên bàn (không ăn mồi độc)
@@ -47,8 +48,11 @@ namespace SnakeGame.AI
                     }
                 }
             }
+
+            Direction finalDir = bestDir ?? snake.Direction;
+            PlannedPath = new[] { AiController.GetNextPosition(game, snake, finalDir) };
             // Trả về hướng tốt nhất còn không thì đi thẳng
-            return bestDir ?? snake.Direction;
+            return finalDir;
         }
 
         private static int TinhKhoangCach(GameEngine game, Point a, Point b)

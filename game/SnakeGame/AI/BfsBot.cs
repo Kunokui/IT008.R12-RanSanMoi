@@ -7,6 +7,7 @@ namespace SnakeGame.AI
 {
     public class BfsBot : IBotStrategy
     {
+        public IReadOnlyList<Point> PlannedPath { get; private set; } = Array.Empty<Point>();
         private static readonly Direction[] AllDirections =
         {
             Direction.Up,
@@ -17,6 +18,8 @@ namespace SnakeGame.AI
 
         public Direction? ChooseDirection(GameEngine game, Snake snake)
         {
+            PlannedPath = Array.Empty<Point>();
+
             // Tập hợp các ô ngay trước đầu rắn đối thủ 
             HashSet<Point> enemyHeadZones = GetEnemyHeadZones(game, snake);
 
@@ -37,6 +40,7 @@ namespace SnakeGame.AI
                 {
                     if (CanReachTailAfterPath(game, snake, pathToFood, enemyHeadZones))
                     {
+                        PlannedPath = pathToFood;
                         return GetDirectionToNeighbor(game, snake.Head, pathToFood[0]);
                     }
                 }
@@ -46,6 +50,7 @@ namespace SnakeGame.AI
             Direction? tailDir = ChooseDirectionTowardsTail(game, snake, blockedWithEnemy);
             if (tailDir is not null)
             {
+                PlannedPath = new List<Point> { AiController.GetNextPosition(game, snake, tailDir.Value) };
                 return tailDir;
             }
 
@@ -54,7 +59,9 @@ namespace SnakeGame.AI
             Direction? mostOpenDir = ChooseMostOpenDirection(game, snake, blockedWithEnemy, avoidCells: enemyHeadZones)
                                   ?? ChooseMostOpenDirection(game, snake, BuildBlockedCells(game, snake, null), avoidCells: null);
 
-            return mostOpenDir ?? snake.Direction;
+            Direction finalDir = mostOpenDir ?? snake.Direction;
+            PlannedPath = new List<Point> { AiController.GetNextPosition(game, snake, finalDir) };
+            return finalDir;
         }
 
 
