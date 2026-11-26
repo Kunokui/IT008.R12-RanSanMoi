@@ -224,6 +224,21 @@ namespace SnakeGame.AI
                 virtualBody.Add(snake.Body[i]);
             }
 
+            Direction virtualDir = virtualBody.Count >= 2
+                         ? GetDirectionToNeighbor(game, virtualBody[1], virtualBody[0])
+                         : snake.Direction;
+
+            // Nếu quả mồi vừa ăn là Cổng dịch chuyển -> Đầu rắn (virtualBody[0]) sẽ bay sang đầu cổng bên kia!
+            Food? eatenFood = game.FoodAt(pathToFood[^1]);
+            if (eatenFood is not null && eatenFood.Type == FoodType.Portal)
+            {
+                Food? partner = PortalRule.FindPartner(game, eatenFood);
+                if (partner is not null)
+                {
+                    virtualBody[0] = partner.Position;
+                }
+            }
+
             Point newHead = virtualBody[0];
             Point newTail = virtualBody[^1];
 
@@ -241,10 +256,6 @@ namespace SnakeGame.AI
                 virtualBlocked.Add(virtualBody[i]);
             }
             virtualBlocked.Remove(newTail);
-
-            Direction virtualDir = virtualBody.Count >= 2
-                ? GetDirectionToNeighbor(game, virtualBody[1], newHead)
-                : snake.Direction;
 
             // Kiểm tra xem từ đầu mới (newHead) còn tìm được đường BFS về tới đuôi mới (newTail) không
             var tailTarget = new HashSet<Point> { newTail };
@@ -271,7 +282,6 @@ namespace SnakeGame.AI
                 }
 
                 // Kiểm tra từ ô next có đường về đuôi không
-                var blockedAfterStep = new HashSet<Point>(blockedExceptTail) { next };
                 var tailTarget = new HashSet<Point> { tail };
 
                 int dist = next == tail
