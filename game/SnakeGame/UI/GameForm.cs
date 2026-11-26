@@ -39,6 +39,10 @@ namespace SnakeGame.UI
                 {
                     _engine.AddSnake(new AiController(new GreedyBot()));
                 }
+                else if (player == PlayerKind.BotMedium)
+                {
+                    _engine.AddSnake(new AiController(new BfsBot()));
+                }
             }
 
             _board = new BoardControl(_engine);
