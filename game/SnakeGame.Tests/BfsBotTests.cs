@@ -1,12 +1,21 @@
-﻿using SnakeGame.AI;
+﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
+using SnakeGame.AI;
 using SnakeGame.Core;
 using SnakeGame.Core.Foods;
+using SnakeGame.Core.Modes;
+using Xunit.Abstractions;
 namespace SnakeGame.Tests
 {
     public class BfsBotTests
     {
         private static AiController CreateBfsBot() => new AiController(new BfsBot());
         private static AiController CreateGreedyBot() => new AiController(new GreedyBot());
+        private readonly ITestOutputHelper _output;
+        // xUnit tự động truyền ITestOutputHelper vào constructor này
+        public BfsBotTests(ITestOutputHelper output)
+        {
+            _output = output;
+        }
         [Fact]
         public void ChooseDirection_CoTuongChan_DiToiMoiBangDuongNganNhat()
         {
@@ -93,6 +102,92 @@ namespace SnakeGame.Tests
             game.Tick(3);
             Assert.True(snake.IsAlive);
             Assert.Equal(0, snake.Score); // Chưa ăn quả mồi trong bẫy
+        }
+
+        [Fact]
+        public void ChooseDirection_CongDichChuyenCoDauKiaNamTrongNgoCut_KhongChuiVaoCong()
+        {
+            // Bàn 10x10 có bật PortalRule (PairCount = 0 để tự đặt cặp cổng cố định trong test)
+            var game = TestHelpers.CreateEngine(10, 10, new PortalRule { PairCount = 0 });
+            var snake = game.AddSnake(
+                0,
+                Direction.Right,
+                CreateBfsBot(),
+                new Point(3, 5), // Đầu
+                new Point(2, 5),
+                new Point(1, 5),
+                new Point(1, 6)); // Đuôi
+                                  // Cổng 1 ở ngay trước mặt đầu rắn (4, 5) - nhìn bề ngoài rất thông thoáng
+            game.Foods.Add(new Food(new Point(4, 5), FoodType.Portal) { PairId = 1 });
+            // Nhưng đầu cổng bên kia (8, 8) lại nằm trong ngõ cụt bị tường bít kín 4 hướng
+            game.Foods.Add(new Food(new Point(8, 8), FoodType.Portal) { PairId = 1 });
+            game.Walls.Add(new Point(8, 7));
+            game.Walls.Add(new Point(8, 9));
+            game.Walls.Add(new Point(7, 8));
+            game.Walls.Add(new Point(9, 8));
+            // BfsBot giả lập dịch chuyển sang (8, 8) thấy bị nhốt nên KHÔNG đi sang Phải vào cổng (4, 5)
+            Direction? chosen = snake.Controller!.GetDirection(game, snake);
+            Assert.NotEqual(Direction.Right, chosen);
+            // Sau khi bước đi, rắn không chui vào cổng và vẫn sống
+            game.Tick(1);
+            Assert.True(snake.IsAlive);
+            Assert.NotEqual(new Point(8, 8), snake.Head);
+        }
+
+        [Fact(Skip = "Chỉ chạy khi cần lấy số liệu báo cáo")]
+        public void ThongKe50Van_SoSanhBfsVaGreedy_BfsDiemCaoVaSongLauHon()
+        {
+            const int soVan = 50;
+            const int gioiHanTick = 2000; // Giới hạn tối đa mỗi ván 2000 bước để test chạy nhanh
+            var greedyStats = ChayNhieuVan(() => new GreedyBot(), soVan, gioiHanTick);
+            var bfsStats = ChayNhieuVan(() => new BfsBot(), soVan, gioiHanTick);
+            // In bảng kết quả ra cửa sổ Test Explorer (bấm vào tên test trong Test Explorer sẽ thấy)
+            _output.WriteLine($"=== KẾT QUẢ CHẠY {soVan} VÁN (Bàn 15x10, Cổ điển, Giới hạn {gioiHanTick} tick/ván) ===");
+            _output.WriteLine($"1. GreedyBot (Dễ):");
+            _output.WriteLine($"   - Điểm trung bình : {greedyStats.DiemTrungBinh:F2} (Cao nhất: {greedyStats.DiemCaoNhat})");
+            _output.WriteLine($"   - Số tick sống TB : {greedyStats.TickTrungBinh:F1} ticks");
+            _output.WriteLine($"   - Tỉ lệ tự chết   : {greedyStats.TiLeTuChet:F1}% ({greedyStats.SoVanChet}/{soVan} ván)");
+            _output.WriteLine("");
+            _output.WriteLine($"2. BfsBot (Trung bình):");
+            _output.WriteLine($"   - Điểm trung bình : {bfsStats.DiemTrungBinh:F2} (Cao nhất: {bfsStats.DiemCaoNhat})");
+            _output.WriteLine($"   - Số tick sống TB : {bfsStats.TickTrungBinh:F1} ticks");
+            _output.WriteLine($"   - Tỉ lệ tự chết   : {bfsStats.TiLeTuChet:F1}% ({bfsStats.SoVanChet}/{soVan} ván)");
+            // Khẳng định BFS đạt điểm trung bình và thời gian sống cao hơn hẳn Greedy
+            Assert.True(bfsStats.DiemTrungBinh > greedyStats.DiemTrungBinh);
+            Assert.True(bfsStats.TickTrungBinh > greedyStats.TickTrungBinh);
+        }
+        private static (double DiemTrungBinh, int DiemCaoNhat, double TickTrungBinh, int SoVanChet, double TiLeTuChet)
+            ChayNhieuVan(Func<IBotStrategy> taoBot, int soVan, int gioiHanTick)
+        {
+            long tongDiem = 0;
+            int diemCaoNhat = 0;
+            long tongTick = 0;
+            int soVanChet = 0;
+            for (int seed = 1; seed <= soVan; seed++)
+            {
+                var settings = GameSettings.Create(MapSize.Small, GameSpeed.Normal, foodCount: 1);
+                settings.Rules.Add(new ClassicRule());
+                var game = new GameEngine(settings, new Random(seed));
+                var snake = game.AddSnake(new AiController(taoBot()));
+                while (game.State == GameState.Playing && game.TickCount < gioiHanTick)
+                {
+                    game.Tick();
+                }
+                tongDiem += snake.Score;
+                if (snake.Score > diemCaoNhat)
+                {
+                    diemCaoNhat = snake.Score;
+                }
+                tongTick += game.TickCount;
+                if (!snake.IsAlive)
+                {
+                    soVanChet++;
+                }
+            }
+            double diemTB = (double)tongDiem / soVan;
+            double tickTB = (double)tongTick / soVan;
+            double tiLeChet = (double)soVanChet * 100.0 / soVan;
+            return (diemTB, diemCaoNhat, tickTB, soVanChet, tiLeChet);
         }
     }
 }
