@@ -166,16 +166,35 @@ Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ng�
   - Khiên đỡ va chạm bằng cách đặt `NextHead = Head` (rắn đứng yên một tick) rồi tự vỡ; nó được hỏi **trước** các rule trong chuỗi trách nhiệm.
 - **Bằng chứng:** `TimedEffectTests`, `ShieldFoodTests` (trên nhánh).
 
-### Bài 5. AI rắn *(Doanh — điền khi có code)*
+### Bài 5. AI rắn: ba mức, mỗi mức sửa điểm yếu của mức trước
 
-Đây là ứng viên "chức năng xuất sắc" (mục 1). Khi viết xong, điền theo khuôn:
+Đây là "chức năng xuất sắc" (mục 1). Cả ba bot cài `IBotStrategy`, gắn vào rắn qua `AiController : IController` (mẫu Strategy), nên engine không biết rắn do người hay máy điều khiển. → [AI/](../game/SnakeGame/AI/)
 
-- **Greedy:** chọn hướng làm khoảng cách Manhattan tới mồi nhỏ nhất mà không đâm ngay. Nhược điểm: tự nhốt mình vào ngõ cụt → dùng làm ví dụ "vì sao cần thuật toán tốt hơn".
-- **BFS:** đường ngắn nhất tới mồi trên lưới, O(W·H). Trước khi đi, **giả lập rắn sau khi ăn**, kiểm tra bằng BFS lần nữa xem đầu còn đường tới đuôi không; không còn thì đi theo đuôi để câu giờ.
-- **Hamilton:** chu trình đi qua mọi ô đúng một lần (dựng được khi bàn có ít nhất một cạnh chẵn) → **không bao giờ thua**; thêm đường tắt khi an toàn để ăn nhanh hơn.
+- **Dễ, `GreedyBot` (Doanh):** mỗi tick chọn hướng làm khoảng cách Manhattan tới mồi nhỏ nhất mà không đâm ngay (chế độ xuyên cạnh thì tính khoảng cách vòng qua cạnh). Nhìn một bước nên **tự chui vào ngõ cụt** → ví dụ mở đầu cho "vì sao cần thuật toán tốt hơn".
+- **Trung bình, `BfsBot` (Doanh):**
+  - BFS tìm đường ngắn nhất tới mồi, O(W·H) mỗi tick (đo được 0,2–0,4 ms).
+  - **Giả lập thân rắn sau khi ăn** rồi BFS lần nữa xem đầu còn đường tới đuôi không; không còn thì **đi theo đuôi để câu giờ** (đuôi luôn dời đi nên đi theo đuôi không bao giờ kẹt).
+  - Không có đường cả hai thì chọn hướng có nhiều ô trống đi được nhất (flood fill). Có đối thủ thì tránh các ô ngay trước đầu đối thủ.
+  - Mồi cổng: đầu ảo đặt ở đầu cổng bên kia (đúng như `TeleportHead`).
+- **Khó, `HamiltonBot` (Đạt):**
+  - **Chu trình Hamilton**: đường khép kín qua mọi ô đúng một lần. Dựng trực tiếp: số hàng chẵn thì đi hết hàng 0, các hàng sau đi zíc zắc trong cột 1..W-1, rồi theo cột 0 về chỗ cũ; số hàng lẻ mà số cột chẵn thì đổi vai hàng và cột.
   - **Vì sao cần cạnh chẵn (câu hỏi hay):** tô bàn như bàn cờ vua, mỗi bước đi đổi màu ô, nên chu trình qua mọi ô phải có số ô đen bằng số ô trắng, tức tổng số ô chẵn. Bàn Vừa cũ 25 × 17 = 425 ô (lẻ) nên **không thể** có chu trình; nhóm đổi thành 26 × 17 (23/11).
-- **Vẽ đường đi dự tính lên bàn** (bật/tắt bằng phím) để thầy *thấy* thuật toán trong video.
-- Bằng chứng: test bot không tự đâm ở các thế cờ dựng sẵn; chạy N ván với seed cố định, so điểm trung bình 3 mức bot (bảng số liệu này rất hợp để đưa vào báo cáo).
+  - **Bất biến an toàn:** đánh số ô theo chu trình; từ đuôi tới đầu số thứ tự các đốt luôn tăng (vòng tròn). Khi đó mọi ô phía trước đầu, tới trước đuôi, đều trống, nên đi theo chu trình **không bao giờ tự cắn**.
+  - **Đường tắt:** được nhảy sang ô kề có số thứ tự xa hơn, miễn là vẫn trước đuôi một khoảng đệm (3 ô + số đốt chờ mọc) và không vượt qua mồi; rắn dài quá nửa bàn thì thôi đi tắt. Bất biến vẫn giữ, nên vẫn an toàn mà nhanh hơn: bàn Nhỏ lấp kín sau ~3.100 tick thay vì ~5.400.
+  - **Giới hạn:** chu trình chỉ an toàn khi trên bàn không có gì khác chặn đường. Có tường trong, mồi độc, cổng, rắn khác còn sống, hoặc thân chưa nằm đúng thứ tự → nhường cho `BfsBot`.
+- **`PlannedPath`** (đường đi dự tính) có ở cả ba bot để vẽ lên bàn trong video (#25 của Đức).
+
+**Số liệu** (chạy không giao diện, seed 1–20 cố định, bàn Nhỏ 15 × 10, Cổ điển, tối đa 10.000 tick):
+
+| Mức | Độ dài cuối ván (% bàn) | Lấp kín bàn | Tự chết | Số tick TB | ms/tick |
+|---|---|---|---|---|---|
+| Dễ (Greedy) | 16,2% | 0/20 | 20/20 | 214 | 0,027 |
+| Trung bình (BFS) | 98,1% | 2/20 | 0/20 | 9.343 | 0,047 |
+| Khó (Hamilton) | 100% | 20/20 | 0/20 | 3.159 | 0,015 |
+
+BFS theo chế độ (bàn Vừa, 20 ván, tối đa 3.000 tick), điểm trung bình Greedy → BFS: Cổ điển 38 → 152, Không viền 40 → 209, Mọc tường 31 → 73 (chết 2/20), Mồi độc 39 → 150, Cổng 55 → 152 (**chết 20/20**, xem mục 5).
+
+Bằng chứng trong test: [BfsBotTests.cs](../game/SnakeGame.Tests/BfsBotTests.cs) (thế dựng sẵn mà Greedy chết còn BFS sống, cổng dẫn vào ngõ cụt), [HamiltonBotTests.cs](../game/SnakeGame.Tests/HamiltonBotTests.cs) (chu trình qua mọi ô một lần và khép kín ở cả 3 cỡ bàn, lấp kín bàn Nhỏ không chết, đường tắt nhanh hơn, nhường BFS đúng lúc).
 
 ### (Dự phòng) LAN
 
@@ -199,13 +218,16 @@ Nếu giữ LAN: máy chủ là **nguồn sự thật duy nhất**, chạy engin
 
 ## 5. Hạn chế hiện tại
 
-Ghi theo `main` ngày 21/11. Sửa xong mục nào thì gạch mục đó.
+Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạch mục đó.
 
-- Menu chỉ chọn Cổ điển / Không viền; chưa chọn số người chơi (WASD có trong `GameForm` nhưng chưa bật được từ menu).
-- `BoardControl` chưa vẽ tường; mọi mồi cùng một màu; hai rắn cùng màu.
-- `GameForm` bỏ qua `PlayerKind.BotEasy` (chưa có bot).
-- Ván 2 người: `FinalScore` cộng điểm hai rắn, chưa có màn hình ai thắng.
-- `HighScoreManager.AddScore` bỏ qua lỗi ghi file mà không báo (nhánh `doanh/greedy-bot` đang sửa).
+- ~~Menu chỉ chọn Cổ điển / Không viền; chưa chọn số người chơi (WASD có trong `GameForm` nhưng chưa bật được từ menu).~~ (đã sửa)
+- ~~`BoardControl` chưa vẽ tường; mọi mồi cùng một màu; hai rắn cùng màu.~~ (đã sửa)
+- ~~`GameForm` bỏ qua `PlayerKind.BotEasy` (chưa có bot).~~ (đã sửa)
+- ~~Ván 2 người: `FinalScore` cộng điểm hai rắn, chưa có màn hình ai thắng.~~ (đã sửa)
+- ~~`HighScoreManager.AddScore` bỏ qua lỗi ghi file mà không báo (nhánh `doanh/greedy-bot` đang sửa).~~ (đã sửa)
+- **BFS ở chế độ Cổng vẫn tự nhốt mình** (20/20 ván, nhưng sau trung bình hơn 1.300 tick): đi qua cổng làm thân rắn tách làm hai đoạn, nên chiến thuật "đi theo đuôi" (dựa vào thân liền một dải) không còn bảo đảm. Thử chặn ô cổng khi đi theo đuôi chỉ bớt còn 18/20. Nếu bị hỏi: cần BFS hiểu cổng là cạnh nối hai ô, và kiểm tra đường về đuôi trên thân đã tách.
+- **Hamilton chỉ đi chu trình khi chơi một mình:** có rắn khác, tường trong, mồi độc hoặc cổng thì nhường BFS. Menu chưa có "Xem máy chơi" (chỉ bot, không người), nên muốn quay video Hamilton lấp kín bàn phải thêm lựa chọn này.
+- Đấu với máy mà người chơi chết hết thì ván vẫn chạy tới khi chỉ còn một rắn (hai BFS né nhau trung bình ~850 tick, hơn 2 phút). Nên cho engine kết thúc ván khi không còn rắn nào do người điều khiển.
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
 
 ## 6. Video demo để thầy hậu kiểm
@@ -291,3 +313,4 @@ Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì c
 | 18/11/2026 | Toàn bộ Core, UI, Tests trên `main` | Kỹ thuật, hạn chế, dàn ý, câu hỏi |
 | 21/11/2026 | Yêu cầu của thầy; `GameForm` WASD (PR #18); nhánh `phuoc/moi-dac-biet` (TimedEffect, Băng, Khiên, Tia chớp); nhánh `doanh/greedy-bot` | Sắp lại theo 3 yêu cầu; mục 1 chiến lược; mục 2 sơ đồ; mục 3 năm bài toán; mục 6 video |
 | 23/11/2026 | Phần 1 của #23: `PlayerKind.BotMedium/BotHard`, vị trí xuất phát mỗi rắn một hàng, snapshot phiên bản 2, cỡ Vừa 26 × 17; tối đa một mồi đặc biệt (PR #27) | Mục 3 LAN, bài 5 Hamilton |
+| 27/11/2026 | PR #30 (`BfsBot`, chọn bot ở menu), nhánh `dat/hamilton-bot` (`HamiltonBot`) | Bài 5 đầy đủ + bảng số liệu 3 mức AI; mục 5 gạch mục đã sửa, thêm giới hạn AI |
