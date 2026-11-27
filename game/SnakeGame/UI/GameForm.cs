@@ -95,11 +95,16 @@ namespace SnakeGame.UI
             _timer.Interval = _engine.Interval;
         }
 
-        // Xử lí P với ESC trước khi xử lí mũi tên
+        // Xử lí V, P với ESC trước khi xử lí mũi tên
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             switch (keyData & Keys.KeyCode)
             {
+                case Keys.V:
+                    _board.ShowPlannedPath = !_board.ShowPlannedPath;
+                    _board.Invalidate();
+                    return true;
+
                 case Keys.P:
                     if (_engine.State != GameState.GameOver)
                     {
