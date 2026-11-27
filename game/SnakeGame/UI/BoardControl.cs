@@ -1,8 +1,9 @@
-﻿using SnakeGame.Core;
+﻿using SnakeGame.AI;
+using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
-using SnakeGame.AI;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace SnakeGame.UI;
 
@@ -70,6 +71,7 @@ public sealed class BoardControl : Panel
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
         DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
+        DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
 
         // Vẽ các đường dọc và ngang
         DrawGrid(e, grid, cellSize, boardWidth, boardHeight, offsetX, offsetY, gridPen);
@@ -122,7 +124,8 @@ public sealed class BoardControl : Panel
     /// </strong>
     /// </remarks>
     private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, SolidBrush headBrush, Color[] snakeColors)
-    {        foreach (Snake snake in _game.Snakes)
+    {        
+        foreach (Snake snake in _game.Snakes)
         {
             Color color = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
@@ -152,7 +155,6 @@ public sealed class BoardControl : Panel
             }
         }
     }
-
 
     /// <summary>
     /// Vẽ mồi.
@@ -321,6 +323,47 @@ public sealed class BoardControl : Panel
                 offsetY + point.Y * cellSize + inset,
                 cellSize - 2 * inset,
                 cellSize - 2 * inset);
+        }
+    }
+
+    /// <summary>
+    /// Vẽ đường đi dự kiến của các rắn do AI điều khiển.
+    /// Mỗi đường đi được thể hiện bằng màu tương ứng với từng con rắn.
+    /// </summary>
+    /// <param name="e"></param>
+    private void DrawPlannedPaths(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Color[] snakeColors)
+    {
+        if (!ShowPlannedPath)
+            return;
+
+        foreach (Snake snake in _game.Snakes)
+        {
+            // Chỉ hiển thị đường đi của rắn AI còn sống.
+            if (!snake.IsAlive || snake.Controller is not AiController ai)
+                continue;
+
+            using var pathBrush = new SolidBrush(
+                Color.FromArgb(
+                    65,
+                    snakeColors[snake.Id % snakeColors.Length]));
+
+            // Thu nhỏ ô vẽ để đường đi không che kín toàn bộ ô lưới.
+            float inset = cellSize * 0.2f;
+            float pathCellSize = cellSize - 2 * inset;
+
+            foreach (SnakeGame.Core.Point point in ai.PlannedPath)
+            {
+                // Bỏ qua các điểm nằm ngoài khu vực chơi.
+                float x = offsetX + point.X * cellSize + inset;
+                float y = offsetY + point.Y * cellSize + inset;
+
+                e.Graphics.FillRectangle(
+                    pathBrush,
+                    x,
+                    y,
+                    pathCellSize,
+                    pathCellSize);
+            }
         }
     }
 }
