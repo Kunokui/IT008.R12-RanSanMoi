@@ -96,7 +96,7 @@ public sealed class BoardControl : Panel
         e.Graphics.DrawString("TẠM DỪNG", pauseFont, pauseBrush, ClientRectangle, format);
     }
 
-    private static void DrawGrid(PaintEventArgs e, Grid grid, float cellSize, float boardWidth, float boardHeight, float offsetX, float offsetY, Pen gridPen)
+    private void DrawGrid(PaintEventArgs e, Grid grid, float cellSize, float boardWidth, float boardHeight, float offsetX, float offsetY, Pen gridPen)
     {
         for (int x = 0; x <= grid.Width; x++)
         {
