@@ -250,7 +250,7 @@
             cboBotLevel.DropDownStyle = ComboBoxStyle.DropDownList;
             cboBotLevel.Font = new Font("Segoe UI", 14F);
             cboBotLevel.FormattingEnabled = true;
-            cboBotLevel.Items.AddRange(new object[] { "Dễ", "Trung bình" });
+            cboBotLevel.Items.AddRange(new object[] { "Dễ", "Trung bình", "Khó" });
             cboBotLevel.Location = new Point(764, 471);
             cboBotLevel.Name = "cboBotLevel";
             cboBotLevel.Size = new Size(258, 46);
