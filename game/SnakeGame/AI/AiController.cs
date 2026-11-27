@@ -11,6 +11,9 @@ namespace SnakeGame.AI
     public interface IBotStrategy
     {
         Direction? ChooseDirection(GameEngine game, Snake snake);
+        
+        // Lưu trữ đường đi dự kiến của bot, để hiển thị trên màn hình
+        IReadOnlyList<Point> PlannedPath => Array.Empty<Point>();
     }
     public class AiController : IController
     {
@@ -19,7 +22,7 @@ namespace SnakeGame.AI
         {
             LoaiBot = bot;
         }
-
+        public IReadOnlyList<Point> PlannedPath => LoaiBot.PlannedPath;
         public Direction? GetDirection(GameEngine game, Snake snake)
         {
             return LoaiBot.ChooseDirection(game, snake);
