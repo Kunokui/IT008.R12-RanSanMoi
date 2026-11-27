@@ -1,4 +1,5 @@
-﻿using SnakeGame.Core.Modes;
+﻿using SnakeGame.Core;
+using SnakeGame.Core.Modes;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -23,18 +24,15 @@ namespace SnakeGame.UI
         /// <summary>
         /// The game modes that are unavailable for selection.
         /// </summary>
-        private HashSet<GameMode> _blockedModes = new(); 
+        private HashSet<GameMode> _blockedModes = new();
+        public GameSettings? gameSettings { get; private set; }
         public ModeSelectForm()
         {
             InitializeComponent();
             CreateCheckBox();
-        }
-        public List<GameMode> GetSelectedGameMode()
-        {
-            return _modeCheckBoxes
-                .Where(x => x.Value.Checked)
-                .Select(x => x.Key)
-                .ToList();
+            // Tùy chọn mặc định combobox khi chơi
+            cboMapSize.SelectedIndex = 1;
+            cboSpeed.SelectedIndex = 1;
         }
         /// <summary>
         /// Lấy các Mode trong game (ModeCatalog.All) và tạo CheckBox.
@@ -143,5 +141,25 @@ namespace SnakeGame.UI
                 cb.TabStop = !isBlocked;
             }
         }
+
+        private void btnBatDau_Click(object sender, EventArgs e)
+        {
+            GameSettings settings = GameSettings.Create(
+                (MapSize)cboMapSize.SelectedIndex,
+                (GameSpeed)cboSpeed.SelectedIndex
+            );
+
+            var selectedModes = _modeCheckBoxes
+                .Where(x => x.Value.Checked)
+                .Select(x => x.Key)
+                .ToList();
+
+
+            ModeCatalog.Apply(settings, selectedModes);
+
+            DialogResult = DialogResult.OK;
+        }
+
     }
 }
+
