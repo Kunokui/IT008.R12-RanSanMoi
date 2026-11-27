@@ -12,7 +12,7 @@ namespace SnakeGame.UI
 {
     /// <summary>
     /// Form cho phép người chơi lựa chọn các chế độ chơi trước khi bắt đầu trò chơi.
-    /// Các mode đang chọn lấy bằng List<GameMode> GetSelectedGameMode()
+    /// Lấy các mode, cỡ, tốc độ qua thuộc tính gameSettings.
     /// </summary>
     public partial class ModeSelectForm : Form
     {
