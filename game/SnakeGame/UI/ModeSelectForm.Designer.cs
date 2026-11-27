@@ -57,6 +57,7 @@
             // 
             // GameModeFlowPanel
             // 
+            GameModeFlowPanel.AutoSize = true;
             GameModeFlowPanel.Dock = DockStyle.Fill;
             GameModeFlowPanel.Location = new Point(0, 78);
             GameModeFlowPanel.Name = "GameModeFlowPanel";
@@ -75,6 +76,7 @@
             Text = "Chọn chế độ";
             panel1.ResumeLayout(false);
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion

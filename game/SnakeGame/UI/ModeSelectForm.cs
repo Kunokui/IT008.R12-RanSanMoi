@@ -9,28 +9,139 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
+    /// <summary>
+    /// Form cho phép người chơi lựa chọn các chế độ chơi trước khi bắt đầu trò chơi.
+    /// Các mode đang chọn lấy bằng List<GameMode> GetSelectedGameMode()
+    /// </summary>
     public partial class ModeSelectForm : Form
     {
-        private readonly List<CheckBox> _modeCheckBoxes = new();
+        /// <summary>
+        /// Ánh xạ tương ứng GameMode và CheckBox của nó tren Form
+        /// </summary>
+        private readonly Dictionary<GameMode, CheckBox> _modeCheckBoxes = new();
+        private readonly ToolTip _modeToolTip = new();
+        /// <summary>
+        /// The game modes that are unavailable for selection.
+        /// </summary>
+        private HashSet<GameMode> _blockedModes = new(); 
         public ModeSelectForm()
         {
             InitializeComponent();
-            foreach (var mode in ModeCatalog.All)
+            CreateCheckBox();
+        }
+        public List<GameMode> GetSelectedGameMode()
+        {
+            return _modeCheckBoxes
+                .Where(x => x.Value.Checked)
+                .Select(x => x.Key)
+                .ToList();
+        }
+        /// <summary>
+        /// Lấy các Mode trong game (ModeCatalog.All) và tạo CheckBox.
+        /// </summary>
+        private void CreateCheckBox()
+        {
+            _modeToolTip.InitialDelay = 400;
+            _modeToolTip.ReshowDelay = 100;
+            _modeToolTip.AutoPopDelay = 8000;
+
+            foreach (var modeInfo in ModeCatalog.All)
             {
                 var checkBox = new CheckBox
                 {
-                    Text = mode.Ten,
+                    Text = modeInfo.Ten,
+                    Font = new Font(Font.FontFamily, 12),
                     Appearance = Appearance.Button,
+                    // Tự xử lý trạng thái Checked vì có thể xung đột
+                    AutoCheck = false,
                     AutoSize = false,
-                    Size = new Size(400, 400),
+                    Size = new Size(250, 70),
+                    Margin = new Padding(25, 5, 5, 25),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Tag = mode
+                    Tag = modeInfo
                 };
 
-                GameModeFlowPanel.Controls.Add(checkBox);
-                _modeCheckBoxes.Add(checkBox);
-            }
 
+                _modeToolTip.SetToolTip(checkBox, modeInfo.MoTa);
+
+                // Tự xử lý trạng thái Checked vì có thể xung đột
+                checkBox.Click += ModeCheckBox_Click;
+
+                _modeCheckBoxes.Add(modeInfo.Mode, checkBox);
+                GameModeFlowPanel.Controls.Add(checkBox);
+
+            }
+            // Cập nhật lại toàn bộ modeInfo và xung đột
+            RefreshModeStates();
+        }
+        /// <summary>
+        /// Cập nhật thủ công khi click vào CheckBox.
+        /// Vì cần kiểm tra xung đột.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ModeCheckBox_Click(object? sender, EventArgs e)
+        {
+            if (sender is not CheckBox cb ||
+                cb.Tag is not ModeInfo modeInfo)
+                return;
+
+            // Không cho chọn modeInfo đang bị chặn
+            if (!cb.Checked && _blockedModes.Contains(modeInfo.Mode))
+                return;
+
+            // Đảo trạng thái
+            cb.Checked = !cb.Checked;
+
+            // Cập nhật lại toàn bộ modeInfo và xung đột
+            RefreshModeStates();
+        }
+        /// <summary>
+        /// Vẽ lại các CheckBox.
+        /// </summary>
+        private void RefreshModeStates()
+        {
+            // Lấy danh sách mode đang được chọn
+            var selectedModes = _modeCheckBoxes
+                .Where(x => x.Value.Checked)
+                .Select(x => x.Key)
+                .ToList();
+
+            // Xác định các mode bị chặn
+            _blockedModes = new HashSet<GameMode>(
+                ModeCatalog.GetBlocked(selectedModes)
+            );
+
+            ReDrawCheckBox();
+        }
+        private void ReDrawCheckBox()
+        {
+            foreach (var (mode, cb) in _modeCheckBoxes)
+            {
+                bool isBlocked =
+                    !cb.Checked && _blockedModes.Contains(mode);
+
+                cb.BackColor = isBlocked
+                    ? Color.FromArgb(229, 231, 235)  // Gray
+                    : cb.Checked
+                        ? Color.FromArgb(220, 252, 231) // Green
+                        : Color.FromArgb(241, 245, 249); // Slate
+
+                cb.ForeColor = isBlocked
+                    ? Color.FromArgb(156, 163, 175)
+                    : cb.Checked
+                        ? Color.FromArgb(22, 101, 52)
+                        : Color.FromArgb(51, 65, 85);
+
+                cb.FlatAppearance.BorderColor = isBlocked
+                    ? Color.FromArgb(209, 213, 219)
+                    : cb.Checked
+                        ? Color.FromArgb(134, 239, 172)
+                        : Color.FromArgb(203, 213, 225);
+
+                cb.Cursor = isBlocked ? Cursors.No : Cursors.Hand;
+                cb.TabStop = !isBlocked;
+            }
         }
     }
 }
