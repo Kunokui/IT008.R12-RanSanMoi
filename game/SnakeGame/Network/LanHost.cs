@@ -50,5 +50,32 @@ public sealed class LanHost : IDisposable
             .Distinct()
             .ToList();
 
+    /// <summary>
+    /// Các địa chỉ IPv4 kèm tên card mạng, để sảnh LAN hiện cho người chơi chọn đúng IP. Card thật (Wi-Fi, Ethernet)
+    /// và Radmin VPN xếp trước, card ảo (VirtualBox, VMware, Hyper-V, WSL) xếp sau và được đánh dấu.
+    /// </summary>
+    public static IReadOnlyList<LocalAddress> GetLocalAddresses() =>
+        NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == OperationalStatus.Up
+                && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+            .SelectMany(n => n.GetIPProperties().UnicastAddresses
+                .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+                .Select(a => new LocalAddress(a.Address.ToString(), n.Name, IsVirtualAdapter(n.Name + " " + n.Description))))
+            .DistinctBy(a => a.Address)
+            .OrderBy(a => a.IsVirtual)
+            .ToList();
+
+    /// <summary>Tên hoặc mô tả card mạng có phải card ảo của máy ảo / WSL không (IP của nó máy khác không vào được).</summary>
+    public static bool IsVirtualAdapter(string nameAndDescription)
+    {
+        ArgumentNullException.ThrowIfNull(nameAndDescription);
+        string[] markers = ["VirtualBox", "VMware", "vEthernet", "Hyper-V", "WSL", "Docker", "Npcap Loopback"];
+        return markers.Any(m => nameAndDescription.Contains(m, StringComparison.OrdinalIgnoreCase));
+    }
+
     public void Dispose() => _listener.Stop();
 }
+
+/// <summary>Một địa chỉ IPv4 của máy này và tên card mạng mang địa chỉ đó.</summary>
+/// <param name="IsVirtual">Card ảo (máy ảo, WSL…): thường không dùng để chơi LAN được.</param>
+public sealed record LocalAddress(string Address, string InterfaceName, bool IsVirtual);

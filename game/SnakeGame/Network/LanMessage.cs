@@ -26,6 +26,15 @@ public enum LanMessageType
 
     /// <summary>Báo rời phòng trước khi đóng kết nối.</summary>
     Bye,
+
+    /// <summary>
+    /// Máy chủ báo hết ván, ngay sau gói <see cref="State"/> cuối. <see cref="LanMessage.PlayerId"/> là rắn thắng,
+    /// null là hoà.
+    /// </summary>
+    Result,
+
+    /// <summary>Máy khách đã bấm "Chơi lại", máy chủ có thể bắt đầu ván mới.</summary>
+    Ready,
 }
 
 /// <summary>
@@ -68,6 +77,10 @@ public sealed record LanMessage(LanMessageType Type)
     public static LanMessage Pong(long time) => new(LanMessageType.Pong) { Time = time };
 
     public static LanMessage Bye() => new(LanMessageType.Bye);
+
+    public static LanMessage Result(int? winnerId) => new(LanMessageType.Result) { PlayerId = winnerId };
+
+    public static LanMessage Ready() => new(LanMessageType.Ready);
 
     /// <summary>JSON một dòng (không có ký tự xuống dòng bên trong).</summary>
     public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);

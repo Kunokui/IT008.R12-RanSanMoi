@@ -13,7 +13,7 @@ namespace SnakeGame.Network;
 /// Nhờ vậy luồng mạng không bao giờ chạm vào control WinForms.
 /// Dừng luồng đọc bằng cách đóng socket (<see cref="Close"/>), không dùng <c>Thread.Abort</c> vì .NET 10 không hỗ trợ.
 /// </remarks>
-public sealed class LineConnection : IDisposable
+public sealed class LineConnection : ILanConnection
 {
     private readonly TcpClient _client;
     private readonly StreamReader _reader;

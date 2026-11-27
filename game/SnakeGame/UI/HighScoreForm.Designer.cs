@@ -37,9 +37,9 @@
             Date = new ColumnHeader();
             Exitbtt = new Button();
             SuspendLayout();
-            // 
+            //
             // lbHighScore
-            // 
+            //
             lbHighScore.Anchor = AnchorStyles.None;
             lbHighScore.AutoSize = true;
             lbHighScore.Font = new Font("Segoe UI", 24F);
@@ -48,9 +48,9 @@
             lbHighScore.Size = new Size(472, 65);
             lbHighScore.TabIndex = 0;
             lbHighScore.Text = "Danh Sách Điểm Cao";
-            // 
+            //
             // listHighScore
-            // 
+            //
             listHighScore.Anchor = AnchorStyles.None;
             listHighScore.Columns.AddRange(new ColumnHeader[] { Rank, clName, Score, Mode, Date });
             listHighScore.Font = new Font("Segoe UI", 12F);
@@ -62,34 +62,34 @@
             listHighScore.UseCompatibleStateImageBehavior = false;
             listHighScore.View = View.Details;
             listHighScore.SelectedIndexChanged += listHighScore_SelectedIndexChanged;
-            // 
+            //
             // Rank
-            // 
+            //
             Rank.Text = "Hạng";
             Rank.Width = 90;
-            // 
+            //
             // clName
-            // 
+            //
             clName.Text = "Tên";
             clName.Width = 200;
-            // 
+            //
             // Score
-            // 
+            //
             Score.Text = "Điểm";
             Score.Width = 100;
-            // 
+            //
             // Mode
-            // 
+            //
             Mode.Text = "Chế độ";
             Mode.Width = 150;
-            // 
+            //
             // Date
-            // 
+            //
             Date.Text = "Ngày";
             Date.Width = 370;
-            // 
+            //
             // Exitbtt
-            // 
+            //
             Exitbtt.Anchor = AnchorStyles.None;
             Exitbtt.Font = new Font("Segoe UI", 16F);
             Exitbtt.Location = new Point(439, 505);
@@ -99,9 +99,9 @@
             Exitbtt.Text = "Về Menu";
             Exitbtt.UseVisualStyleBackColor = true;
             Exitbtt.Click += Exitbtt_Click;
-            // 
+            //
             // HighScoreForm
-            // 
+            //
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1078, 594);

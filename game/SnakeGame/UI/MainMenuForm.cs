@@ -29,6 +29,18 @@ namespace SnakeGame.UI
             cboPlayers.SelectedIndex = 0;
             cboBotNumber.SelectedIndex = 0;
             cboBotLevel.SelectedIndex = 0;
+
+            // Nút "Chơi LAN" Doanh đặt sẵn trong Designer (đang ẩn); Phước nối vào sảnh LAN (#24).
+            LANbtt.Visible = true;
+            LANbtt.Click += LANbtt_Click;
+        }
+
+        private void LANbtt_Click(object? sender, EventArgs e)
+        {
+            using LanLobbyForm lobby = new LanLobbyForm();
+            this.Hide();
+            lobby.ShowDialog();
+            this.Show();
         }
 
         private void MainMenuForm_Load(object sender, EventArgs e)
