@@ -352,7 +352,6 @@ public sealed class BoardControl : Panel
 
             foreach (SnakeGame.Core.Point point in ai.PlannedPath)
             {
-                // Bỏ qua các điểm nằm ngoài khu vực chơi.
                 float x = offsetX + point.X * cellSize + inset;
                 float y = offsetY + point.Y * cellSize + inset;
 
