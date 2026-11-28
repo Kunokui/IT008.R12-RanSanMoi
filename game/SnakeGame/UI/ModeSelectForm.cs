@@ -20,6 +20,7 @@ namespace SnakeGame.UI
         /// Ánh xạ tương ứng GameMode và CheckBox của nó tren Form
         /// </summary>
         private readonly Dictionary<GameMode, CheckBox> _modeCheckBoxes = new();
+        public string ModeName { get; private set; }
         private readonly ToolTip _modeToolTip = new();
         /// <summary>
         /// The game modes that are unavailable for selection.
@@ -31,6 +32,7 @@ namespace SnakeGame.UI
             InitializeComponent();
             CreateCheckBox();
             // Tùy chọn mặc định combobox khi chơi
+            ModeName = ModeCatalog.Describe([GameMode.Classic]);
             cboMapSize.SelectedIndex = 1;
             cboSpeed.SelectedIndex = 1;
         }
@@ -72,6 +74,7 @@ namespace SnakeGame.UI
             // Cập nhật lại toàn bộ modeInfo và xung đột
             RefreshModeStates();
         }
+
         /// <summary>
         /// Cập nhật thủ công khi click vào CheckBox.
         /// Vì cần kiểm tra xung đột.
@@ -154,8 +157,8 @@ namespace SnakeGame.UI
                 .Select(x => x.Key)
                 .ToList();
 
-
             ModeCatalog.Apply(settings, selectedModes);
+            ModeName = ModeCatalog.Describe(selectedModes);
 
             Settings = settings;
             DialogResult = DialogResult.OK;
