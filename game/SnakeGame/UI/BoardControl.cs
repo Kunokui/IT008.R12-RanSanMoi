@@ -69,8 +69,8 @@ public sealed class BoardControl : Panel
         // Vẽ sau che vẽ trước
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
-        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
+        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
 
         // Vẽ các đường dọc và ngang
         DrawGrid(e, grid, cellSize, boardWidth, boardHeight, offsetX, offsetY, gridPen);
