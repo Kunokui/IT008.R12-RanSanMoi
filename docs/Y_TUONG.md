@@ -1,6 +1,6 @@
 # Ý tưởng mở rộng — Game Rắn Săn Mồi
 
-> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp **khoảng giữa tháng 12/2026** (khoảng 7 tuần, tính từ 26/10; lịch đã xếp lại ngày 9/11, xem mục 9). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời). Kiến thức môn học áp dụng vào đâu xem [mục 11](#11-đối-chiếu-với-kiến-thức-môn-học).
+> Bản nháp định hướng cho đồ án IT008 (C# WinForms, .NET 10). Nhóm 4 người, hạn nộp và buổi báo cáo **25/12/2026**; nhóm vẫn giữ hạn nội bộ xong sản phẩm **13/12** để có thời gian chỉnh (khoảng 7 tuần, tính từ 26/10; lịch đã xếp lại ngày 9/11 và 28/11, xem mục 9). Các câu hỏi đã chốt và còn mở nằm ở phần [Câu hỏi nhóm cần trả lời](#10-câu-hỏi-nhóm-cần-trả-lời). Kiến thức môn học áp dụng vào đâu xem [mục 11](#11-đối-chiếu-với-kiến-thức-môn-học).
 
 ## 1. Mục tiêu đồ án
 
@@ -232,11 +232,13 @@ Chế độ "Xem máy chơi" có thể làm bằng **MDI** (chương 7): mỗi b
 8. **LAN:** độ trễ mạng, mất kết nối giữa ván, tường lửa Windows chặn cổng. Nên thử LAN trên 2 máy thật **từ tuần 4**, đừng để tới tuần cuối.
 9. **Làm nhóm trên GitHub:** chốt interface của `Core` (`GameEngine`, `IGameRule`, `IFoodEffect`, `IController`) trong tuần 1, rồi mới chia nhau code.
 
-## 9. Lộ trình (7 tuần, nộp khoảng giữa tháng 12)
+## 9. Lộ trình (7 tuần, xong sản phẩm 13/12, nộp 25/12)
 
 > **Cập nhật 9/11:** tới 9/11 repo vẫn chỉ có khung WinForms rỗng, nên mốc 1 dời sang **15/11** (trễ 1 tuần). Lịch và bảng chia việc bên dưới đã xếp lại cho 5 tuần còn lại (9/11 – 13/12). Phần mở rộng mất 1 tuần, nên khả năng cao sẽ bỏ boss; nhóm vẫn chốt vào 29/11.
 >
 > **Cập nhật 18/11:** mốc 1 **xong ngày 17/11** (trễ 2 ngày so với hạn 15/11): PR cuối cùng (#7, menu và màn hình thua) merge tối 17/11. Ngày 18/11 đã chơi thử trên `main` trọn luồng menu → chơi → thua → lưu điểm cao → chơi lại → về menu → thoát. Phần Core của tuần 5 (Cổng dịch chuyển, trộn chế độ) đã **kéo lên làm xong trong tuần 4**, kèm `GameSnapshot` để phần LAN của tuần 5 nhẹ hơn (PR #15–#17). Bảng bên dưới đã ghi lại phần đã xong.
+>
+> **Cập nhật 28/11:** hạn nộp (code, video demo, file báo cáo) và buổi báo cáo chốt **25/12/2026**. Nhóm **giữ nguyên lịch bên dưới** (ngừng tính năng 6/12, xong sản phẩm 13/12); 14/12 – 24/12 dùng để chỉnh sản phẩm, quay lại video, soát báo cáo và tập nói, không thêm tính năng mới. Mốc chi tiết ở mục 1 của [GHI_CHU_BAO_CAO.md](GHI_CHU_BAO_CAO.md#1-chiến-lược-3-tuần-còn-lại-2111--1312).
 
 ### Mốc 1: game cơ bản ✅ xong 17/11 (hạn ban đầu 15/11)
 
@@ -260,7 +262,9 @@ Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhi�
 | 4 | 16/11 – 22/11 | Mồi đặc biệt. Thêm 3 chế độ ⭐. Hai người chung máy. AI Dễ. LAN: thử gửi nhận dữ liệu trên 2 máy thật. ✅ Core xong sớm (17/11): 3 chế độ ⭐, tường, danh sách người chơi, kèm việc Core của tuần 5 và `GameSnapshot` |
 | 5 | 23/11 – 29/11 | ~~Cổng dịch chuyển, trộn chế độ~~ (đã xong ở tuần 4). AI Trung bình, đấu với máy. LAN chơi được chế độ Cổ điển. Màn hình chọn chế độ. **Cuối tuần: quyết định có làm boss không** |
 | 6 | 30/11 – 6/12 | LAN ổn định, sảnh LAN. Hiệu ứng, âm thanh. AI Hamilton, chế độ ⭐⭐ (hoặc boss nếu làm). **Cuối tuần 6 ngừng thêm tính năng mới** |
-| 7 | 7/12 – 13/12 | Chỉ sửa lỗi, chơi thử chéo giữa các thành viên, viết báo cáo, quay video demo. Nộp khoảng 15/12 |
+| 7 | 7/12 – 13/12 | Chỉ sửa lỗi, chơi thử chéo giữa các thành viên, viết báo cáo, quay video demo. **Xong sản phẩm 13/12** (hạn nội bộ) |
+| Dự phòng | 14/12 – 24/12 | Chỉnh sản phẩm, quay lại video, chốt bản nộp 21/12, tập nói 22–24/12. Không thêm tính năng mới |
+| **Nộp** | **25/12** | Nộp code, video demo, file báo cáo và báo cáo trước thầy |
 
 **Thứ tự ưu tiên** (nếu trễ hạn thì cắt từ dưới lên):
 
@@ -327,7 +331,7 @@ Mỗi người phụ trách một mảng code riêng. Tuần 3 cả nhóm cùng 
   - *Chế độ đánh boss:* ấn tượng nhất, nhưng phụ thuộc vào việc có kịp làm hay không.
 - [ ] Chọn những chế độ biến thể nào trong bảng 4.1?
 - [ ] Có làm boss không? Quyết định vào cuối tuần 5 (29/11).
-- [ ] Ngày nộp chính xác là ngày nào? Có buổi báo cáo giữa kỳ không?
+- [x] Ngày nộp chính xác là ngày nào? **25/12/2026**: nộp code, video demo, file báo cáo và báo cáo cùng ngày (chốt 28/11). Nhóm vẫn giữ hạn nội bộ 13/12.
 
 ## 11. Đối chiếu với kiến thức môn học
 

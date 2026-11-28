@@ -2,6 +2,7 @@
 
 > File sống: mỗi khi đọc hoặc viết code mới, bổ sung vào mục 3 (thuật toán hay), mục 4 (kỹ thuật khác), mục 8 (câu hỏi) và ghi nhật ký ở mục 9.
 > Trạng thái ghi theo nhánh `main` ngày **21/11/2026**: mốc 1, Core tuần 4–5 và điều khiển WASD đã merge; **132 test chạy qua hết** (`dotnet test game/SnakeGame.sln`). Mồi đặc biệt đang ở nhánh `phuoc/moi-dac-biet`, chưa merge.
+> **Nộp code, video, file báo cáo và buổi báo cáo: 25/12/2026.** Nhóm vẫn giữ hạn nội bộ cũ (ngừng tính năng 6/12, xong sản phẩm 13/12); khoảng 14/12 – 24/12 để dự phòng, chỉnh sản phẩm, quay lại video và tập nói (mục 1).
 
 ## 0. Thầy chấm gì
 
@@ -39,6 +40,19 @@ Hiện tại phần liên kết là chỗ yếu nhất:
 3. **LAN chỉ giữ nếu cuối tuần 5 đã gửi nhận được trên 2 máy thật.** Nếu không, cắt LAN và dồn người vào AI + liên kết. Một tính năng LAN chập chờn trong video sẽ làm mất điểm "hoàn thiện".
 4. Boss: bỏ (đúng với dự kiến từ 9/11).
 5. **Tuần 6 cuối tuần ngừng tính năng**; tuần 7 chỉ sửa lỗi, quay video, viết báo cáo.
+
+**Mốc thời gian** (hạn thật 25/12, nhưng làm theo hạn nội bộ cũ để có thời gian chỉnh):
+
+| Mốc | Ngày | Việc |
+|---|---|---|
+| Ngừng thêm tính năng | 6/12 | Sau ngày này chỉ sửa lỗi và làm cho chức năng đã có hoàn thiện hơn |
+| Xong sản phẩm (hạn nội bộ) | 13/12 | Bản chạy được đủ chức năng, quay **bản video đầu tiên**, bản nháp file báo cáo |
+| Dự phòng, chỉnh sản phẩm | 14/12 – 20/12 | Chơi thử chéo, sửa lỗi phát hiện khi quay, quay lại cảnh nào chưa đẹp; ghép và soát file báo cáo |
+| Chốt bản nộp | 21/12 | Đóng băng code (chỉ sửa lỗi nghiêm trọng), video bản cuối, file báo cáo bản cuối |
+| Tập nói | 22/12 – 24/12 | Tập đủ cả buổi ít nhất 2 lần, bấm giờ; tập hỏi đáp theo mục 8; thử máy chiếu và bản demo dự phòng |
+| **Nộp và báo cáo** | **25/12** | |
+
+Khoảng dự phòng 14/12 – 24/12 là để **chỉnh**, không phải để làm tính năng mới: thầy chấm "hoàn thiện và liên kết tốt", một tính năng mới thêm vào phút cuối dễ làm hỏng phần đã ổn.
 
 ## 2. Cấu trúc hệ thống
 
@@ -254,11 +268,12 @@ Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạ
 
 - Các cảnh khó tái hiện bằng tay (đổi chỗ đầu, bàn gần kín) thì **dựng sẵn bằng seed cố định** hoặc bàn nhỏ, quay nhiều lần lấy lần đẹp nhất.
 - Cảnh nào có chức năng chưa xong thì **bỏ khỏi video và khỏi báo cáo**. Không quay thứ dở.
-- Quay xong sớm (đầu tuần 7) để còn thời gian sửa lỗi phát hiện khi quay.
+- Quay bản đầu tiên trước 13/12 để còn thời gian sửa lỗi phát hiện khi quay; quay lại trong 14/12 – 20/12; bản cuối chốt 21/12 (mục 1).
+- Quay lại sau khi sửa code thì quay lại **cả cảnh** liên quan, để video luôn khớp với bản code nộp.
 
 ## 7. Dàn ý nói trong buổi báo cáo
 
-Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì co giãn theo tỉ lệ. Thứ tự bám đúng ba yêu cầu của thầy.
+Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì co giãn theo tỉ lệ. Thứ tự bám đúng ba yêu cầu của thầy. Tập đủ cả buổi trong 22/12 – 24/12 (mục 1).
 
 | # | Phần | Người | Thời gian |
 |---|---|---|---|
@@ -314,3 +329,4 @@ Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì c
 | 21/11/2026 | Yêu cầu của thầy; `GameForm` WASD (PR #18); nhánh `phuoc/moi-dac-biet` (TimedEffect, Băng, Khiên, Tia chớp); nhánh `doanh/greedy-bot` | Sắp lại theo 3 yêu cầu; mục 1 chiến lược; mục 2 sơ đồ; mục 3 năm bài toán; mục 6 video |
 | 23/11/2026 | Phần 1 của #23: `PlayerKind.BotMedium/BotHard`, vị trí xuất phát mỗi rắn một hàng, snapshot phiên bản 2, cỡ Vừa 26 × 17; tối đa một mồi đặc biệt (PR #27) | Mục 3 LAN, bài 5 Hamilton |
 | 27/11/2026 | PR #30 (`BfsBot`, chọn bot ở menu), nhánh `dat/hamilton-bot` (`HamiltonBot`) | Bài 5 đầy đủ + bảng số liệu 3 mức AI; mục 5 gạch mục đã sửa, thêm giới hạn AI |
+| 28/11/2026 | Hạn nộp và buổi báo cáo chốt 25/12 | Mốc thời gian ở mục 1 (giữ hạn nội bộ 13/12, dự phòng đến 24/12); lịch quay video mục 6; ngày tập nói mục 7 |
