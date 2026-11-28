@@ -12,7 +12,7 @@ namespace SnakeGame.UI
 {
     /// <summary>
     /// Form cho phép người chơi lựa chọn các chế độ chơi trước khi bắt đầu trò chơi.
-    /// Lấy các mode, cỡ, tốc độ qua thuộc tính gameSettings.
+    /// Lấy các mode, cỡ, tốc độ qua thuộc tính Settings.
     /// </summary>
     public partial class ModeSelectForm : Form
     {
@@ -25,7 +25,7 @@ namespace SnakeGame.UI
         /// The game modes that are unavailable for selection.
         /// </summary>
         private HashSet<GameMode> _blockedModes = new();
-        public GameSettings? gameSettings { get; private set; }
+        public GameSettings? Settings { get; private set; }
         public ModeSelectForm()
         {
             InitializeComponent();
@@ -157,6 +157,7 @@ namespace SnakeGame.UI
 
             ModeCatalog.Apply(settings, selectedModes);
 
+            Settings = settings;
             DialogResult = DialogResult.OK;
         }
 
