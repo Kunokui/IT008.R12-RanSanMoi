@@ -17,15 +17,7 @@ namespace SnakeGame.UI
         {
             InitializeComponent();
 
-            foreach (ModeInfo info in ModeCatalog.All)
-            {
-                cboMode.Items.Add(info.Ten);
-            }
-
             // Tùy chọn mặc định combobox khi chơi
-            cboMapSize.SelectedIndex = 1;
-            cboSpeed.SelectedIndex = 1;
-            cboMode.SelectedIndex = 0;
             cboPlayers.SelectedIndex = 0;
             cboBotNumber.SelectedIndex = 0;
             cboBotLevel.SelectedIndex = 0;
@@ -38,7 +30,16 @@ namespace SnakeGame.UI
 
         private void Playbtt_Click(object sender, EventArgs e)
         {
-            GameSettings settings = TaoGameSetting();
+            using var modeForm = new ModeSelectForm();
+
+            if (modeForm.ShowDialog(this) != DialogResult.OK || modeForm.Settings is not GameSettings settings)
+            {
+                return;
+            }
+
+
+            settings.Players = TaoPlayers();
+
             this.Hide();
 
             bool choilai = true;
@@ -57,7 +58,7 @@ namespace SnakeGame.UI
                 }
                 else if (KQGame == DialogResult.OK)
                 {
-                    using GameOverForm gameOVer = new GameOverForm(game.FinalScore, cboMode.Text);
+                    using GameOverForm gameOVer = new GameOverForm(game.FinalScore, modeForm.ModeName);
                     DialogResult KQThua = gameOVer.ShowDialog();
 
                     choilai = (KQThua == DialogResult.OK);
@@ -106,16 +107,8 @@ namespace SnakeGame.UI
             }
         }
 
-        private GameSettings TaoGameSetting()
+        private IReadOnlyList<PlayerKind> TaoPlayers()
         {
-            GameSettings settings = GameSettings.Create(
-                (MapSize)cboMapSize.SelectedIndex,
-                (GameSpeed)cboSpeed.SelectedIndex
-            );
-
-            GameMode mode = ModeCatalog.All[cboMode.SelectedIndex].Mode;
-            ModeCatalog.Apply(settings, new[] { mode });
-
             var players = new List<PlayerKind> { PlayerKind.Arrows };
 
             if (cboPlayers.SelectedIndex == 1)
@@ -144,9 +137,7 @@ namespace SnakeGame.UI
                 players.Add(botKind);
             }
 
-            settings.Players = players;
-
-            return settings;
+            return players;
         }
 
     }
