@@ -3,7 +3,6 @@ using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace SnakeGame.UI;
 
