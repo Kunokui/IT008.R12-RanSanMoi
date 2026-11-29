@@ -221,7 +221,13 @@ public sealed class LanClientSession : LanSession
     /// <summary>Số thứ tự rắn của máy này (máy chủ báo trong Welcome).</summary>
     public int PlayerId { get; private set; } = LanHostSession.GuestPlayerId;
 
-    /// <summary>Snapshot mới nhất chưa được lấy ra, null nếu không có gì mới.</summary>
+    /// <summary>
+    /// Các snapshot đã nhận, chờ phát đều nhịp. Form ván chơi lấy ra bằng <see cref="SnapshotBuffer.Next"/>
+    /// thay vì vẽ ngay gói mới nhất, để rắn không giật khi gói tới không đều.
+    /// </summary>
+    public SnapshotBuffer Buffer { get; } = new();
+
+    /// <summary>Snapshot mới nhất chưa được lấy ra, null nếu không có gì mới. Sảnh dùng để biết ván mới đã bắt đầu.</summary>
     public GameSnapshot? LatestSnapshot => _latest;
 
     /// <summary>Lấy snapshot mới nhất ra để vẽ (lần lấy sau trả về null cho tới khi có gói mới).</summary>
@@ -251,6 +257,7 @@ public sealed class LanClientSession : LanSession
         _latest = null;
         _hasResult = false;
         _winnerId = null;
+        Buffer.Clear();
     }
 
     /// <summary>Gửi hướng muốn đi lên máy chủ.</summary>
@@ -309,6 +316,7 @@ public sealed class LanClientSession : LanSession
                 break;
             case LanMessageType.State when message.Snapshot is not null:
                 _latest = message.Snapshot;
+                Buffer.Add(message.Snapshot);
                 break;
             case LanMessageType.Result:
                 _hasResult = true;

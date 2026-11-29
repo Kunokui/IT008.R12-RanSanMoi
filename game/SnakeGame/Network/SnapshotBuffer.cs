@@ -1,0 +1,137 @@
+using SnakeGame.Core;
+
+namespace SnakeGame.Network;
+
+/// <summary>
+/// Bộ đệm phát snapshot đều nhịp ở máy khách (jitter buffer).
+/// </summary>
+/// <remarks>
+/// Máy chủ gửi một snapshot mỗi tick, đều đặn. Qua Wi-Fi (nhất là điểm phát điện thoại) các gói tới không đều:
+/// lúc dồn 2–3 gói một lần, lúc khựng vài trăm ms. Nếu nhận gói nào vẽ ngay gói mới nhất thì rắn ở máy khách
+/// nhảy vài ô rồi đứng yên, trông giật cục.
+/// <para>Bộ đệm giữ các gói nhận được và nhả ra <b>mỗi lần một gói, cách nhau đúng <see cref="GameSnapshot.Interval"/></b>,
+/// nên rắn đi đều như ở máy chủ. Đổi lại máy khách thấy chậm hơn máy chủ khoảng <see cref="Target"/> tick.</para>
+/// <para>Độ đệm tự điều chỉnh: hết gói giữa chừng (mạng khựng) thì tăng <see cref="Target"/>, tối đa <see cref="MaxTarget"/>;
+/// chạy êm <see cref="CalmMs"/> thì giảm lại để bớt trễ. Gói dồn quá nhiều thì bỏ bớt gói cũ cho đuổi kịp máy chủ.</para>
+/// Thời gian truyền từ ngoài vào (<c>nowMs</c>) để unit test được.
+/// </remarks>
+public sealed class SnapshotBuffer
+{
+    /// <summary>Độ đệm nhỏ nhất (số gói chờ sẵn trước khi phát).</summary>
+    public const int MinTarget = 1;
+
+    /// <summary>Độ đệm lớn nhất: trễ thêm tối đa chừng ấy tick.</summary>
+    public const int MaxTarget = 4;
+
+    /// <summary>Chạy êm chừng này ms liên tục thì giảm độ đệm một nấc.</summary>
+    public const int CalmMs = 10_000;
+
+    private readonly Queue<GameSnapshot> _queue = new();
+    private long _nextAtMs;
+    private long _calmSinceMs;
+    private bool _buffering = true;
+
+    /// <summary>Số gói cần có sẵn trước khi bắt đầu (hoặc tiếp tục) phát.</summary>
+    public int Target { get; private set; } = MinTarget + 1;
+
+    /// <summary>Số gói đang chờ.</summary>
+    public int Count => _queue.Count;
+
+    /// <summary>Số lần hết gói giữa chừng (để hiện lên HUD khi đo mạng).</summary>
+    public int Underruns { get; private set; }
+
+    /// <summary>Số gói đã bỏ để đuổi kịp máy chủ.</summary>
+    public int Dropped { get; private set; }
+
+    /// <summary>Thêm một gói vừa nhận.</summary>
+    public void Add(GameSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        _queue.Enqueue(snapshot);
+    }
+
+    /// <summary>
+    /// Lấy gói cần vẽ lúc <paramref name="nowMs"/>, hoặc null nếu chưa tới lúc / đang chờ đủ gói.
+    /// Gói trạng thái khác "đang chơi" (tạm dừng, hết ván) không cần đều nhịp nên nhả ngay.
+    /// </summary>
+    public GameSnapshot? Next(long nowMs)
+    {
+        if (_queue.Count == 0)
+        {
+            if (!_buffering && nowMs >= _nextAtMs)
+            {
+                // Mạng khựng: tới lúc phát mà hết gói. Đệm thêm một nấc rồi chờ đủ gói mới phát tiếp.
+                _buffering = true;
+                Underruns++;
+                Target = Math.Min(MaxTarget, Target + 1);
+                _calmSinceMs = nowMs;
+            }
+
+            return null;
+        }
+
+        if (_queue.Peek().State != GameState.Playing)
+        {
+            _nextAtMs = nowMs;
+            return _queue.Dequeue();
+        }
+
+        if (_buffering)
+        {
+            if (_queue.Count < Target)
+            {
+                return null;
+            }
+
+            _buffering = false;
+            _nextAtMs = nowMs;
+            _calmSinceMs = nowMs;
+        }
+
+        if (nowMs < _nextAtMs)
+        {
+            return null;
+        }
+
+        // Gói dồn quá nhiều (mạng vừa xả một loạt): bỏ gói cũ, chỉ giữ đủ độ đệm, để không trễ mãi.
+        while (_queue.Count > Target + 1)
+        {
+            _queue.Dequeue();
+            Dropped++;
+        }
+
+        var snapshot = _queue.Dequeue();
+        _nextAtMs += Math.Max(1, snapshot.Interval);
+        if (_nextAtMs < nowMs - snapshot.Interval)
+        {
+            _nextAtMs = nowMs + snapshot.Interval; // Form bị treo một lúc (kéo cửa sổ…): không phát bù một loạt.
+        }
+
+        if (nowMs - _calmSinceMs >= CalmMs && Target > MinTarget)
+        {
+            Target--;
+            _calmSinceMs = nowMs;
+        }
+
+        return snapshot;
+    }
+
+    /// <summary>Lấy hết: trả về gói cuối cùng (bỏ các gói trước), dùng khi hết ván để vẽ đúng trạng thái cuối.</summary>
+    public GameSnapshot? TakeLast()
+    {
+        GameSnapshot? last = null;
+        while (_queue.Count > 0)
+        {
+            last = _queue.Dequeue();
+        }
+
+        return last;
+    }
+
+    /// <summary>Bỏ hết gói, dùng khi bắt đầu ván mới.</summary>
+    public void Clear()
+    {
+        _queue.Clear();
+        _buffering = true;
+    }
+}

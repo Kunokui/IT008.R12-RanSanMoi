@@ -67,7 +67,7 @@ public sealed class LanGameForm : Form
         _engine = LanClientSession.CreateViewEngine(first);
         _board = new BoardControl(_engine);
         _hud = CreateHud();
-        _timer = new System.Windows.Forms.Timer { Interval = 15 };
+        _timer = new System.Windows.Forms.Timer { Interval = 10 };
         _timer.Tick += OnClientTick;
         AddControls();
     }
@@ -116,6 +116,7 @@ public sealed class LanGameForm : Form
     private void OnHostTick(object? sender, EventArgs e)
     {
         var host = _host!;
+        host.Poll(Environment.TickCount64); // Lấy phím mới nhất của khách ngay trước tick.
         if (!host.IsConnected)
         {
             CloseWith(DialogResult.Abort);
@@ -150,7 +151,13 @@ public sealed class LanGameForm : Form
     private void OnClientTick(object? sender, EventArgs e)
     {
         var client = _client!;
-        if (client.TakeLatestSnapshot() is { } snapshot && client.TryApply(_engine, snapshot))
+        long now = Environment.TickCount64;
+
+        // Đọc mạng ngay tại đây thay vì chờ Timer của sảnh, bớt một nhịp trễ.
+        client.Poll(now);
+
+        // Phát đều nhịp từ bộ đệm, không vẽ ngay gói mới nhất (xem SnapshotBuffer).
+        if (client.Buffer.Next(now) is { } snapshot && client.TryApply(_engine, snapshot))
         {
             UpdateHud();
             _board.Invalidate();
@@ -164,6 +171,11 @@ public sealed class LanGameForm : Form
 
         if (client.TryTakeResult(out int? winner))
         {
+            if (client.Buffer.TakeLast() is { } last && client.TryApply(_engine, last))
+            {
+                _board.Invalidate();
+            }
+
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             WinnerId = winner;
             CloseWith(DialogResult.OK);
@@ -231,7 +243,8 @@ public sealed class LanGameForm : Form
                 .ToList();
             return effects.Count == 0 ? text : $"{text} [{string.Join(", ", effects)}]";
         });
-        _hud.Text = $"{string.Join("    ", parts)}    |    ping {ping}";
+        string buffer = _client is null ? string.Empty : $", đệm {_client.Buffer.Target}";
+        _hud.Text = $"{string.Join("    ", parts)}    |    ping {ping}{buffer}";
     }
 
     private void CloseWith(DialogResult result)
