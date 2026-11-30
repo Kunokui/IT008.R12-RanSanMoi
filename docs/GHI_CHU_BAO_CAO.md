@@ -1,8 +1,8 @@
 # Ghi chú báo cáo cuối kỳ — sản phẩm cần nộp, cấu trúc hệ thống, thuật toán, demo
 
 > File sống: mỗi khi đọc hoặc viết code mới, bổ sung vào mục 3 (thuật toán hay), mục 4 (kỹ thuật khác), mục 8 (câu hỏi) và ghi nhật ký ở mục 9.
-> Trạng thái ghi theo nhánh `main` ngày **21/11/2026**: mốc 1, Core tuần 4–5 và điều khiển WASD đã merge; **132 test chạy qua hết** (`dotnet test game/SnakeGame.sln`). Mồi đặc biệt đang ở nhánh `phuoc/moi-dac-biet`, chưa merge.
-> **Nộp code, video, file báo cáo và buổi báo cáo: 25/12/2026.** Nhóm vẫn giữ hạn nội bộ cũ (ngừng tính năng 6/12, xong sản phẩm 13/12); khoảng 14/12 – 24/12 để dự phòng, chỉnh sản phẩm, quay lại video và tập nói (mục 1).
+> Trạng thái ghi theo nhánh `main` ngày **30/11/2026**: xong tuần 5. Đã merge mồi đặc biệt, 3 mức AI, màn chọn chế độ, vẽ đường đi bot, chơi LAN. **347 test chạy qua hết** (`dotnet test game/SnakeGame.sln`), kể cả bộ ghép thử mọi tổ hợp (mục 4).
+> **Nộp code, video, file báo cáo và buổi báo cáo: 25/12/2026.** Nhóm chốt ngày 30/11: **giữ LAN, làm boss bản tối thiểu**, nên dời hạn ngừng tính năng sang **13/12**; khoảng 14/12 – 24/12 để dự phòng, chỉnh sản phẩm, quay video và tập nói (mục 1).
 
 ## 0. Thầy chấm gì
 
@@ -28,11 +28,11 @@ Năm thứ đầu nộp, hai thứ sau diễn ra tại buổi báo cáo. Chúng 
 
 | # | Sản phẩm | Nội dung tối thiểu | Người chính | Bản nháp | Bản chốt |
 |---|---|---|---|---|---|
-| 1 | **Cuốn báo cáo** (Word, xuất PDF) | Theo dàn chương bên dưới; lấy nội dung từ mục 2–5 của file này. Mỗi người viết chương về phần mình | Đạt ghép và soát | 13/12 | 21/12 |
+| 1 | **Cuốn báo cáo** (Word, xuất PDF) | Theo dàn chương bên dưới; lấy nội dung từ mục 2–5 của file này. Mỗi người viết chương về phần mình | Đạt ghép và soát | 16/12 | 21/12 |
 | 2 | **Slide** | Bám dàn ý nói ở mục 7, khoảng 15–18 trang; mỗi bài toán ở mục 3 một trang có hình. Một mẫu slide chung | Mỗi người làm trang phần mình, Đức thống nhất giao diện | 16/12 | 21/12 |
 | 3 | **Sản phẩm** (bản chạy được) | Bản build bằng `dotnet publish` chạy được trên máy **không cài Visual Studio**, kèm hướng dẫn chạy ngắn. Đã thử trên ít nhất 2 máy khác nhau, kể cả LAN | Phước build, cả nhóm thử | 13/12 | 21/12 |
 | 4 | **Source code** | `main` sạch: build không lỗi, test qua hết, README có hướng dẫn build/chạy/test, bỏ file và project thử nghiệm không dùng (ví dụ `game/LanTest` nếu không còn cần). Gắn tag `v1.0` cho bản nộp | Đạt | 13/12 | 21/12 |
-| 5 | **Video demo hậu kiểm** | Mục 6.1. Quay trên **đúng bản code đã gắn tag** | Đức quay, mỗi người dẫn phần mình | 13/12 | 21/12 |
+| 5 | **Video demo hậu kiểm** | Mục 6.1. Quay trên **đúng bản code đã gắn tag** | Đức quay, mỗi người dẫn phần mình | 16/12 | 21/12 |
 | 6 | **Kịch bản demo trực tiếp** | Mục 6.2: ngắn hơn video, chỉ gồm thao tác chắc chắn tái hiện được, có phương án dự phòng | Đức điều khiển | 18/12 | 24/12 (tập xong) |
 | 7 | **Vấn đáp** | Mục 8. Mỗi người trả lời được phần mình, giải thích được luồng một tick, mở nhanh được code của mình | Cả nhóm | — | Tập hỏi chéo 22–24/12 |
 
@@ -48,83 +48,104 @@ Năm thứ đầu nộp, hai thứ sau diễn ra tại buổi báo cáo. Chúng 
 8. Đối chiếu kiến thức môn học và kiến thức ngoài slide (mục 11 của `Y_TUONG.md`).
 9. Phụ lục: hướng dẫn cài đặt và chạy, đường dẫn repo, đường dẫn video.
 
-## 1. Chiến lược 3 tuần còn lại (21/11 – 13/12)
+## 1. Chiến lược các tuần còn lại (30/11 – 25/12)
 
-**Nhóm đang đi theo hướng "nhiều chức năng"**, nên điều quyết định điểm là **liên kết**: mọi thứ Core làm được phải chọn được trên giao diện, nhìn thấy khi chơi, và kết hợp được với nhau (trộn chế độ + mồi đặc biệt + 2 người + AI).
+**Nhóm đi theo hướng "nhiều chức năng"**, nên điều quyết định điểm là **liên kết**: mọi thứ Core làm được phải chọn được trên giao diện, nhìn thấy khi chơi, và kết hợp được với nhau (trộn chế độ + mồi đặc biệt + 2 người + AI + LAN).
 
-Hiện tại phần liên kết là chỗ yếu nhất:
+Tới hết tuần 5 (30/11) phần liên kết đã xong:
 
-| Đã có trong Core (có test) | Trên giao diện | Việc cần làm |
-|---|---|---|
-| 6 chế độ, trộn chế độ, bảng xung đột | Menu chỉ chọn Cổ điển / Không viền | Màn chọn chế độ dùng `ModeCatalog` (đang làm ở nhánh `doanh/greedy-bot`) |
-| Tường trong bàn, mồi độc, cổng | `BoardControl` không vẽ tường, mọi mồi cùng một màu | Vẽ tường; mỗi loại mồi một màu/hình; hai đầu cổng cùng màu |
-| 2–4 rắn, WASD | `GameForm` đã nhận WASD, nhưng menu chưa cho chọn số người | Menu gán `settings.Players`; màn kết quả 2 người (ai thắng) |
-| Mồi đặc biệt, hiệu ứng có thời hạn | Chưa merge | Merge; HUD hiện hiệu ứng và thời gian còn lại; viền khiên |
-| AI | Chưa có | Bot nào xong thì chọn được ở menu |
+| Có trong Core (có test) | Trên giao diện |
+|---|---|
+| 6 chế độ, trộn chế độ, bảng xung đột | ✅ Màn chọn chế độ (`ModeSelectForm`, PR #32): bật nhiều chế độ, làm mờ chế độ xung đột, tooltip mô tả |
+| Tường trong bàn, mồi độc, cổng | ✅ `BoardControl` vẽ tường, mỗi loại mồi một màu/hình, hai đầu cổng cùng màu |
+| 2–4 rắn, WASD | ✅ Menu chọn số người và số bot; màn kết quả nhiều người (ai thắng) |
+| Mồi đặc biệt, hiệu ứng có thời hạn | ✅ HUD hiện hiệu ứng và số giây còn lại; viền khiên, rắn bóng ma vẽ mờ |
+| AI ba mức | ✅ Chọn Dễ / Trung bình / Khó ở menu; phím **V** vẽ đường đi dự tính |
+| `GameSnapshot`, `NetworkController` | ✅ Nút "Chơi LAN" → sảnh tạo/vào phòng → chơi 2 máy (PR #34) |
 
-**Đề xuất thứ tự ưu tiên** (để nhóm chốt):
+Bằng chứng liên kết: bộ test ghép thử chạy **mọi cách trộn chế độ** × mồi đặc biệt × 1, 2, 4 rắn × 2 cỡ bàn, kèm gửi trạng thái qua JSON như LAN (mục 4).
 
-1. **Tuần 5 (đến 29/11): ngừng thêm luật mới, làm liên kết.** Mỗi chức năng Core ở bảng trên phải chơi được từ menu. Đây là điều kiện để đạt kiểu "nhiều chức năng liên kết tốt".
-2. **Chọn một "chức năng xuất sắc" để làm điểm nhấn thuật toán: AI BFS + Hamilton có vẽ đường đi lên bàn.** Lý do: thầy chấm thuật toán, AI là phần có nội dung thuật toán rõ nhất, quay video dễ (người xem *thấy* thuật toán chạy), không phụ thuộc mạng.
-3. **LAN chỉ giữ nếu cuối tuần 5 đã gửi nhận được trên 2 máy thật.** Nếu không, cắt LAN và dồn người vào AI + liên kết. Một tính năng LAN chập chờn trong video sẽ làm mất điểm "hoàn thiện".
-4. Boss: bỏ (đúng với dự kiến từ 9/11).
-5. **Tuần 6 cuối tuần ngừng tính năng**; tuần 7 chỉ sửa lỗi, quay video, viết báo cáo.
+**Quyết định của nhóm (chốt 30/11):**
 
-**Mốc thời gian** (hạn thật 25/12, nhưng làm theo hạn nội bộ cũ để có thời gian chỉnh):
+1. **Chức năng xuất sắc làm điểm nhấn thuật toán: AI BFS + Hamilton có vẽ đường đi lên bàn** (bài 5). Thầy chấm thuật toán, AI là phần có nội dung thuật toán rõ nhất, người xem *thấy* thuật toán chạy.
+2. **Giữ LAN**, là bài phụ (bài 6), với hai điều kiện trước **6/12**: Phước thử trên 2 máy thật, ghi kết quả vào #24 và quay một đoạn video; Phước giải thích được cho cả nhóm 4 ý chính của bài 6. Quá 6/12 chưa có thì ẩn nút "Chơi LAN", chỉ nhắc trong báo cáo.
+3. **Làm boss bản tối thiểu** (đổi so với dự kiến bỏ boss từ 9/11): một boss 2 × 2 ô đi chậm quanh bàn; đòn tấn công **luôn báo trước** (ô nhấp nháy khoảng 1 giây rồi mới gây sát thương) và luôn chừa lối né; rắn ăn mồi "đạn" thì boss mất máu; thanh máu trên HUD; màn thắng/thua. Không làm lính, không nhiều màn. Boss làm thành một `IGameRule` mới để chứng minh engine mở rộng được mà không sửa lõi.
+4. **Ngừng thêm tính năng 13/12** (dời từ 6/12 để có 2 tuần cho boss). Sau đó chỉ sửa lỗi, quay video, viết báo cáo, tập nói.
+
+**Mốc thời gian** (hạn thật 25/12):
 
 | Mốc | Ngày | Việc |
 |---|---|---|
-| Ngừng thêm tính năng | 6/12 | Sau ngày này chỉ sửa lỗi và làm cho chức năng đã có hoàn thiện hơn |
-| Xong sản phẩm (hạn nội bộ) | 13/12 | Bản chạy được đủ chức năng, quay **bản video đầu tiên**, bản nháp file báo cáo |
+| Điều kiện giữ LAN | 6/12 | Kết quả thử 2 máy thật trong #24, đoạn video LAN, Phước giải thích được bài 6 |
+| Ngừng thêm tính năng, xong sản phẩm | 13/12 | Boss bản tối thiểu chơi được từ menu; sau ngày này chỉ sửa lỗi và làm cho chức năng đã có hoàn thiện hơn |
+| Video và báo cáo bản nháp | 16/12 | Quay **bản video đầu tiên**, bản nháp cuốn báo cáo và slide |
 | Dự phòng, chỉnh sản phẩm | 14/12 – 20/12 | Chơi thử chéo, sửa lỗi phát hiện khi quay, quay lại cảnh nào chưa đẹp; ghép và soát file báo cáo |
 | Chốt bản nộp | 21/12 | Đóng băng code (chỉ sửa lỗi nghiêm trọng), video bản cuối, file báo cáo bản cuối |
 | Tập nói | 22/12 – 24/12 | Tập đủ cả buổi ít nhất 2 lần, bấm giờ; tập hỏi đáp theo mục 8; thử máy chiếu và bản demo dự phòng |
 | **Nộp và báo cáo** | **25/12** | |
 
-Khoảng dự phòng 14/12 – 24/12 là để **chỉnh**, không phải để làm tính năng mới: thầy chấm "hoàn thiện và liên kết tốt", một tính năng mới thêm vào phút cuối dễ làm hỏng phần đã ổn.
+Khoảng dự phòng 14/12 – 24/12 là để **chỉnh**, không phải để làm tính năng mới: thầy chấm "hoàn thiện và liên kết tốt", một tính năng mới thêm vào phút cuối dễ làm hỏng phần đã ổn. Boss chưa chơi được trọn vẹn tới 13/12 thì bỏ khỏi video, slide và báo cáo (mục 0.1: năm thứ phải khớp nhau).
 
 ## 2. Cấu trúc hệ thống
 
 ### 2.1. Các tầng
 
+Bốn tầng, mũi tên chỉ hướng phụ thuộc: tầng trên biết tầng dưới, **tầng dưới không biết tầng trên**. Core nằm dưới cùng và không tham chiếu WinForms; AI và Network chỉ dùng Core; UI ghép tất cả lại.
+
 ```mermaid
 flowchart TB
-    subgraph UI["UI — WinForms (chỉ vẽ và nhận phím)"]
-        Menu[MainMenuForm] --> GF[GameForm<br/>Timer + ProcessCmdKey]
+    subgraph UI["UI — WinForms: chỉ vẽ, nhận phím, ghép các phần"]
+        Menu[MainMenuForm<br/>số người, số bot, mức bot] --> Mode[ModeSelectForm<br/>trộn chế độ, cỡ bàn, tốc độ]
+        Mode --> GF[GameForm<br/>Timer + ProcessCmdKey + HUD]
         GF --> Board[BoardControl<br/>GDI+, DoubleBuffered]
-        GF --> Over[GameOverForm] --> HS[HighScoreManager<br/>JSON]
+        GF --> Over["GameOverForm / MultiplayerGameOverForm"] --> HS[HighScoreManager<br/>JSON]
+        Menu --> Lobby[LanLobbyForm<br/>tạo / vào phòng] --> LGF[LanGameForm] --> Board
+    end
+    subgraph AI["AI — chỉ dùng Core"]
+        AiC[AiController : IController] --> Bot["IBotStrategy<br/>GreedyBot, BfsBot, HamiltonBot"]
+    end
+    subgraph Net["Network — chỉ dùng Core"]
+        Sess["LanHostSession / LanClientSession<br/>Ping, timeout, SnapshotBuffer"] --> Conn["LineConnection<br/>TCP, luồng nền + hàng đợi lock"]
+        NC[NetworkController : IController]
     end
     subgraph Core["Core — không tham chiếu WinForms"]
         Engine[GameEngine<br/>Tick, va chạm, event]
         Rules["IGameRule<br/>Cổ điển, Không viền, Thư giãn,<br/>Cổng, Mọc tường, Mồi độc"]
-        Ctrl["IController<br/>KeyboardController, bot AI"]
+        Ctrl["IController<br/>KeyboardController"]
         Foods["Foods<br/>FoodSpawner, IFoodEffect, TimedEffect"]
         Cat[ModeCatalog<br/>thứ tự + xung đột]
-        Snap[GameSnapshot<br/>JSON cho LAN]
+        Snap[GameSnapshot<br/>JSON]
     end
-    Menu -- GameSettings --> Engine
+    Mode -- GameSettings --> Engine
     Cat -- tạo danh sách rule --> Rules
     GF -- "Tick() mỗi lần Timer chạy" --> Engine
-    Engine -- "event ScoreChanged / FoodEaten / GameOver" --> GF
+    Engine -. event ScoreChanged, FoodEaten, GameOver .-> GF
+    GF -- "tạo bot theo PlayerKind" --> AiC
+    LGF --> Sess
     Engine --> Rules
     Engine --> Ctrl
     Engine --> Foods
     Engine --> Snap
+    AiC -. cài .-> Ctrl
+    NC -. cài .-> Ctrl
+    Sess --> Snap
 ```
 
 **Ý chính khi trình bày:**
 
-- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ, và AI/LAN dùng lại cùng một engine.
-- **Bốn điểm mở rộng là bốn interface**, mỗi chức năng mới là một lớp mới, không sửa engine:
+- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (347 test), và AI, LAN dùng lại đúng một engine.
+- **Năm điểm mở rộng**, mỗi chức năng mới là một lớp mới, không sửa engine:
 
-| Interface | Ý nghĩa | Các lớp cài |
+| Điểm mở rộng | Ý nghĩa | Các lớp cài |
 |---|---|---|
-| `IGameRule` | Một chế độ chơi, cắm vào 4 điểm móc của tick | 6 chế độ |
-| `IController` | Ai điều khiển rắn | Bàn phím, bot (sắp có), máy qua LAN (dự kiến) |
-| `IFoodEffect` | Tác dụng khi ăn mồi đặc biệt | Vàng, Tia chớp, Băng, Khiên (nhánh Phước) |
-| `TimedEffect` (lớp trừu tượng) | Hiệu ứng có thời hạn gắn trên rắn | Tia chớp, Băng, Đóng băng, Khiên |
+| `IGameRule` | Một chế độ chơi, cắm vào 4 điểm móc của tick | 6 chế độ (boss sẽ là chế độ thứ 7) |
+| `IController` | Ai điều khiển rắn | `KeyboardController` (mũi tên, WASD), `AiController` (bot), `NetworkController` (người ở máy khách LAN) |
+| `IBotStrategy` | Cách bot chọn hướng (mẫu Strategy) | `GreedyBot`, `BfsBot`, `HamiltonBot` |
+| `IFoodEffect` | Tác dụng khi ăn mồi đặc biệt | `GrantEffect` (gắn một hiệu ứng: Tia chớp, Khiên, Bóng ma), `IceFoodEffect`. Mồi Vàng chỉ là dữ liệu (điểm, thời gian tồn tại), không cần lớp |
+| `TimedEffect` (lớp trừu tượng) | Hiệu ứng có thời hạn gắn trên rắn | Tia chớp, Băng, Đóng băng, Khiên, Bóng ma |
 
-- **`GameSettings`** là thứ duy nhất đi từ menu xuống engine: cỡ bàn, tốc độ, số mồi, người chơi, danh sách rule.
+- **`GameSettings`** là thứ duy nhất đi từ màn hình chọn xuống engine: cỡ bàn, tốc độ, số mồi, người chơi, danh sách rule.
+- **Ví dụ "liên kết tốt" để nói:** chơi qua LAN không cần sửa engine. Rắn của máy khách chỉ là một `IController` khác (`NetworkController`); trạng thái gửi đi là `GameSnapshot` đã có từ tuần 4; máy khách vẽ bằng đúng `BoardControl`. Tương tự, bot chỉ là một `IController` nữa nên chơi được ở mọi chế độ, kể cả trộn chế độ.
 
 ### 2.2. Thư mục và người phụ trách
 
@@ -133,11 +154,91 @@ flowchart TB
 | `Core/` | `GameEngine`, `Snake`, `Point`, `Grid`, va chạm, `GameSnapshot` | Đạt |
 | `Core/Modes/` | `IGameRule`, 6 chế độ, `ModeCatalog` | Đạt |
 | `Core/Foods/` | `FoodSpawner`, `GameSettings`, mồi đặc biệt, hiệu ứng | Phước |
-| `UI/GameForm`, `UI/BoardControl` | Game loop, phím, vẽ bàn, HUD | Đức |
-| `UI/MainMenuForm`, `GameOverForm`, `HighScoreForm`, `AI/` | Menu, điểm cao, bot | Doanh |
-| `SnakeGame.Tests/` | 132 test xUnit | mỗi người test phần mình |
+| `Network/`, `UI/LanLobbyForm`, `UI/LanGameForm` | Chơi LAN: kết nối TCP, phiên máy chủ/máy khách, bộ đệm snapshot, sảnh | Phước |
+| `UI/GameForm`, `UI/BoardControl`, `UI/ModeSelectForm`, `UI/MultiplayerGameOverForm` | Game loop, phím, vẽ bàn, HUD, chọn chế độ, vẽ đường đi bot, kết quả nhiều người | Đức |
+| `UI/MainMenuForm`, `GameOverForm`, `HighScoreForm` | Menu, màn thua, điểm cao | Doanh |
+| `AI/` | `AiController`, `GreedyBot`, `BfsBot` (Doanh); `HamiltonBot` (Đạt) | Doanh, Đạt |
+| `SnakeGame.Tests/` | 347 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
 
-### 2.3. Luồng một tick (sơ đồ nên có trong báo cáo)
+### 2.3. Sơ đồ lớp chính
+
+Chỉ vẽ các lớp và quan hệ cần để hiểu engine; dùng cho chương 3 của cuốn báo cáo.
+
+```mermaid
+classDiagram
+    class GameEngine {
+        +Snakes : IReadOnlyList~Snake~
+        +Foods : List~Food~
+        +Walls : HashSet~Point~
+        +Rules : List~IGameRule~
+        +State : GameState
+        +Tick()
+        +CreateSnapshot() GameSnapshot
+        +ApplySnapshot(GameSnapshot)
+        +event ScoreChanged
+        +event FoodEaten
+        +event GameOver
+    }
+    class Snake {
+        +Id : int
+        +Body : IReadOnlyList~Point~
+        +Direction
+        +Effects : IReadOnlyList~TimedEffect~
+        +Controller : IController
+        +IsAlive : bool
+    }
+    class IController {
+        <<interface>>
+        +GetDirection(game, snake) Direction?
+    }
+    class IGameRule {
+        <<interface>>
+        +OnStart(game)
+        +OnTick(game)
+        +OnFoodEaten(game, snake, food)
+        +OnCollision(game, snake, collision) bool
+    }
+    class TimedEffect {
+        <<abstract>>
+        +RemainingTicks : int
+        +SpeedMultiplier : double
+        +ScoreMultiplier : int
+        +Freezes : bool
+        +OnCollision(game, snake, collision) bool
+    }
+    class IFoodEffect {
+        <<interface>>
+        +Apply(game, snake, food)
+    }
+    class IBotStrategy {
+        <<interface>>
+        +ChooseDirection(game, snake) Direction?
+        +PlannedPath : IReadOnlyList~Point~
+    }
+    GameEngine "1" *-- "1..4" Snake
+    GameEngine o-- IGameRule
+    GameEngine o-- Food
+    Snake --> IController
+    Snake o-- TimedEffect
+    Food --> IFoodEffect
+    IController <|.. KeyboardController
+    IController <|.. AiController
+    IController <|.. NetworkController
+    AiController --> IBotStrategy
+    IBotStrategy <|.. GreedyBot
+    IBotStrategy <|.. BfsBot
+    IBotStrategy <|.. HamiltonBot
+    IGameRule <|.. ClassicRule
+    IGameRule <|.. PortalRule
+    IGameRule <|.. WallGrowRule
+    TimedEffect <|-- ShieldEffect
+    TimedEffect <|-- LightningEffect
+    TimedEffect <|-- GhostEffect
+```
+
+(Sơ đồ chỉ vẽ đại diện: `IGameRule` còn Không viền, Thư giãn, Mồi độc; `TimedEffect` còn Băng, Đóng băng.)
+
+### 2.4. Luồng một tick (sơ đồ nên có trong báo cáo)
 
 ```mermaid
 flowchart LR
@@ -151,7 +252,7 @@ flowchart LR
     G --> H[Invalidate → OnPaint]
 ```
 
-## 3. Năm bài toán hay nhất (trọng tâm báo cáo)
+## 3. Năm bài toán hay nhất + LAN (trọng tâm báo cáo)
 
 Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ngây thơ sai ở đâu → giải pháp → bằng chứng (test)**. Đây là phần thầy chấm nhiều nhất, nên mỗi bài cần một hình minh hoạ (ô lưới vẽ tay hoặc chụp màn hình) trong báo cáo và một cảnh trong video.
 
@@ -197,17 +298,30 @@ Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ng�
   - `Point` là `readonly record struct`: so sánh theo giá trị, dùng làm khoá `HashSet` được.
 - **Bằng chứng:** test bàn gần kín chỉ sinh vào ô còn lại, bàn kín không treo, cùng seed cùng vị trí, tường không mọc sát đầu.
 
-### Bài 4. Hiệu ứng có thời hạn và tốc độ game *(mồi đặc biệt — nhánh Phước, cập nhật khi merge)*
+### Bài 4. Hiệu ứng có thời hạn và tốc độ game (mồi đặc biệt, Phước)
 
-- **Vấn đề:** Tia chớp (nhanh + điểm x2 trong 5 giây), Băng (chơi một mình thì chậm lại, nhiều người thì đóng băng đối thủ 2 giây), Khiên (đỡ một lần va chạm). Nhiều hiệu ứng chồng nhau, cả ván chỉ có **một Timer**.
-- **Cách ngây thơ:** dùng đồng hồ thật (`DateTime`, `Stopwatch`) để đếm 5 giây. Sai khi tạm dừng (hiệu ứng vẫn trôi), khi chơi LAN (hai máy lệch nhau), và không test được.
+- **Vấn đề:** 5 loại mồi đặc biệt, mỗi loại đổi luật theo một kiểu, có thời hạn, chồng lên nhau được, trong khi cả ván chỉ có **một Timer**:
+
+| Mồi | Tác dụng | Thời hạn |
+|---|---|---|
+| Vàng | +5 điểm; không ai ăn thì tự biến mất | Mồi tồn tại 5 giây |
+| Tia chớp | Ván nhanh hơn (mỗi tick còn 0,6 lần) và điểm x2 | 5 giây |
+| Băng | Chơi một mình: ván chậm lại 1,5 lần. Nhiều người: **đóng băng các đối thủ** (đứng yên, bỏ qua phím, vẫn là chướng ngại) | 5 giây / 2 giây |
+| Khiên | Đỡ đúng một lần va chạm: rắn đứng yên ở tick đó thay vì chết | Tới khi dùng |
+| Bóng ma | Đi xuyên thân mình, thân rắn khác, tường trong bàn; ra khỏi cạnh thì sang cạnh đối diện | 5 giây |
+
+- **Cách ngây thơ:** dùng đồng hồ thật (`DateTime`, `Stopwatch`) để đếm 5 giây, và `if (snake.HasShield)`, `if (snake.IsGhost)`… rải trong engine. Sai khi tạm dừng (hiệu ứng vẫn trôi), khi chơi LAN (hai máy lệch đồng hồ), không test được, và mỗi mồi mới lại phải sửa engine.
 - **Giải pháp:**
-  - Thời hạn tính bằng **số tick**. Mỗi tick engine gọi `OnTick`, trừ `RemainingTicks`, về 0 thì gỡ và gọi `OnExpired`. Tạm dừng thì tick không chạy nên hiệu ứng tự dừng theo.
-  - `TimedEffect` khai báo `SpeedMultiplier`, `ScoreMultiplier`, `Freezes`, `OnCollision`. Engine **nhân dồn** hệ số tốc độ của mọi rắn còn sống vào `Interval` chung (giới hạn dưới 20 ms); rắn chết thì hiệu ứng của nó thôi ảnh hưởng.
-  - Ăn lại cùng loại thì **làm mới thời hạn, không cộng dồn**.
-  - Băng làm mỗi tick dài ra 1,5 lần, nên số tick = 5 giây ÷ 1,5 để thời gian thật vẫn khoảng 5 giây.
-  - Khiên đỡ va chạm bằng cách đặt `NextHead = Head` (rắn đứng yên một tick) rồi tự vỡ; nó được hỏi **trước** các rule trong chuỗi trách nhiệm.
-- **Bằng chứng:** `TimedEffectTests`, `ShieldFoodTests` (trên nhánh).
+  - Thời hạn tính bằng **số tick**. Mỗi tick engine trừ `RemainingTicks` của mọi hiệu ứng, về 0 thì gỡ và gọi `OnExpired`. Tạm dừng thì tick không chạy nên hiệu ứng tự dừng theo; LAN chỉ cần gửi số tick còn lại. → [TimedEffect.cs](../game/SnakeGame/Core/Foods/TimedEffect.cs)
+  - Lớp trừu tượng `TimedEffect` khai báo các "núm" mà engine đọc: `SpeedMultiplier`, `ScoreMultiplier`, `Freezes`, `OnCollision`. Mỗi hiệu ứng chỉ `override` núm của mình (đa hình), engine không biết có bao nhiêu loại hiệu ứng.
+  - Engine **nhân dồn** hệ số tốc độ của mọi rắn còn sống vào `Interval` chung, giới hạn dưới 20 ms (`MinTickInterval`); rắn chết thì hiệu ứng của nó thôi ảnh hưởng.
+  - Tia chớp và Băng đổi độ dài một tick, nên số tick được tính lại để **thời gian thật** vẫn đúng 5 giây: Băng làm tick dài 1,5 lần nên số tick = 5 ÷ 1,5 giây quy ra tick.
+  - Ăn lại cùng loại khi đang có hiệu ứng thì **làm mới thời hạn** (lấy cái dài hơn), không cộng dồn hai bản.
+  - Khiên và Bóng ma đỡ va chạm qua cùng **chuỗi trách nhiệm** với các rule (bài 2): engine hỏi hiệu ứng của rắn **trước**, rồi mới hỏi rule. Khiên đặt `NextHead = Head` (đứng yên một tick) rồi tự vỡ; Bóng ma nhận luôn va chạm nên đầu đi xuyên. Nhờ vậy khiên đỡ được cả va chạm của chế độ Mọc tường mà không cần code riêng.
+  - Tác dụng **khi ăn** tách riêng khỏi hiệu ứng **trên rắn**: `IFoodEffect` (ăn vào thì làm gì) và `TimedEffect` (đang có gì). Tia chớp, Khiên, Bóng ma dùng chung `GrantEffect` (ăn vào thì gắn một `TimedEffect` mới, truyền vào bằng `Func<TimedEffect>`); Băng cần lớp riêng vì tác dụng khác nhau khi chơi một mình và nhiều người; Vàng chỉ đổi số điểm và thời gian tồn tại của mồi. → [FoodFactory.cs](../game/SnakeGame/Core/Foods/FoodFactory.cs)
+  - Mỗi lúc **tối đa một mồi đặc biệt** trên bàn (23/11): khi đã có một mồi đặc biệt thì không rút số ngẫu nhiên cho loại mồi nữa, nên ván không bật mồi đặc biệt vẫn lặp lại y hệt theo seed.
+- **Bằng chứng:** `TimedEffectTests`, `GoldFoodTests`, `LightningFoodTests`, `IceFoodTests`, `ShieldFoodTests`, `GhostFoodTests`, `SpecialFoodLimitTests`; bộ ghép thử (mục 4) chạy mọi chế độ với tỉ lệ mồi đặc biệt 50% mà không lỗi.
+- **Câu hỏi hay:** *rắn bóng ma hết hạn khi đang nằm đè lên thân rắn khác thì sao?* → Chỉ ô đầu sắp đi vào mới bị xét va chạm, phần thân đang đè không sao; rắn khác đâm vào rắn bóng ma vẫn chết vì bóng ma chỉ bảo vệ chủ của nó.
 
 ### Bài 5. AI rắn: ba mức, mỗi mức sửa điểm yếu của mức trước
 
@@ -239,9 +353,21 @@ BFS theo chế độ (bàn Vừa, 20 ván, tối đa 3.000 tick), điểm trung 
 
 Bằng chứng trong test: [BfsBotTests.cs](../game/SnakeGame.Tests/BfsBotTests.cs) (thế dựng sẵn mà Greedy chết còn BFS sống, cổng dẫn vào ngõ cụt), [HamiltonBotTests.cs](../game/SnakeGame.Tests/HamiltonBotTests.cs) (chu trình qua mọi ô một lần và khép kín ở cả 3 cỡ bàn, lấp kín bàn Nhỏ không chết, đường tắt nhanh hơn, nhường BFS đúng lúc).
 
-### (Dự phòng) LAN
+### Bài 6 (phụ). Chơi qua LAN: giữ hai máy giống hệt nhau (Phước)
 
-Nếu giữ LAN: máy chủ là **nguồn sự thật duy nhất**, chạy engine; máy khách chỉ gửi phím lên và áp `GameSnapshot` nhận về (JSON một dòng, có số phiên bản). Luồng nền đọc socket, đẩy vào hàng đợi có `lock`, Timer tick lấy ra (producer–consumer chương 8). → [GameSnapshot.cs](../game/SnakeGame/Core/GameSnapshot.cs)
+Nhóm giữ LAN (chốt 30/11) với điều kiện ở mục 1. Đây là bài phụ: trình bày ngắn, nhấn vào chỗ **không phải sửa engine** (mục 2.1) và 4 ý dưới đây. TCP socket và JSON là **kiến thức ngoài slide**, phải nói rõ; luồng, `lock`, producer–consumer là slide chương 8.
+
+| # | Vấn đề | Cách ngây thơ sai ở đâu | Cách nhóm làm |
+|---|---|---|---|
+| 1 | Hai máy phải thấy cùng một ván | Mỗi máy tự chạy engine rồi gửi phím cho nhau: chỉ cần lệch một số ngẫu nhiên (mồi sinh chỗ khác) hay một gói tới trễ là hai ván tách hẳn | **Máy chủ là nguồn sự thật duy nhất**: chỉ máy chủ chạy `GameEngine`. Máy khách gửi phím lên (rắn của khách là `NetworkController`), mỗi tick máy chủ gửi toàn bộ `GameSnapshot` (JSON một dòng, khoảng 640 byte). Máy khách áp snapshot vào một engine chỉ để vẽ, không bao giờ gọi `Tick()` |
+| 2 | Đọc mạng mà giao diện không đơ | Đọc socket ngay trong Timer: chưa có dữ liệu là treo cả form. Đọc ở luồng khác rồi sửa control: lỗi cross-thread | **Producer–consumer** (chương 8): mỗi kết nối có một luồng nền chỉ đọc từng dòng, đẩy vào hàng đợi có `lock`; Timer trên luồng giao diện lấy hết ra mỗi tick. Luồng nền không bao giờ chạm vào control. → [LineConnection.cs](../game/SnakeGame/Network/LineConnection.cs) |
+| 3 | Biết khi máy kia mất kết nối | Chờ TCP báo lỗi: rút dây mạng, tắt Wi-Fi thì TCP không báo gì trong nhiều phút, game treo chờ mãi | Hai máy gửi **Ping mỗi giây** (đo luôn độ trễ, hiện trên HUD); **5 giây không nhận được gì** thì coi là mất kết nối, báo lý do rồi về menu. Thời gian truyền từ ngoài vào nên test giả lập được việc hết giờ. → [LanSession.cs](../game/SnakeGame/Network/LanSession.cs) |
+| 4 | Mạng chập chờn (điểm phát điện thoại) làm rắn ở máy khách giật | Gói nào tới thì vẽ ngay: gói tới dồn 2–3 cái rồi khựng vài trăm ms, rắn nhảy vài ô rồi đứng yên | **Bộ đệm phát đều nhịp** (`SnapshotBuffer`, kiểu *jitter buffer*): giữ sẵn 1–4 gói, nhả mỗi gói đúng một khoảng `Interval`. Hết gói giữa chừng thì tăng độ đệm một nấc; chạy êm 10 giây thì giảm lại; gói dồn quá nhiều thì bỏ gói cũ để không trễ mãi. Đổi lại máy khách thấy trễ hơn máy chủ vài tick. → [SnapshotBuffer.cs](../game/SnakeGame/Network/SnapshotBuffer.cs) |
+
+- **Bằng chứng:** `NetworkTests` (gửi nhận TCP thật qua 127.0.0.1), `LanSessionTests` (kết nối giả trong bộ nhớ qua `ILanConnection`: mất kết nối, hết giờ, chơi lại), `SnapshotBufferTests` (gói tới dồn, khựng, tạm dừng), bộ ghép thử (mục 4) kiểm tra snapshot của mọi tổ hợp dựng lại y hệt. Chạy thử 2 cửa sổ trên một máy (30/11): vào phòng, chơi, hết ván, màn kết quả đều đúng; ping 16–32 ms. **Còn thiếu kết quả trên 2 máy thật** (#24).
+- **Ý để Phước tập nói (1 phút):** "Chỉ máy chủ chạy game. Máy khách gửi phím, nhận ảnh chụp trạng thái mỗi tick rồi vẽ. Một luồng riêng đọc mạng, bỏ vào hàng đợi có khoá, Timer lấy ra. Ping mỗi giây, 5 giây im lặng là mất kết nối. Mạng giật thì máy khách giữ vài gói rồi phát đều."
+
+**Snapshot, phần Core (Đạt):** → [GameSnapshot.cs](../game/SnakeGame/Core/GameSnapshot.cs)
 
 - **Snapshot phiên bản 2 (23/11):** có thêm hiệu ứng của rắn và thời gian còn lại của mồi. Hiệu ứng là *đối tượng có code*, không gửi qua mạng được, nên gửi **tên lớp + số tick**, máy nhận tạo lại đúng lớp bằng `switch` trên tên. Tác dụng khi ăn của mồi đặc biệt cũng là code, nên lấy lại từ `FoodFactory` theo loại mồi. Có test duyệt mọi lớp con của `TimedEffect` bằng reflection, quên đăng ký lớp mới là test báo ngay.
 - **Áp snapshot lỗi không làm hỏng ván:** dựng danh sách rắn mới xong mới thay, gặp hiệu ứng lạ thì báo lỗi trước khi đụng vào trạng thái cũ (tính nguyên tử, như transaction).
@@ -257,11 +383,12 @@ Nếu giữ LAN: máy chủ là **nguồn sự thật duy nhất**, chạy engin
 - **Kiểm tra tên:** Regex `^[\p{L}\p{N}_\s]{1,20}$` (`\p{L}` nhận chữ tiếng Việt có dấu) + `ErrorProvider`.
 - **Điểm cao:** JSON; `HighScoreEntry : IComparable` (điểm giảm dần, bằng điểm thì ai trước xếp trên); giữ top 10; file hỏng → danh sách rỗng; hiển thị `ListView` Details.
 - **Kiểm thử:** xUnit; `ScriptedController` trả lần lượt các hướng cho sẵn để dựng đúng tình huống va chạm. → [TestHelpers.cs](../game/SnakeGame.Tests/TestHelpers.cs)
+- **Ghép thử mọi tổ hợp (bằng chứng cho "liên kết tốt"):** một bộ test sinh **mọi cách trộn chế độ bật được trên màn chọn** (28 cách, tính bằng duyệt mọi tập con của 6 chế độ rồi bỏ tập có cặp xung đột), mỗi cách chạy với 1, 2, 4 rắn bot × bàn Nhỏ, Vừa × mồi đặc biệt 50%, tổng 168 ván, tới 1.000 tick mỗi ván. Sau mỗi tick kiểm tra các **bất biến**: tối đa một mồi đặc biệt, mồi không đè tường/thân/mồi khác, thân không ra ngoài bàn, thân không tự chồng hay nằm trên tường (trừ Thư giãn và rắn vừa hết bóng ma, là hai trường hợp được phép). Cứ 25 tick gửi trạng thái qua JSON và dựng lại như máy khách LAN, phải ra đúng chuỗi JSON cũ. Lần chạy 30/11: không lỗi, không vi phạm. → [CombinationTests.cs](../game/SnakeGame.Tests/CombinationTests.cs)
 - **Làm nhóm:** chốt interface trước (10/11) rồi chia việc; nhánh riêng + Pull Request + review; mỗi Form chỉ một người sửa `.Designer.cs`.
 
 ## 5. Hạn chế hiện tại
 
-Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạch mục đó.
+Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ hợp). Sửa xong mục nào thì gạch mục đó.
 
 - ~~Menu chỉ chọn Cổ điển / Không viền; chưa chọn số người chơi (WASD có trong `GameForm` nhưng chưa bật được từ menu).~~ (đã sửa)
 - ~~`BoardControl` chưa vẽ tường; mọi mồi cùng một màu; hai rắn cùng màu.~~ (đã sửa)
@@ -272,6 +399,8 @@ Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạ
 - **Hamilton chỉ đi chu trình khi chơi một mình:** có rắn khác, tường trong, mồi độc hoặc cổng thì nhường BFS. Menu chưa có "Xem máy chơi" (chỉ bot, không người), nên muốn quay video Hamilton lấp kín bàn phải thêm lựa chọn này.
 - Đấu với máy mà người chơi chết hết thì ván vẫn chạy tới khi chỉ còn một rắn (hai BFS né nhau trung bình ~850 tick, hơn 2 phút). Nên cho engine kết thúc ván khi không còn rắn nào do người điều khiển.
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
+- **Đầu của mọi rắn vẽ cùng một màu xanh lá** (`BoardControl`), ván 3–4 rắn khó biết đầu nào của rắn nào; tiêu đề cửa sổ ván chơi vẫn là "Snake game". Thấy khi ghép thử giao diện 30/11, đã ghi thành issue #35 (Đức).
+- **LAN:** ván bắt đầu ngay khi khách vừa vào, chưa đếm ngược; sảnh chủ phòng ghi "Chờ Khách bấm Chơi lại…" cả ở ván đầu; tạm dừng làm bộ đệm của máy khách tăng một nấc. **Chưa có kết quả thử trên 2 máy thật** (#24). Đã ghi trong review PR #34.
 
 ## 6. Video demo và demo trực tiếp
 
@@ -286,22 +415,23 @@ Hai thứ khác nhau: **video** là bằng chứng đầy đủ để thầy xem
 | # | Cảnh | Thời lượng | Chứng minh điều gì |
 |---|---|---|---|
 | 1 | Mở đầu: tên nhóm, đề tài, sơ đồ cấu trúc (mục 2.1) | 0:30 | Cấu trúc hệ thống |
-| 2 | Menu → chọn cỡ bàn, tốc độ, chế độ, số người | 0:30 | Liên kết menu ↔ engine |
+| 2 | Menu → số người, số bot, mức bot → màn chọn chế độ (cỡ bàn, tốc độ, trộn chế độ) | 0:30 | Liên kết menu ↔ engine |
 | 3 | Cổ điển: ăn mồi dài ra, nhanh dần, tạm dừng P, bấm nhanh 2 phím không tự cắn | 0:45 | Game loop, hàng đợi phím |
 | 4 | **Bài 1:** đi vào ô đuôi không chết; 2 người đâm đầu, đổi chỗ đầu → cả hai chết | 1:00 | Va chạm đồng thời |
 | 5 | **Bài 2:** từng chế độ (Không viền, Thư giãn, Cổng, Mọc tường, Mồi độc) rồi trộn 4 chế độ; màn chọn làm mờ chế độ xung đột | 1:30 | Rule cắm và trộn chế độ |
 | 6 | **Bài 3:** chơi bàn nhỏ đến gần kín, mồi vẫn sinh đúng; tường không mọc sát đầu | 0:30 | Sinh mồi từ ô trống |
-| 7 | **Bài 4:** Tia chớp (nhanh, x2), Băng (1 người chậm / 2 người đóng băng), Khiên đỡ đòn; HUD đếm ngược | 1:00 | Hiệu ứng theo tick |
+| 7 | **Bài 4:** Vàng, Tia chớp (nhanh, x2), Băng (1 người chậm / 2 người đóng băng), Khiên đỡ đòn, Bóng ma đi xuyên; HUD đếm ngược | 1:00 | Hiệu ứng theo tick |
 | 8 | **Bài 5:** 3 bot chạy, bật vẽ đường đi; Greedy tự nhốt, Hamilton lấp kín bàn | 1:00 | Thuật toán AI |
 | 9 | Thua → nhập tên sai (ErrorProvider) → tên đúng → bảng điểm cao | 0:30 | Lưu dữ liệu |
 | 10 | `dotnet test` chạy, hiện số test qua hết | 0:20 | Kiểm thử |
-| 11 | (Nếu có LAN) 2 máy chơi cùng một ván | 0:45 | LAN |
+| 11 | **Bài 6:** LAN trên 2 máy thật (quay trước 6/12, mục 1): tạo phòng, vào phòng, chơi, rút Wi-Fi một máy → báo mất kết nối | 0:45 | LAN |
+| 12 | (Nếu boss xong trước 13/12) Đánh boss: đòn báo trước, ăn mồi đạn, thanh máu, thắng | 0:45 | Boss là một rule mới |
 
 **Mẹo quay:**
 
 - Các cảnh khó tái hiện bằng tay (đổi chỗ đầu, bàn gần kín) thì **dựng sẵn bằng seed cố định** hoặc bàn nhỏ, quay nhiều lần lấy lần đẹp nhất.
 - Cảnh nào có chức năng chưa xong thì **bỏ khỏi video và khỏi báo cáo**. Không quay thứ dở.
-- Quay bản đầu tiên trước 13/12 để còn thời gian sửa lỗi phát hiện khi quay; quay lại trong 14/12 – 20/12; bản cuối chốt 21/12 (mục 1).
+- Quay bản đầu tiên trước 16/12 (cảnh LAN quay trước 6/12) để còn thời gian sửa lỗi phát hiện khi quay; quay lại trong 14/12 – 20/12; bản cuối chốt 21/12 (mục 1).
 - Quay lại sau khi sửa code thì quay lại **cả cảnh** liên quan, để video luôn khớp với bản code nộp.
 
 ### 6.2. Kịch bản demo trực tiếp tại buổi báo cáo
@@ -341,7 +471,7 @@ Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi
 | 1 | Mở đầu, mục tiêu, chọn hướng "nhiều chức năng liên kết tốt" | Đạt | 0:45 |
 | 2 | **Cấu trúc hệ thống**: sơ đồ tầng, 4 điểm mở rộng, luồng một tick | Đạt | 2:30 |
 | 3 | **Bài 1 + Bài 2**: va chạm đồng thời, rule cắm và trộn chế độ | Đạt | 3:00 |
-| 4 | **Bài 3 + Bài 4**: sinh mồi, hiệu ứng theo tick (+ LAN nếu có) | Phước | 2:30 |
+| 4 | **Bài 3 + Bài 4 + Bài 6**: sinh mồi, hiệu ứng theo tick, LAN (4 ý ở bài 6) | Phước | 2:30 |
 | 5 | Giao diện: vẽ GDI+, phím, HUD, liên kết các màn hình | Đức | 1:30 |
 | 6 | **Bài 5**: AI ba mức | Doanh | 2:30 |
 | 7 | Kiểm thử, làm nhóm, hạn chế, hướng phát triển | Đạt | 1:00 |
@@ -359,7 +489,7 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 
 **Cách chuẩn bị:**
 
-- Mỗi người trả lời được câu hỏi về phần mình **và** về luồng một tick (mục 2.3), vì thầy có thể hỏi bất kỳ ai.
+- Mỗi người trả lời được câu hỏi về phần mình **và** về luồng một tick (mục 2.4), vì thầy có thể hỏi bất kỳ ai.
 - Câu trả lời nên chỉ được vào code: "ở `GameEngine.Tick`, bước 5…" rồi mở ra cho thầy xem.
 - Tập hỏi chéo 22–24/12: người này đọc câu hỏi bên dưới cho người kia trả lời, bấm giờ mỗi câu dưới 1 phút.
 - Câu không biết thì nói thật là chưa làm hoặc chưa tìm hiểu, kèm hướng sẽ làm; đừng đoán.
@@ -378,6 +508,19 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 - *Vì sao thời hạn hiệu ứng tính theo tick?* → Tạm dừng, LAN, test đều đúng; đồng hồ thật thì không.
 - *Độ phức tạp một tick?* → O(k²·n), sinh mồi O(W·H) ≤ 840 ô.
 - *(AI)* BFS O(W·H) mỗi lần; vì sao kiểm tra đường về đuôi; Hamilton dựng thế nào, cần cạnh chẵn, vì sao không thua.
+- *Làm sao biết các chức năng trộn với nhau không lỗi?* → Bộ ghép thử: 28 cách trộn chế độ × 1/2/4 rắn × 2 cỡ bàn, kiểm tra bất biến sau mỗi tick (mục 4).
+
+**LAN (Phước trả lời chính, cả nhóm nắm ý)**
+- *Hai máy có thể lệch nhau không?* → Không, chỉ máy chủ chạy engine; máy khách chỉ vẽ snapshot nhận được.
+- *Sao giao diện không đơ khi chờ mạng?* → Luồng nền đọc socket, hàng đợi có `lock`, Timer lấy ra (producer–consumer chương 8); luồng nền không chạm control.
+- *Rút dây mạng thì sao?* → TCP không báo ngay, nên Ping mỗi giây, 5 giây im lặng thì báo mất kết nối và về menu.
+- *Gửi gì qua mạng, bao nhiêu?* → JSON một dòng mỗi tick, khoảng 640 byte; có số phiên bản, hai máy khác bản game thì báo lỗi rõ ràng thay vì văng.
+- *Sao rắn ở máy khách không giật?* → `SnapshotBuffer`: giữ vài gói rồi phát đều nhịp, độ đệm tự tăng giảm.
+- *Vì sao không cho mỗi máy tự chạy engine rồi chỉ gửi phím?* → Chỉ cần lệch một số ngẫu nhiên hay một gói trễ là hai ván tách hẳn; cách đó cần đồng bộ từng tick, khó hơn nhiều.
+
+**Boss (nếu làm xong)**
+- *Thêm boss có phải sửa engine không?* → Boss là một `IGameRule` mới: `OnStart` đặt boss, `OnTick` di chuyển và ra đòn, `OnCollision` xử lý rắn đụng boss. Đây là ví dụ điểm mở rộng ở mục 2.1.
+- *Làm sao để boss công bằng?* → Đòn luôn báo trước (ô nhấp nháy) và luôn chừa lối né; thời hạn tính theo tick như bài 4.
 
 **WinForms**
 - *Vì sao không nháy?* → `DoubleBuffered` trên lớp kế thừa `Panel`, vẽ trong `OnPaint`, không dùng `CreateGraphics()`.
@@ -401,3 +544,4 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 27/11/2026 | PR #30 (`BfsBot`, chọn bot ở menu), nhánh `dat/hamilton-bot` (`HamiltonBot`) | Bài 5 đầy đủ + bảng số liệu 3 mức AI; mục 5 gạch mục đã sửa, thêm giới hạn AI |
 | 28/11/2026 | Hạn nộp và buổi báo cáo chốt 25/12 | Mốc thời gian ở mục 1 (giữ hạn nội bộ 13/12, dự phòng đến 24/12); lịch quay video mục 6; ngày tập nói mục 7 |
 | 30/11/2026 | Thầy dặn 7 thứ cần chuẩn bị: cuốn báo cáo, slide, sản phẩm, source code, video demo, demo trực tiếp, vấn đáp | Mục 0.1 bảng sản phẩm + dàn chương báo cáo; tách mục 6 thành video (6.1) và kịch bản demo trực tiếp (6.2); cách chuẩn bị vấn đáp mục 8 |
+| 30/11/2026 | PR #32 (`ModeSelectForm`, vẽ đường đi bot), PR #34 (LAN: sảnh, phiên, `SnapshotBuffer`); ghép thử mọi tổ hợp (`CombinationTests`) và chạy thử giao diện ván trộn chế độ + 2 người + 2 bot; nhóm chốt giữ LAN, làm boss bản tối thiểu, ngừng tính năng 13/12 | Mục 1 quyết định và mốc mới; mục 2 vẽ lại sơ đồ tầng (AI, Network), thêm sơ đồ lớp chính 2.3; bài 4 viết theo code đã merge; bài 6 LAN; mục 4 ghép thử; mục 5 lỗi giao diện và LAN; mục 6.1 cảnh LAN, boss; mục 8 câu hỏi LAN, boss |
