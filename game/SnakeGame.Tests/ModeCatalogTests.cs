@@ -29,6 +29,8 @@ public class ModeCatalogTests
     [InlineData(GameMode.Borderless, GameMode.WallGrow, false)]
     [InlineData(GameMode.WallGrow, GameMode.Poison, false)]
     [InlineData(GameMode.Relax, GameMode.Portal, false)]
+    [InlineData(GameMode.Boss, GameMode.Relax, true)]
+    [InlineData(GameMode.Boss, GameMode.Borderless, false)]
     public void Conflicts_DoiXung(GameMode a, GameMode b, bool expected)
     {
         Assert.Equal(expected, ModeCatalog.Conflicts(a, b));
@@ -44,11 +46,11 @@ public class ModeCatalogTests
     }
 
     [Fact]
-    public void GetBlocked_ChonThuGian_LamMoCaMoiDoc()
+    public void GetBlocked_ChonThuGian_LamMoCaMoiDocVaDanhBoss()
     {
         var blocked = ModeCatalog.GetBlocked(new[] { GameMode.Relax, GameMode.WallGrow });
 
-        Assert.Equal(new[] { GameMode.Classic, GameMode.Borderless, GameMode.Poison }, blocked);
+        Assert.Equal(new[] { GameMode.Classic, GameMode.Borderless, GameMode.Poison, GameMode.Boss }, blocked);
     }
 
     [Fact]

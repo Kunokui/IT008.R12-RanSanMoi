@@ -35,9 +35,9 @@ public class CombinationTests
     [Fact]
     public void ModeSets_DungSoCachTronBatDuocTrenMan()
     {
-        // Cổ điển / Không viền / Thư giãn loại trừ nhau (hoặc không chọn cái nào); Cổng, Mọc tường, Mồi độc bật tự do: 8 cách.
-        // Không chọn, Cổ điển, Không viền: 3 × 8. Thư giãn không đi với Mồi độc: 4.
-        Assert.Equal(3 * 8 + 4, ModeSets().Count());
+        // Cổ điển / Không viền / Thư giãn loại trừ nhau (hoặc không chọn cái nào); Cổng, Mọc tường, Mồi độc, Đánh boss bật
+        // tự do: 16 cách. Không chọn, Cổ điển, Không viền: 3 × 16. Thư giãn không đi với Mồi độc và Đánh boss: 4.
+        Assert.Equal(3 * 16 + 4, ModeSets().Count());
     }
 
     [Theory]
