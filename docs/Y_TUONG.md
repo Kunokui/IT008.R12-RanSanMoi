@@ -238,7 +238,9 @@ Chế độ "Xem máy chơi" có thể làm bằng **MDI** (chương 7): mỗi b
 >
 > **Cập nhật 18/11:** mốc 1 **xong ngày 17/11** (trễ 2 ngày so với hạn 15/11): PR cuối cùng (#7, menu và màn hình thua) merge tối 17/11. Ngày 18/11 đã chơi thử trên `main` trọn luồng menu → chơi → thua → lưu điểm cao → chơi lại → về menu → thoát. Phần Core của tuần 5 (Cổng dịch chuyển, trộn chế độ) đã **kéo lên làm xong trong tuần 4**, kèm `GameSnapshot` để phần LAN của tuần 5 nhẹ hơn (PR #15–#17). Bảng bên dưới đã ghi lại phần đã xong.
 >
-> **Cập nhật 28/11:** hạn nộp (code, video demo, file báo cáo) và buổi báo cáo chốt **25/12/2026**. Nhóm **giữ nguyên lịch bên dưới** (ngừng tính năng 6/12, xong sản phẩm 13/12); 14/12 – 24/12 dùng để chỉnh sản phẩm, quay lại video, soát báo cáo và tập nói, không thêm tính năng mới. Mốc chi tiết ở mục 1 của [GHI_CHU_BAO_CAO.md](GHI_CHU_BAO_CAO.md#1-chiến-lược-3-tuần-còn-lại-2111--1312).
+> **Cập nhật 28/11:** hạn nộp (code, video demo, file báo cáo) và buổi báo cáo chốt **25/12/2026**. Nhóm **giữ nguyên lịch bên dưới** (ngừng tính năng 6/12, xong sản phẩm 13/12); 14/12 – 24/12 dùng để chỉnh sản phẩm, quay lại video, soát báo cáo và tập nói, không thêm tính năng mới. Mốc chi tiết ở mục 1 của [GHI_CHU_BAO_CAO.md](GHI_CHU_BAO_CAO.md#1-chiến-lược-các-tuần-còn-lại-3011--2512).
+>
+> **Cập nhật 30/11 (chốt cuối tuần 5):** tuần 5 xong hết phần liên kết: màn chọn chế độ, 3 mức AI có vẽ đường đi, chơi LAN từ menu (PR #30–#34); ghép thử mọi tổ hợp không lỗi. Nhóm quyết định: **giữ LAN** (điều kiện: trước 6/12 Phước thử trên 2 máy thật, ghi kết quả vào #24, quay đoạn video và giải thích được cho cả nhóm), **làm boss bản tối thiểu**, và vì vậy **dời ngừng thêm tính năng sang 13/12**. Bảng lịch và chia việc tuần 6–7 bên dưới đã sửa theo quyết định này.
 
 ### Mốc 1: game cơ bản ✅ xong 17/11 (hạn ban đầu 15/11)
 
@@ -260,17 +262,17 @@ Dù mốc 1 chỉ có một rắn, `GameEngine` vẫn viết theo kiểu **nhi�
 | 1–2 | 26/10 – 8/11 | ~~Chốt luật, khung `Core`, mốc 1~~ — chưa làm, dồn sang tuần 3 |
 | 3 | 9/11 – 15/11 | **Chốt interface (càng sớm càng tốt) và hoàn thành mốc 1: game cơ bản.** Cả nhóm tập trung vào mốc này. ✅ Interface chốt 10/11; mốc 1 xong 17/11 (trễ 2 ngày) |
 | 4 | 16/11 – 22/11 | Mồi đặc biệt. Thêm 3 chế độ ⭐. Hai người chung máy. AI Dễ. LAN: thử gửi nhận dữ liệu trên 2 máy thật. ✅ Core xong sớm (17/11): 3 chế độ ⭐, tường, danh sách người chơi, kèm việc Core của tuần 5 và `GameSnapshot` |
-| 5 | 23/11 – 29/11 | ~~Cổng dịch chuyển, trộn chế độ~~ (đã xong ở tuần 4). AI Trung bình, đấu với máy. LAN chơi được chế độ Cổ điển. Màn hình chọn chế độ. **Cuối tuần: quyết định có làm boss không** |
-| 6 | 30/11 – 6/12 | LAN ổn định, sảnh LAN. Hiệu ứng, âm thanh. AI Hamilton, chế độ ⭐⭐ (hoặc boss nếu làm). **Cuối tuần 6 ngừng thêm tính năng mới** |
-| 7 | 7/12 – 13/12 | Chỉ sửa lỗi, chơi thử chéo giữa các thành viên, viết báo cáo, quay video demo. **Xong sản phẩm 13/12** (hạn nội bộ) |
-| Dự phòng | 14/12 – 24/12 | Chỉnh sản phẩm, quay lại video, chốt bản nộp 21/12, tập nói 22–24/12. Không thêm tính năng mới |
+| 5 | 23/11 – 29/11 | ~~Cổng dịch chuyển, trộn chế độ~~ (đã xong ở tuần 4). AI Trung bình, đấu với máy. LAN chơi được chế độ Cổ điển. Màn hình chọn chế độ. **Cuối tuần: quyết định có làm boss không**. ✅ Xong hết, kèm AI Hamilton kéo lên từ tuần 6 và sảnh LAN; chốt 30/11: giữ LAN, làm boss |
+| 6 | 30/11 – 6/12 | **Boss bản tối thiểu** (engine, đòn tấn công, vẽ). LAN: thử 2 máy thật, đếm ngược trước ván (**hạn điều kiện giữ LAN 6/12**). Âm thanh. "Xem máy chơi" cho video Hamilton. Bỏ các chế độ ⭐⭐ |
+| 7 | 7/12 – 13/12 | Ghép và chỉnh boss cho công bằng (chơi thử nhiều lần), sửa lỗi, chơi thử chéo, viết phần báo cáo của mình. **Ngừng thêm tính năng và xong sản phẩm 13/12** (boss chưa xong thì bỏ) |
+| Dự phòng | 14/12 – 24/12 | Quay video bản đầu (16/12), chỉnh sản phẩm, quay lại video, chốt bản nộp 21/12, tập nói 22–24/12. Không thêm tính năng mới |
 | **Nộp** | **25/12** | Nộp code, video demo, file báo cáo và báo cáo trước thầy |
 
 **Thứ tự ưu tiên** (nếu trễ hạn thì cắt từ dưới lên):
 
 1. **Bắt buộc:** game cơ bản (mốc 1), mồi đặc biệt, 3–4 chế độ biến thể, hai người chung máy, AI Trung bình.
 2. **Nên có:** LAN, đấu với máy, thêm chế độ, trộn chế độ.
-3. **Có thì tốt:** chế độ đánh boss (ưu tiên đầu tiên của nhóm này), AI Hamilton, chế độ Âm dương / Bóng tối, replay, trình tạo màn, thành tích.
+3. **Có thì tốt:** chế độ đánh boss (bản tối thiểu, đang làm từ 30/11), ~~AI Hamilton~~ (xong 27/11), chế độ Âm dương / Bóng tối, replay, trình tạo màn, thành tích.
 
 **Chia việc cho nhóm 4 người:**
 
@@ -282,10 +284,10 @@ Mỗi người phụ trách một mảng code riêng. Tuần 3 cả nhóm cùng 
 | **Tuần 3** (mốc 1) | Tạo cấu trúc thư mục và project `Tests`. `Snake`, `Grid`, `GameEngine` hỗ trợ nhiều rắn, va chạm (đuôi, đối đầu), `ClassicRule`, unit test. **Push interface càng sớm càng tốt (gợi ý giữa tuần)** | `GameSettings`, sinh mồi từ danh sách ô trống, tốc độ tăng dần, `BorderlessRule` | `GameForm` + `BoardControl`: vẽ GDI+ có DoubleBuffered, game loop bằng Timer, `ProcessCmdKey` và hàng đợi phím cho từng rắn, tạm dừng | Menu chính (thay `Form1` trong `Program.cs`), màn hình thua/chơi lại, bảng điểm cao lưu JSON, màn hướng dẫn |
 | **Tuần 4** | ✅ Rule Thư giãn, Mọc tường, Mồi độc. Engine cho 2 rắn: đụng nhau, đối đầu, cùng vào một ô. Thêm: `GameSettings.Players`, tường trong bàn, việc tuần 5 bên dưới, `GameSnapshot` cho LAN | `IFoodEffect`: Vàng, Tia chớp, Băng, Khiên, Bóng ma (tính thời hạn theo tick). Chương trình thử TCP gửi/nhận JSON, **chạy trên 2 máy thật** | HUD (điểm, hiệu ứng còn lại), điều khiển người 2 bằng WASD, màn kết quả 2 người | `AiController`, `GreedyBot` |
 | **Tuần 5** | ✅ Cổng dịch chuyển, trộn chế độ, thứ tự gọi rule, danh sách chế độ xung đột (`ModeCatalog`), đã làm ở tuần 4 | `LanServer`/`LanClient` ghép với engine, chơi được Cổ điển qua 2 máy. Mồi Kéo, Nam châm | Màn hình chọn chế độ (bật/tắt nhiều chế độ, làm mờ chế độ xung đột), cài đặt | `BfsBot` (kiểm tra còn đường về đuôi), chế độ đấu với máy (1–3 bot) |
-| **Tuần 6** | Các rule ⭐⭐ (Đảo chiều, Chìa khoá, Bóng tối…) | Sảnh LAN (tạo/vào phòng), xử lý mất kết nối | Hiệu ứng (mắt rắn, thân chuyển màu, mồi nhấp nháy), âm thanh | `HamiltonBot` có đường tắt, chế độ "Xem máy chơi" (MDI), vẽ đường đi AI |
-| **Tuần 7** | Sửa lỗi, chơi thử chéo, viết phần báo cáo của mình, ghép báo cáo | ← như bên trái | ← như bên trái, quay video demo | ← như bên trái |
+| **Tuần 6** | `BossRule : IGameRule`: boss 2 × 2 ô, máu, di chuyển chậm, rắn đâm boss thì chết, mồi "đạn" trừ máu boss, kết thúc ván khi boss hết máu; boss trong `GameSnapshot`; unit test | ✅ Sảnh LAN, mất kết nối (PR #34). Thử 2 máy thật + ghi #24 + đếm ngược trước ván. Đòn tấn công của boss: hàng ô nguy hiểm **báo trước** rồi mới gây sát thương, luôn chừa lối né | Vẽ boss, ô cảnh báo nhấp nháy, thanh máu trên HUD; mỗi rắn một màu đầu; âm thanh (`SoundPlayer`) | ✅ `HamiltonBot`, vẽ đường đi AI. Chế độ "Xem máy chơi" (chỉ bot), kết thúc ván khi người chơi chết hết; bot BFS né ô nguy hiểm của boss |
+| **Tuần 7** (tới 13/12) | Ghép boss, chơi thử chỉnh độ khó, sửa lỗi, viết phần báo cáo của mình, ghép báo cáo | ← như bên trái | ← như bên trái, chuẩn bị quay video | ← như bên trái |
 
-**Nếu 29/11 quyết định làm boss:** tuần 6 bỏ các việc ⭐⭐, Hamilton và hiệu ứng phụ, chia lại như sau: người 1 phần boss trong engine, người 2 `Boss/` và các đòn tấn công (sảnh LAN vẫn giữ), người 3 thanh máu boss và rung màn hình, người 4 lính boss do AI điều khiển.
+**Boss (chốt 30/11, bản tối thiểu):** không làm lính, không nhiều màn, không rung màn hình. Boss là một chế độ mới trong `ModeCatalog` (xung đột với Thư giãn vì Thư giãn không thể thua), chơi một người hoặc hai người chung máy; không cần chạy qua LAN. Việc cụ thể giao trong issue tuần 6.
 
 👉 **Lý do chuyển LAN sang người 2:** AI và LAN là hai phần nặng và nhiều rủi ro nhất, không nên dồn cho một người. Người 2 làm mồi đặc biệt song song với bản thử TCP ở tuần 4, nên tuần 5–6 tập trung hoàn toàn cho LAN.
 
@@ -330,7 +332,7 @@ Mỗi người phụ trách một mảng code riêng. Tuần 3 cả nhóm cùng 
   - *LAN:* thể hiện kỹ thuật mạng, nhưng rủi ro khi demo nếu mạng phòng thi chập chờn.
   - *Chế độ đánh boss:* ấn tượng nhất, nhưng phụ thuộc vào việc có kịp làm hay không.
 - [ ] Chọn những chế độ biến thể nào trong bảng 4.1?
-- [ ] Có làm boss không? Quyết định vào cuối tuần 5 (29/11).
+- [x] Có làm boss không? **Có, bản tối thiểu** (chốt 30/11): boss 2 × 2 ô, đòn báo trước, mồi đạn, thanh máu. Ngừng thêm tính năng dời sang 13/12. LAN vẫn giữ, kèm điều kiện trước 6/12 (mục 9).
 - [x] Ngày nộp chính xác là ngày nào? **25/12/2026**: nộp code, video demo, file báo cáo và báo cáo cùng ngày (chốt 28/11). Nhóm vẫn giữ hạn nội bộ 13/12.
 
 ## 11. Đối chiếu với kiến thức môn học

@@ -27,6 +27,6 @@ dotnet run --project game/SnakeGame
 | 25520330 | Huỳnh Phúc Đức | **Người 3 – Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), HUD, màn hình chọn chế độ, hiệu ứng, âm thanh |
 | 25520313 | Hồ Huy Doanh | **Người 4 – Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS, Hamilton), đấu với máy |
 
-**Hạn nộp và buổi báo cáo:** 25/12/2026 (code, video demo, file báo cáo). Nhóm giữ hạn nội bộ: **ngừng thêm tính năng 6/12, xong sản phẩm 13/12**; thời gian còn lại để chỉnh sản phẩm, quay video và tập nói. Hạn của mọi issue là cuối tuần (chủ nhật).
+**Hạn nộp và buổi báo cáo:** 25/12/2026 (code, video demo, file báo cáo). Hạn nội bộ: **ngừng thêm tính năng và xong sản phẩm 13/12** (dời từ 6/12 ngày 30/11 để làm boss bản tối thiểu); thời gian còn lại để chỉnh sản phẩm, quay video và tập nói. Hạn của mọi issue là cuối tuần (chủ nhật).
 
 Chi tiết từng tuần và việc cụ thể tuần này: xem mục 9 trong [docs/Y_TUONG.md](docs/Y_TUONG.md#9-lộ-trình-7-tuần-xong-sản-phẩm-1312-nộp-2512).
