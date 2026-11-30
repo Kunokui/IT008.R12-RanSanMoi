@@ -1,4 +1,4 @@
-# Ghi chú báo cáo cuối kỳ — cấu trúc hệ thống, thuật toán, video demo
+# Ghi chú báo cáo cuối kỳ — sản phẩm cần nộp, cấu trúc hệ thống, thuật toán, demo
 
 > File sống: mỗi khi đọc hoặc viết code mới, bổ sung vào mục 3 (thuật toán hay), mục 4 (kỹ thuật khác), mục 8 (câu hỏi) và ghi nhật ký ở mục 9.
 > Trạng thái ghi theo nhánh `main` ngày **21/11/2026**: mốc 1, Core tuần 4–5 và điều khiển WASD đã merge; **132 test chạy qua hết** (`dotnet test game/SnakeGame.sln`). Mồi đặc biệt đang ở nhánh `phuoc/moi-dac-biet`, chưa merge.
@@ -10,7 +10,8 @@
 |---|---|
 | **Cấu trúc hệ thống** | Mục 2 |
 | **Thuật toán, giải pháp cho các bài toán (chọn cái hay nhất)** | Mục 3 (5 bài toán chính), mục 4 (kỹ thuật phụ) |
-| **Video demo để thầy hậu kiểm** | Mục 6 |
+| **Video demo để thầy hậu kiểm** | Mục 6.1 |
+| **Bảy thứ phải chuẩn bị** (báo cáo, slide, sản phẩm, code, video, demo trực tiếp, vấn đáp) | Mục 0.1, 6.2, 8 |
 
 Thầy chấm chủ yếu **code và cách giải quyết vấn đề**. Thầy chấp nhận một trong hai kiểu đồ án:
 
@@ -18,6 +19,34 @@ Thầy chấm chủ yếu **code và cách giải quyết vấn đề**. Thầy 
 - **Nhiều chức năng, chức năng nào cũng hoàn thiện và liên kết tốt với nhau.**
 
 Không đạt kiểu nào khi: nhiều tính năng nhưng mỗi cái làm dở, hoặc có trong code mà không dùng được trên giao diện.
+
+### 0.1. Bảy thứ phải chuẩn bị (thầy dặn 30/11)
+
+Thầy yêu cầu nhóm chuẩn bị: **cuốn báo cáo, slide, sản phẩm, source code, video demo** (dùng để hậu kiểm), và tại buổi báo cáo là **demo trực tiếp** theo kịch bản và **vấn đáp**.
+
+Năm thứ đầu nộp, hai thứ sau diễn ra tại buổi báo cáo. Chúng phải **khớp với nhau**: chức năng nào ghi trong cuốn báo cáo thì có trong slide, chạy được trong sản phẩm, có trong video và trả lời được khi vấn đáp. Chức năng chưa xong thì bỏ khỏi cả năm thứ, không để chỗ này có, chỗ kia không.
+
+| # | Sản phẩm | Nội dung tối thiểu | Người chính | Bản nháp | Bản chốt |
+|---|---|---|---|---|---|
+| 1 | **Cuốn báo cáo** (Word, xuất PDF) | Theo dàn chương bên dưới; lấy nội dung từ mục 2–5 của file này. Mỗi người viết chương về phần mình | Đạt ghép và soát | 13/12 | 21/12 |
+| 2 | **Slide** | Bám dàn ý nói ở mục 7, khoảng 15–18 trang; mỗi bài toán ở mục 3 một trang có hình. Một mẫu slide chung | Mỗi người làm trang phần mình, Đức thống nhất giao diện | 16/12 | 21/12 |
+| 3 | **Sản phẩm** (bản chạy được) | Bản build bằng `dotnet publish` chạy được trên máy **không cài Visual Studio**, kèm hướng dẫn chạy ngắn. Đã thử trên ít nhất 2 máy khác nhau, kể cả LAN | Phước build, cả nhóm thử | 13/12 | 21/12 |
+| 4 | **Source code** | `main` sạch: build không lỗi, test qua hết, README có hướng dẫn build/chạy/test, bỏ file và project thử nghiệm không dùng (ví dụ `game/LanTest` nếu không còn cần). Gắn tag `v1.0` cho bản nộp | Đạt | 13/12 | 21/12 |
+| 5 | **Video demo hậu kiểm** | Mục 6.1. Quay trên **đúng bản code đã gắn tag** | Đức quay, mỗi người dẫn phần mình | 13/12 | 21/12 |
+| 6 | **Kịch bản demo trực tiếp** | Mục 6.2: ngắn hơn video, chỉ gồm thao tác chắc chắn tái hiện được, có phương án dự phòng | Đức điều khiển | 18/12 | 24/12 (tập xong) |
+| 7 | **Vấn đáp** | Mục 8. Mỗi người trả lời được phần mình, giải thích được luồng một tick, mở nhanh được code của mình | Cả nhóm | — | Tập hỏi chéo 22–24/12 |
+
+**Dàn chương gợi ý cho cuốn báo cáo:**
+
+1. Giới thiệu: đề tài, mục tiêu, phân công thành viên.
+2. Phân tích bài toán: luật chơi, các chức năng, các thách thức kỹ thuật (va chạm đồng thời, trộn chế độ, sinh mồi, hiệu ứng, AI — phần "vấn đề" của mỗi bài ở mục 3).
+3. **Cấu trúc hệ thống:** sơ đồ tầng, các interface mở rộng, luồng một tick, sơ đồ lớp chính (mục 2).
+4. **Giải pháp và thuật toán:** năm bài toán theo khuôn *vấn đề → cách ngây thơ → giải pháp → test* (mục 3), kèm hình.
+5. Giao diện và cách các chức năng liên kết: các màn hình, luồng form, ảnh chụp.
+6. Kiểm thử: số test, cách test thứ ngẫu nhiên, bảng số liệu so sánh 3 mức AI.
+7. Kết quả, hạn chế (mục 5), hướng phát triển.
+8. Đối chiếu kiến thức môn học và kiến thức ngoài slide (mục 11 của `Y_TUONG.md`).
+9. Phụ lục: hướng dẫn cài đặt và chạy, đường dẫn repo, đường dẫn video.
 
 ## 1. Chiến lược 3 tuần còn lại (21/11 – 13/12)
 
@@ -244,7 +273,11 @@ Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạ
 - Đấu với máy mà người chơi chết hết thì ván vẫn chạy tới khi chỉ còn một rắn (hai BFS né nhau trung bình ~850 tick, hơn 2 phút). Nên cho engine kết thúc ván khi không còn rắn nào do người điều khiển.
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
 
-## 6. Video demo để thầy hậu kiểm
+## 6. Video demo và demo trực tiếp
+
+Hai thứ khác nhau: **video** là bằng chứng đầy đủ để thầy xem lại sau buổi báo cáo; **demo trực tiếp** là vài phút chạy thật trước mặt thầy, chỉ gồm những gì chắc chắn chạy.
+
+### 6.1. Video demo để thầy hậu kiểm
 
 **Mục đích:** thầy xem lại để kiểm tra **mọi chức năng ghi trong báo cáo đều chạy thật**. Nên video phải bám đúng danh sách chức năng và 5 bài toán ở mục 3, không chỉ là chơi cho vui.
 
@@ -271,6 +304,34 @@ Ghi theo `main` ngày 21/11, cập nhật 27/11. Sửa xong mục nào thì gạ
 - Quay bản đầu tiên trước 13/12 để còn thời gian sửa lỗi phát hiện khi quay; quay lại trong 14/12 – 20/12; bản cuối chốt 21/12 (mục 1).
 - Quay lại sau khi sửa code thì quay lại **cả cảnh** liên quan, để video luôn khớp với bản code nộp.
 
+### 6.2. Kịch bản demo trực tiếp tại buổi báo cáo
+
+**Nguyên tắc:** chỉ demo thao tác **tái hiện được lần nào cũng như lần nào**. Thứ phụ thuộc may rủi (mồi đặc biệt xuất hiện ngẫu nhiên, hai rắn đổi chỗ đầu đúng lúc, Hamilton lấp kín bàn mất vài phút) thì để video lo; khi cần thì mở đúng đoạn video đó.
+
+**Chuẩn bị trước giờ báo cáo:**
+
+- Laptop chính chạy **bản build đã chốt**, không chạy từ Visual Studio. Visual Studio mở sẵn solution ở cửa sổ khác để dùng khi vấn đáp.
+- File điểm cao có sẵn vài dòng để bảng điểm cao không trống.
+- Tắt thông báo Windows, tắt cập nhật tự động, cắm sạc; thử trước độ phân giải và chữ trên máy chiếu.
+- LAN (nếu demo): máy thứ hai đã cài bản build, **điểm phát điện thoại** riêng (không dựa vào wifi phòng), đã mở cổng tường lửa và thử kết nối trước khi vào phòng.
+- Video mở sẵn ở trình phát, tua sẵn tới từng cảnh, làm phương án dự phòng.
+
+**Kịch bản (khoảng 3–4 phút, Đức điều khiển, người trình bày phần tương ứng nói):**
+
+| # | Thao tác | Thời gian | Chứng minh | Ai nói |
+|---|---|---|---|---|
+| 1 | Menu → Cổ điển, cỡ vừa: ăn vài mồi, rắn dài và nhanh dần, bấm P tạm dừng | 0:20 | Game loop, liên kết menu ↔ engine | Đức |
+| 2 | Màn chọn chế độ: chọn Không viền thì Cổ điển và Thư giãn bị làm mờ; trộn Không viền + Mọc tường + Mồi độc + Cổng rồi chơi | 0:45 | Bài 2 | Đạt |
+| 3 | Cố ý cho đầu đi vào ô đuôi (rắn ngắn, quay vòng nhỏ) → không chết | 0:20 | Bài 1 | Đạt |
+| 4 | Hai người (mũi tên + WASD), cố ý đâm đầu nhau → màn kết quả | 0:30 | Bài 1, nhiều rắn | Đạt |
+| 5 | Đấu với máy (BFS, Hamilton), bấm **V** bật vẽ đường đi dự tính | 0:45 | Bài 5 | Doanh |
+| 6 | (Nếu giữ LAN) hai máy chơi chung một ván qua điểm phát điện thoại | 0:30 | LAN | Phước |
+| 7 | Thua → nhập tên sai (hiện `ErrorProvider`) → tên đúng → bảng điểm cao | 0:20 | Lưu dữ liệu | Doanh |
+
+**Khi demo gặp lỗi:** không gỡ lỗi tại chỗ. Nói một câu *"Phần này nhóm em có quay trong video, em mở đoạn đó"* rồi chuyển sang video. Sau buổi báo cáo mới tìm nguyên nhân.
+
+**Thầy có thể yêu cầu ngoài kịch bản** ("cho thầy xem chế độ X", "mở code chỗ Y"): mỗi người phải biết mở mọi chức năng từ menu và tìm nhanh code của mình trong Visual Studio (Ctrl + T tìm lớp, F12 đi tới định nghĩa). Nên tập thêm một bài nhỏ: **thêm một chế độ chơi đơn giản tại chỗ trong khoảng 5 phút** (một lớp `IGameRule` + một dòng `ModeCatalog`), vì đó là cách chứng minh kiến trúc dễ mở rộng thuyết phục nhất nếu thầy hỏi.
+
 ## 7. Dàn ý nói trong buổi báo cáo
 
 Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi đáp**; đổi thời lượng thì co giãn theo tỉ lệ. Thứ tự bám đúng ba yêu cầu của thầy. Tập đủ cả buổi trong 22/12 – 24/12 (mục 1).
@@ -284,7 +345,9 @@ Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi
 | 5 | Giao diện: vẽ GDI+, phím, HUD, liên kết các màn hình | Đức | 1:30 |
 | 6 | **Bài 5**: AI ba mức | Doanh | 2:30 |
 | 7 | Kiểm thử, làm nhóm, hạn chế, hướng phát triển | Đạt | 1:00 |
-| 8 | Chiếu đoạn video demo ngắn hoặc demo trực tiếp | Đức | 1:30 |
+| 8 | **Demo trực tiếp** theo kịch bản mục 6.2 (lỗi thì chuyển sang video) | Đức điều khiển, mỗi người nói phần mình | 3:30 |
+
+Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn thì rút phần 2–6, giữ nguyên demo. Slide (mục 0.1) đi đúng thứ tự bảng này.
 
 **Câu mở đầu gợi ý (Đạt):** *"Rắn săn mồi là đề tài quen thuộc, nên nhóm em không dừng ở 'ăn mồi, đụng tường thì thua'. Nhóm xây một engine cho phép nhiều chế độ chơi trộn với nhau, nhiều rắn cùng lúc, mồi có hiệu ứng và rắn do máy điều khiển, và mọi chức năng đều kết hợp được với nhau."*
 
@@ -292,7 +355,14 @@ Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi
 
 **Mỗi bài toán nói đúng khuôn:** vấn đề → cách ngây thơ sai ở đâu → cách nhóm làm → test chứng minh. Mỗi người phải trả lời được phần mình **và** giải thích được luồng một tick.
 
-## 8. Câu hỏi thầy có thể hỏi + ý trả lời
+## 8. Vấn đáp: câu hỏi thầy có thể hỏi + ý trả lời
+
+**Cách chuẩn bị:**
+
+- Mỗi người trả lời được câu hỏi về phần mình **và** về luồng một tick (mục 2.3), vì thầy có thể hỏi bất kỳ ai.
+- Câu trả lời nên chỉ được vào code: "ở `GameEngine.Tick`, bước 5…" rồi mở ra cho thầy xem.
+- Tập hỏi chéo 22–24/12: người này đọc câu hỏi bên dưới cho người kia trả lời, bấm giờ mỗi câu dưới 1 phút.
+- Câu không biết thì nói thật là chưa làm hoặc chưa tìm hiểu, kèm hướng sẽ làm; đừng đoán.
 
 **Cấu trúc**
 - *Vì sao tách Core khỏi giao diện?* → Test được không cần form; AI/LAN dùng lại engine; 4 người làm song song.
@@ -330,3 +400,4 @@ Buổi báo cáo ngày **25/12/2026**. Giả định khoảng **15 phút + hỏi
 | 23/11/2026 | Phần 1 của #23: `PlayerKind.BotMedium/BotHard`, vị trí xuất phát mỗi rắn một hàng, snapshot phiên bản 2, cỡ Vừa 26 × 17; tối đa một mồi đặc biệt (PR #27) | Mục 3 LAN, bài 5 Hamilton |
 | 27/11/2026 | PR #30 (`BfsBot`, chọn bot ở menu), nhánh `dat/hamilton-bot` (`HamiltonBot`) | Bài 5 đầy đủ + bảng số liệu 3 mức AI; mục 5 gạch mục đã sửa, thêm giới hạn AI |
 | 28/11/2026 | Hạn nộp và buổi báo cáo chốt 25/12 | Mốc thời gian ở mục 1 (giữ hạn nội bộ 13/12, dự phòng đến 24/12); lịch quay video mục 6; ngày tập nói mục 7 |
+| 30/11/2026 | Thầy dặn 7 thứ cần chuẩn bị: cuốn báo cáo, slide, sản phẩm, source code, video demo, demo trực tiếp, vấn đáp | Mục 0.1 bảng sản phẩm + dàn chương báo cáo; tách mục 6 thành video (6.1) và kịch bản demo trực tiếp (6.2); cách chuẩn bị vấn đáp mục 8 |
