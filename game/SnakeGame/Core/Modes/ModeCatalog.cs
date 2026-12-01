@@ -1,3 +1,5 @@
+using SnakeGame.Core.Bosses;
+
 namespace SnakeGame.Core.Modes;
 
 /// <summary>Các chế độ chơi người chơi chọn được. Thêm chế độ mới thì thêm vào đây và vào <see cref="ModeCatalog"/>.</summary>
@@ -9,6 +11,7 @@ public enum GameMode
     Portal,
     WallGrow,
     Poison,
+    Boss,
 }
 
 /// <summary>Thông tin một chế độ: tên hiển thị, mô tả ngắn và cách tạo rule.</summary>
@@ -24,9 +27,10 @@ public sealed record ModeInfo(GameMode Mode, string Ten, string MoTa, Func<IGame
 /// <item>Chế độ xử lý cạnh bàn (Cổ điển / Không viền / Thư giãn), chọn tối đa một. Không chọn cái nào thì đụng cạnh là thua như Cổ điển.</item>
 /// <item>Cổng dịch chuyển, đứng trước các chế độ sinh vật cản để tường và mồi độc mới tránh được đầu rắn sau khi dịch chuyển.</item>
 /// <item>Mọc tường, rồi Mồi độc.</item>
+/// <item>Đánh boss đứng cuối: boss ra đòn sau khi các chế độ khác đã xử lý xong tick.</item>
 /// </list>
 /// <para><b>Xung đột:</b> Cổ điển, Không viền, Thư giãn loại trừ nhau (cùng xử lý cạnh bàn). Thư giãn còn xung đột với
-/// Mồi độc vì Thư giãn hứa không thể thua.</para>
+/// Mồi độc và Đánh boss vì Thư giãn hứa không thể thua.</para>
 /// </remarks>
 public static class ModeCatalog
 {
@@ -36,6 +40,7 @@ public static class ModeCatalog
         (GameMode.Classic, GameMode.Relax),
         (GameMode.Borderless, GameMode.Relax),
         (GameMode.Relax, GameMode.Poison),
+        (GameMode.Relax, GameMode.Boss),
     };
 
     /// <summary>Tất cả chế độ, theo đúng thứ tự engine gọi rule.</summary>
@@ -47,6 +52,7 @@ public static class ModeCatalog
         new(GameMode.Portal, "Cổng dịch chuyển", "Ăn một đầu cổng thì hiện ra ở đầu kia.", () => new PortalRule()),
         new(GameMode.WallGrow, "Mọc tường", "Mỗi lần ăn mồi, một ô tường mới xuất hiện.", () => new WallGrowRule()),
         new(GameMode.Poison, "Mồi độc", "Mỗi lần ăn có thêm mồi độc, ăn phải là thua.", () => new PoisonRule()),
+        new(GameMode.Boss, "Đánh boss", "Ăn mồi đạn để bắn boss, né các ô boss sắp đánh.", () => new BossRule()),
     };
 
     /// <summary>Thông tin của chế độ <paramref name="mode"/>.</summary>

@@ -133,16 +133,17 @@ flowchart TB
 
 **Ý chính khi trình bày:**
 
-- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (347 test), và AI, LAN dùng lại đúng một engine.
-- **Năm điểm mở rộng**, mỗi chức năng mới là một lớp mới, không sửa engine:
+- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (386 test), và AI, LAN dùng lại đúng một engine.
+- **Sáu điểm mở rộng**, mỗi chức năng mới là một lớp mới, không sửa engine:
 
 | Điểm mở rộng | Ý nghĩa | Các lớp cài |
 |---|---|---|
-| `IGameRule` | Một chế độ chơi, cắm vào 4 điểm móc của tick | 6 chế độ (boss sẽ là chế độ thứ 7) |
+| `IGameRule` | Một chế độ chơi, cắm vào 4 điểm móc của tick | 7 chế độ (Đánh boss là chế độ thứ 7, thêm ngày 30/11) |
 | `IController` | Ai điều khiển rắn | `KeyboardController` (mũi tên, WASD), `AiController` (bot), `NetworkController` (người ở máy khách LAN) |
 | `IBotStrategy` | Cách bot chọn hướng (mẫu Strategy) | `GreedyBot`, `BfsBot`, `HamiltonBot` |
 | `IFoodEffect` | Tác dụng khi ăn mồi đặc biệt | `GrantEffect` (gắn một hiệu ứng: Tia chớp, Khiên, Bóng ma), `IceFoodEffect`. Mồi Vàng chỉ là dữ liệu (điểm, thời gian tồn tại), không cần lớp |
 | `TimedEffect` (lớp trừu tượng) | Hiệu ứng có thời hạn gắn trên rắn | Tia chớp, Băng, Đóng băng, Khiên, Bóng ma |
+| `IBossAttack` | Một đòn của boss: chỉ chọn ô sẽ bị đánh, `BossRule` lo báo trước và gây sát thương | Các đòn của Phước (#38) |
 
 - **`GameSettings`** là thứ duy nhất đi từ màn hình chọn xuống engine: cỡ bàn, tốc độ, số mồi, người chơi, danh sách rule.
 - **Ví dụ "liên kết tốt" để nói:** chơi qua LAN không cần sửa engine. Rắn của máy khách chỉ là một `IController` khác (`NetworkController`); trạng thái gửi đi là `GameSnapshot` đã có từ tuần 4; máy khách vẽ bằng đúng `BoardControl`. Tương tự, bot chỉ là một `IController` nữa nên chơi được ở mọi chế độ, kể cả trộn chế độ.
@@ -154,11 +155,12 @@ flowchart TB
 | `Core/` | `GameEngine`, `Snake`, `Point`, `Grid`, va chạm, `GameSnapshot` | Đạt |
 | `Core/Modes/` | `IGameRule`, 6 chế độ, `ModeCatalog` | Đạt |
 | `Core/Foods/` | `FoodSpawner`, `GameSettings`, mồi đặc biệt, hiệu ứng | Phước |
+| `Core/Bosses/` | `Boss`, `BossRule` (máy trạng thái), `IBossAttack`; các đòn cụ thể | Đạt (khung), Phước (đòn) |
 | `Network/`, `UI/LanLobbyForm`, `UI/LanGameForm` | Chơi LAN: kết nối TCP, phiên máy chủ/máy khách, bộ đệm snapshot, sảnh | Phước |
 | `UI/GameForm`, `UI/BoardControl`, `UI/ModeSelectForm`, `UI/MultiplayerGameOverForm` | Game loop, phím, vẽ bàn, HUD, chọn chế độ, vẽ đường đi bot, kết quả nhiều người | Đức |
 | `UI/MainMenuForm`, `GameOverForm`, `HighScoreForm` | Menu, màn thua, điểm cao | Doanh |
 | `AI/` | `AiController`, `GreedyBot`, `BfsBot` (Doanh); `HamiltonBot` (Đạt) | Doanh, Đạt |
-| `SnakeGame.Tests/` | 347 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
+| `SnakeGame.Tests/` | 386 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
 
 ### 2.3. Sơ đồ lớp chính
 
@@ -383,7 +385,8 @@ Nhóm giữ LAN (chốt 30/11) với điều kiện ở mục 1. Đây là bài 
 - **Kiểm tra tên:** Regex `^[\p{L}\p{N}_\s]{1,20}$` (`\p{L}` nhận chữ tiếng Việt có dấu) + `ErrorProvider`.
 - **Điểm cao:** JSON; `HighScoreEntry : IComparable` (điểm giảm dần, bằng điểm thì ai trước xếp trên); giữ top 10; file hỏng → danh sách rỗng; hiển thị `ListView` Details.
 - **Kiểm thử:** xUnit; `ScriptedController` trả lần lượt các hướng cho sẵn để dựng đúng tình huống va chạm. → [TestHelpers.cs](../game/SnakeGame.Tests/TestHelpers.cs)
-- **Ghép thử mọi tổ hợp (bằng chứng cho "liên kết tốt"):** một bộ test sinh **mọi cách trộn chế độ bật được trên màn chọn** (28 cách, tính bằng duyệt mọi tập con của 6 chế độ rồi bỏ tập có cặp xung đột), mỗi cách chạy với 1, 2, 4 rắn bot × bàn Nhỏ, Vừa × mồi đặc biệt 50%, tổng 168 ván, tới 1.000 tick mỗi ván. Sau mỗi tick kiểm tra các **bất biến**: tối đa một mồi đặc biệt, mồi không đè tường/thân/mồi khác, thân không ra ngoài bàn, thân không tự chồng hay nằm trên tường (trừ Thư giãn và rắn vừa hết bóng ma, là hai trường hợp được phép). Cứ 25 tick gửi trạng thái qua JSON và dựng lại như máy khách LAN, phải ra đúng chuỗi JSON cũ. Lần chạy 30/11: không lỗi, không vi phạm. → [CombinationTests.cs](../game/SnakeGame.Tests/CombinationTests.cs)
+- **Ghép thử mọi tổ hợp (bằng chứng cho "liên kết tốt"):** một bộ test sinh **mọi cách trộn chế độ bật được trên màn chọn** (duyệt mọi tập con của các chế độ rồi bỏ tập có cặp xung đột: 28 cách với 6 chế độ, 52 cách từ khi thêm Đánh boss), mỗi cách chạy với 1, 2, 4 rắn bot × bàn Nhỏ, Vừa × mồi đặc biệt 50%, tổng 312 ván, tới 1.000 tick mỗi ván. Sau mỗi tick kiểm tra các **bất biến**: tối đa một mồi đặc biệt, mồi không đè tường/thân/mồi khác, thân không ra ngoài bàn, thân không tự chồng hay nằm trên tường (trừ Thư giãn và rắn vừa hết bóng ma, là hai trường hợp được phép). Cứ 25 tick gửi trạng thái qua JSON và dựng lại như máy khách LAN, phải ra đúng chuỗi JSON cũ. Lần chạy 30/11: không lỗi, không vi phạm. → [CombinationTests.cs](../game/SnakeGame.Tests/CombinationTests.cs)
+- **Máy trạng thái của boss:** `BossRule` đi vòng *Chờ → Báo trước → Tấn công → Hồi chiêu*, mỗi giai đoạn đếm ngược số tick. Đòn (`IBossAttack`) khai báo thời gian bằng **giây**, `BossRule` đổi ra tick theo `GameEngine.Interval` **ngay lúc ra đòn**: ván đã nhanh lên thì số tick báo trước nhiều hơn, người chơi vẫn có đúng khoảng thời gian thật để né. Mỗi đòn chỉ chọn ô; ô ngoài bàn hay ô của boss bị bỏ, đòn không chọn được ô nào thì bỏ lượt. Chỗ đặt boss: khối 2 × 2 gần giữa bàn nhất, không đè tường, thân rắn, và cách đầu rắn hơn 3 ô. → [BossRule.cs](../game/SnakeGame/Core/Bosses/BossRule.cs)
 - **Làm nhóm:** chốt interface trước (10/11) rồi chia việc; nhánh riêng + Pull Request + review; mỗi Form chỉ một người sửa `.Designer.cs`.
 
 ## 5. Hạn chế hiện tại
@@ -520,7 +523,8 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 
 **Boss (nếu làm xong)**
 - *Thêm boss có phải sửa engine không?* → Boss là một `IGameRule` mới: `OnStart` đặt boss, `OnTick` di chuyển và ra đòn, `OnCollision` xử lý rắn đụng boss. Đây là ví dụ điểm mở rộng ở mục 2.1.
-- *Làm sao để boss công bằng?* → Đòn luôn báo trước (ô nhấp nháy) và luôn chừa lối né; thời hạn tính theo tick như bài 4.
+- *Làm sao để boss công bằng?* → Đòn luôn báo trước (ô nhấp nháy) và luôn chừa lối né. Thời gian báo trước khai bằng giây và đổi ra tick theo tốc độ hiện tại của ván, nên ván nhanh lên thì người chơi vẫn có đủ thời gian thật để né.
+- *Vì sao tách đòn ra `IBossAttack`?* → Đòn chỉ trả lời "đánh ô nào", còn báo trước, gây sát thương, hồi chiêu do `BossRule` lo chung. Thêm đòn mới là thêm một lớp nhỏ, test riêng được (ô trong bàn, luôn còn ô an toàn), và hai người làm song song không đụng file nhau.
 
 **WinForms**
 - *Vì sao không nháy?* → `DoubleBuffered` trên lớp kế thừa `Panel`, vẽ trong `OnPaint`, không dùng `CreateGraphics()`.
@@ -545,3 +549,4 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 28/11/2026 | Hạn nộp và buổi báo cáo chốt 25/12 | Mốc thời gian ở mục 1 (giữ hạn nội bộ 13/12, dự phòng đến 24/12); lịch quay video mục 6; ngày tập nói mục 7 |
 | 30/11/2026 | Thầy dặn 7 thứ cần chuẩn bị: cuốn báo cáo, slide, sản phẩm, source code, video demo, demo trực tiếp, vấn đáp | Mục 0.1 bảng sản phẩm + dàn chương báo cáo; tách mục 6 thành video (6.1) và kịch bản demo trực tiếp (6.2); cách chuẩn bị vấn đáp mục 8 |
 | 30/11/2026 | PR #32 (`ModeSelectForm`, vẽ đường đi bot), PR #34 (LAN: sảnh, phiên, `SnapshotBuffer`); ghép thử mọi tổ hợp (`CombinationTests`) và chạy thử giao diện ván trộn chế độ + 2 người + 2 bot; nhóm chốt giữ LAN, làm boss bản tối thiểu, ngừng tính năng 13/12 | Mục 1 quyết định và mốc mới; mục 2 vẽ lại sơ đồ tầng (AI, Network), thêm sơ đồ lớp chính 2.3; bài 4 viết theo code đã merge; bài 6 LAN; mục 4 ghép thử; mục 5 lỗi giao diện và LAN; mục 6.1 cảnh LAN, boss; mục 8 câu hỏi LAN, boss |
+| 30/11/2026 | Phần 1 của #37: `Core/Bosses/` (`Boss`, `BossRule` máy trạng thái, `IBossAttack`), `GameMode.Boss` xung đột Thư giãn | Mục 2.1 điểm mở rộng `IBossAttack`, 7 chế độ; 2.2 thư mục `Core/Bosses/`; mục 4 máy trạng thái boss, ghép thử 52 cách; mục 8 câu hỏi boss |
