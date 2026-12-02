@@ -19,6 +19,23 @@ namespace SnakeGame.UI;
 /// </remarks>
 public sealed class LanGameForm : Form
 {
+    /// <summary>
+    /// Đếm ngược trước mỗi ván. Hai máy cùng thấy mà không cần thêm thông điệp mạng: máy chủ gửi bàn ván mới
+    /// ngay khi mở form rồi đếm; máy khách mở form ngay khi nhận bàn đó rồi cũng đếm. Lệch nhau chỉ khoảng nửa ping.
+    /// </summary>
+    public const int CountdownMs = 3000;
+
+    private readonly Label _countdown = new()
+    {
+        AutoSize = false,
+        Size = new Size(140, 120),
+        TextAlign = ContentAlignment.MiddleCenter,
+        Font = new Font("Segoe UI", 48F, FontStyle.Bold),
+        BackColor = Color.Black,
+        ForeColor = Color.White,
+    };
+
+    private long _startAtMs;
     private readonly GameEngine _engine;
     private readonly BoardControl _board;
     private readonly Label _hud;
@@ -93,9 +110,31 @@ public sealed class LanGameForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        _startAtMs = Environment.TickCount64 + CountdownMs;
+        UpdateCountdown(Environment.TickCount64);
         UpdateHud();
         _timer.Start();
     }
+
+    /// <summary>Hiện số giây còn lại trước khi vào ván. Trả về true nếu vẫn đang đếm.</summary>
+    private bool UpdateCountdown(long nowMs)
+    {
+        long remaining = _startAtMs - nowMs;
+        if (remaining <= 0)
+        {
+            _countdown.Visible = false;
+            return false;
+        }
+
+        _countdown.Text = ((remaining + 999) / 1000).ToString(); // 3, 2, 1
+        _countdown.Visible = true;
+        return true;
+    }
+
+    private void CenterCountdown() =>
+        _countdown.Location = new System.Drawing.Point(
+            (_board.ClientSize.Width - _countdown.Width) / 2,
+            (_board.ClientSize.Height - _countdown.Height) / 2);
 
     private Label CreateHud() => new()
     {
@@ -109,6 +148,11 @@ public sealed class LanGameForm : Form
     {
         Controls.Add(_board);
         Controls.Add(_hud);
+
+        // Ô số đếm ngược nằm giữa bàn chơi, đè lên trên.
+        _board.Controls.Add(_countdown);
+        _board.Resize += (_, _) => CenterCountdown();
+        CenterCountdown();
     }
 
     // ---------------- Máy chủ ----------------
@@ -116,11 +160,17 @@ public sealed class LanGameForm : Form
     private void OnHostTick(object? sender, EventArgs e)
     {
         var host = _host!;
-        host.Poll(Environment.TickCount64); // Lấy phím mới nhất của khách ngay trước tick.
+        long now = Environment.TickCount64;
+        host.Poll(now); // Lấy phím mới nhất của khách ngay trước tick.
         if (!host.IsConnected)
         {
             CloseWith(DialogResult.Abort);
             return;
+        }
+
+        if (UpdateCountdown(now))
+        {
+            return; // Chưa hết đếm ngược: rắn đứng yên. Poll ở trên vẫn chạy nên Ping và mất kết nối vẫn được xử lý.
         }
 
         _engine.Tick(); // Đang tạm dừng thì engine tự bỏ qua.
@@ -155,6 +205,7 @@ public sealed class LanGameForm : Form
 
         // Đọc mạng ngay tại đây thay vì chờ Timer của sảnh, bớt một nhịp trễ.
         client.Poll(now);
+        UpdateCountdown(now); // Máy khách chỉ hiện số; rắn tự đứng yên vì máy chủ chưa tick.
 
         // Phát đều nhịp từ bộ đệm, không vẽ ngay gói mới nhất (xem SnapshotBuffer).
         if (client.Buffer.Next(now) is { } snapshot && client.TryApply(_engine, snapshot))
@@ -193,7 +244,7 @@ public sealed class LanGameForm : Form
             return true;
         }
 
-        if (key == Keys.P && _host is not null && _engine.State != GameState.GameOver)
+        if (key == Keys.P && _host is not null && _engine.State != GameState.GameOver && !_countdown.Visible)
         {
             // Chỉ chủ phòng tạm dừng được; máy khách thấy chữ TẠM DỪNG qua snapshot.
             _engine.TogglePause();
@@ -264,6 +315,7 @@ public sealed class LanGameForm : Form
         _timer.Stop();
         _timer.Dispose();
         _hud.Font.Dispose();
+        _countdown.Font.Dispose();
         if (_host is not null)
         {
             _engine.GameOver -= OnHostGameOver;
