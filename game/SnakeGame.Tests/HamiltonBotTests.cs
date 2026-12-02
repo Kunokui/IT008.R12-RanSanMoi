@@ -189,4 +189,16 @@ public class HamiltonBotTests
 
         Assert.False(bot.IsFollowingCycle);
     }
+
+    [Fact]
+    public void CheDoBoss_NhuongChoBfs()
+    {
+        // Chu trình đi qua mọi ô, kể cả ô của boss.
+        var bot = new HamiltonBot();
+        var game = CreateSolo(MapSize.Small, GameMode.Boss, 1, bot, out var snake);
+
+        bot.ChooseDirection(game, snake);
+
+        Assert.False(bot.IsFollowingCycle);
+    }
 }

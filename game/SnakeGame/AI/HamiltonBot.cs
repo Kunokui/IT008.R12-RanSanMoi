@@ -1,4 +1,5 @@
 using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 using Point = SnakeGame.Core.Point;
@@ -173,7 +174,7 @@ public sealed class HamiltonBot : IBotStrategy
     // Chu trình chỉ an toàn khi trên bàn không có gì khác chặn đường ngoài thân chính rắn này.
     private static bool CanUseCycle(GameEngine game, Snake snake) =>
         game.Walls.Count == 0
-        && !game.Rules.Any(r => r is WallGrowRule or PoisonRule or PortalRule)
+        && !game.Rules.Any(r => r is WallGrowRule or PoisonRule or PortalRule or BossRule)
         && !game.Foods.Any(f => f.Type is FoodType.Poison or FoodType.Portal)
         && !game.Snakes.Any(s => s != snake && s.IsAlive);
 

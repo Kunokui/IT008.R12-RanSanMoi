@@ -1,5 +1,6 @@
 ﻿using SnakeGame.AI;
 using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 
@@ -12,7 +13,8 @@ namespace SnakeGame.Tests;
 /// </summary>
 /// <remarks>
 /// Hai chỗ thân rắn được phép chồng lên nhau hoặc nằm trên tường, nên không kiểm tra: chế độ Thư giãn (cố ý đi xuyên
-/// mọi thứ) và rắn vừa hết bóng ma (đi xuyên khi còn hiệu ứng, phần thân còn kẹt lại tới khi đuôi đi qua).
+/// mọi thứ) và rắn vừa hết bóng ma (đi xuyên khi còn hiệu ứng, phần thân còn kẹt lại tới khi đuôi đi qua; nếu rắn bị
+/// đóng băng ngay sau đó thì thân kẹt lâu hơn, nên khoảng được miễn tính theo số bước đã đi chứ không theo số tick).
 /// </remarks>
 public class CombinationTests
 {
@@ -76,20 +78,31 @@ public class CombinationTests
     private static void RunAndCheck(GameEngine game, string name)
     {
         bool relax = game.Rules.Any(r => r is RelaxRule);
-        var lastGhostTick = new Dictionary<int, int>();
+        // Số bước rắn đã thật sự đi kể từ lần cuối còn bóng ma (đứng yên vì bị đóng băng thì không tính).
+        var movesSinceGhost = new Dictionary<int, int>();
+        var lastHead = game.Snakes.ToDictionary(s => s.Id, s => s.Head);
         for (int tick = 1; tick <= MaxTicks && game.State != GameState.GameOver; tick++)
         {
             game.Tick();
-            foreach (var snake in game.Snakes.Where(s => s.HasEffect<GhostEffect>()))
+            foreach (var snake in game.Snakes)
             {
-                lastGhostTick[snake.Id] = tick;
+                if (snake.HasEffect<GhostEffect>())
+                {
+                    movesSinceGhost[snake.Id] = 0;
+                }
+                else if (movesSinceGhost.ContainsKey(snake.Id) && snake.Head != lastHead[snake.Id])
+                {
+                    movesSinceGhost[snake.Id]++;
+                }
+
+                lastHead[snake.Id] = snake.Head;
             }
 
             string where = $"{name}, tick {tick}";
             CheckBoard(game, where);
             foreach (var snake in game.Snakes.Where(s => s.IsAlive))
             {
-                bool mayOverlap = relax || (lastGhostTick.TryGetValue(snake.Id, out int g) && tick - g <= snake.Length + 1);
+                bool mayOverlap = relax || (movesSinceGhost.TryGetValue(snake.Id, out int m) && m <= snake.Length + 1);
                 CheckSnake(game, snake, mayOverlap, where);
             }
 
@@ -110,6 +123,14 @@ public class CombinationTests
         Assert.True(game.Foods.All(f => grid.Contains(f.Position)), $"{where}: mồi ngoài bàn");
         Assert.False(game.Foods.Any(f => game.Walls.Contains(f.Position)), $"{where}: mồi nằm trên tường");
         Assert.True(game.Walls.All(grid.Contains), $"{where}: tường ngoài bàn");
+
+        var boss = game.Rules.OfType<BossRule>().FirstOrDefault();
+        if (boss?.Boss is { IsDefeated: false } b)
+        {
+            Assert.True(game.Foods.Count(f => f.Type == FoodType.Bullet) <= 1, $"{where}: hơn một mồi đạn");
+            Assert.False(game.Foods.Any(f => f.Type == FoodType.Bullet && b.Contains(f.Position)), $"{where}: mồi đạn nằm trên boss");
+            Assert.True(boss.Bullets.All(x => grid.Contains(x.Position) && !b.Contains(x.Position)), $"{where}: đạn ngoài bàn hoặc trong boss");
+        }
     }
 
     private static void CheckSnake(GameEngine game, Snake snake, bool mayOverlap, string where)

@@ -48,4 +48,10 @@ public enum FoodType
     /// Tính vào <see cref="GameSettings.FoodCount"/>.
     /// </summary>
     Ghost,
+
+    /// <summary>
+    /// Mồi đạn của chế độ Đánh boss: +1 điểm, +1 đốt, rồi đầu rắn bắn một viên đạn theo hướng đang đi.
+    /// Không tính vào <see cref="GameSettings.FoodCount"/>; <see cref="Bosses.BossRule"/> tự sinh và tự xử lý.
+    /// </summary>
+    Bullet,
 }
