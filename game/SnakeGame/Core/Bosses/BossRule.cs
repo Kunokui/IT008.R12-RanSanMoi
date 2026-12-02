@@ -1,3 +1,4 @@
+using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 
 namespace SnakeGame.Core.Bosses;
@@ -27,14 +28,17 @@ public enum BossPhase
 /// <para>Giao diện lấy rule này bằng <c>game.Rules.OfType&lt;BossRule&gt;().FirstOrDefault()</c>; không có thì ván
 /// không phải chế độ boss. Đọc <see cref="Boss"/>, <see cref="WarningCells"/>, <see cref="DangerCells"/> để vẽ,
 /// nghe <see cref="AttackWarning"/>, <see cref="BossDamaged"/>… để phát âm thanh.</para>
-/// <para>Phần 1 (#37) mới có khung: đặt boss, máy trạng thái, trừ máu. Sát thương lên rắn, đâm vào boss, mồi đạn
-/// và đạn bay làm ở phần 2.</para>
+/// <para><b>Mồi đạn:</b> trên bàn luôn có một mồi đạn (<see cref="FoodType.Bullet"/>, không đè lên boss). Rắn ăn vào
+/// thì dài thêm 1 đốt, +1 điểm như mồi thường, và đầu rắn tự bắn một viên đạn (<see cref="Bullets"/>) theo hướng
+/// đang đi, không cần phím riêng nên bot cũng chơi được.</para>
+/// <para>Chưa làm (#37 phần 2): sát thương lên rắn, đâm vào boss, boss di chuyển, boss trong snapshot.</para>
 /// </remarks>
 public sealed class BossRule : IGameRule
 {
     private static readonly HashSet<Point> NoCells = new();
 
     private readonly List<IBossAttack> _attacks;
+    private readonly List<Bullet> _bullets = new();
     private HashSet<Point> _warningCells = NoCells;
     private HashSet<Point> _dangerCells = NoCells;
     private int _nextAttack;
@@ -63,6 +67,15 @@ public sealed class BossRule : IGameRule
 
     /// <summary>Không đặt boss gần đầu rắn hơn ngần này ô (tính cả đường chéo), để rắn không đâm vào ngay. Mặc định 3.</summary>
     public int SafeRadius { get; init; } = 3;
+
+    /// <summary>Số ô đạn bay mỗi tick. Mặc định 2, nhanh hơn rắn nên rắn không đuổi kịp đạn của mình.</summary>
+    public int BulletSpeed { get; init; } = 2;
+
+    /// <summary>Số máu boss mất khi trúng một viên đạn. Mặc định 1.</summary>
+    public int BulletDamage { get; init; } = 1;
+
+    /// <summary>Các viên đạn đang bay.</summary>
+    public IReadOnlyList<Bullet> Bullets => _bullets;
 
     /// <summary>Các đòn, boss dùng lần lượt rồi quay lại đòn đầu.</summary>
     public IReadOnlyList<IBossAttack> Attacks => _attacks;
@@ -97,14 +110,35 @@ public sealed class BossRule : IGameRule
     /// <summary>Boss hết máu. Gọi trước khi engine báo hết ván.</summary>
     public event EventHandler<BossDamagedEventArgs>? BossDefeated;
 
+    /// <summary>Rắn vừa ăn mồi đạn và bắn ra một viên.</summary>
+    public event EventHandler<BulletFiredEventArgs>? BulletFired;
+
+    /// <summary>Tạo một mồi đạn ở ô <paramref name="position"/>: +1 điểm, +1 đốt như mồi thường.</summary>
+    public static Food CreateBulletFood(Point position) => new(position, FoodType.Bullet);
+
     public void OnStart(GameEngine game)
     {
         Boss = new Boss(ChoosePosition(game), MaxHealth);
         _nextAttack = 0;
+        _bullets.Clear();
         ClearCells();
         CurrentAttack = null;
         Phase = BossPhase.Idle;
         PhaseTicksLeft = TicksFor(game, StartDelaySeconds);
+        EnsureBulletFood(game);
+    }
+
+    public void OnFoodEaten(GameEngine game, Snake snake, Food food)
+    {
+        if (food.Type != FoodType.Bullet || Boss is null || Boss.IsDefeated)
+        {
+            return;
+        }
+
+        // Đạn ra từ đầu rắn (ô vừa ăn mồi); cuối tick này đã bay BulletSpeed ô, nên luôn đi trước đầu rắn.
+        var bullet = new Bullet(snake.Head, snake.Direction, snake);
+        _bullets.Add(bullet);
+        BulletFired?.Invoke(this, new BulletFiredEventArgs(bullet));
     }
 
     public void OnTick(GameEngine game)
@@ -113,6 +147,14 @@ public sealed class BossRule : IGameRule
         {
             return;
         }
+
+        MoveBullets(game);
+        if (Boss.IsDefeated || game.State != GameState.Playing)
+        {
+            return;
+        }
+
+        EnsureBulletFood(game);
 
         PhaseTicksLeft--;
         if (PhaseTicksLeft > 0)
@@ -155,6 +197,7 @@ public sealed class BossRule : IGameRule
         if (Boss.IsDefeated)
         {
             ClearCells();
+            _bullets.Clear();
             CurrentAttack = null;
             Phase = BossPhase.Idle;
             PhaseTicksLeft = 0;
@@ -168,6 +211,52 @@ public sealed class BossRule : IGameRule
     {
         ArgumentNullException.ThrowIfNull(game);
         return Math.Max(1, (int)Math.Ceiling(seconds * 1000 / game.Interval));
+    }
+
+    // Mỗi viên bay từng ô một (để không bay vọt qua boss): trúng boss thì trừ máu, ra ngoài bàn hoặc trúng tường thì mất.
+    private void MoveBullets(GameEngine game)
+    {
+        foreach (var bullet in _bullets.ToList())
+        {
+            for (int step = 0; step < BulletSpeed; step++)
+            {
+                var next = bullet.Position.Move(bullet.Direction);
+                if (Boss!.Contains(next))
+                {
+                    _bullets.Remove(bullet);
+                    DamageBoss(game, BulletDamage, bullet.Owner);
+                    break;
+                }
+
+                if (!game.Grid.Contains(next) || game.Walls.Contains(next))
+                {
+                    _bullets.Remove(bullet);
+                    break;
+                }
+
+                bullet.Position = next;
+            }
+
+            if (Boss!.IsDefeated)
+            {
+                return;
+            }
+        }
+    }
+
+    // Trên bàn luôn có một mồi đạn, không đè lên boss. Bàn kín hết thì thôi.
+    private void EnsureBulletFood(GameEngine game)
+    {
+        if (game.Foods.Any(f => f.Type == FoodType.Bullet))
+        {
+            return;
+        }
+
+        var cells = FoodSpawner.GetEmptyCells(game, Boss!.Contains);
+        if (cells.Count > 0)
+        {
+            game.Foods.Add(CreateBulletFood(cells[game.Random.Next(cells.Count)]));
+        }
     }
 
     private void BeginWarning(GameEngine game)

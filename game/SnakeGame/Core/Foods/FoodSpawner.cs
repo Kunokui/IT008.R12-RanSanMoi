@@ -74,15 +74,18 @@ public static class FoodSpawner
         return food;
     }
 
-    /// <summary>Loại mồi do rule tự sinh và tự xử lý, không thuộc số mồi <see cref="GameSettings.FoodCount"/>.</summary>
-    public static bool IsRuleManaged(FoodType type) => type is FoodType.Poison or FoodType.Portal;
+    /// <summary>
+    /// Loại mồi do rule tự sinh và tự xử lý (mồi độc, cổng dịch chuyển, mồi đạn), không thuộc số mồi
+    /// <see cref="GameSettings.FoodCount"/>.
+    /// </summary>
+    public static bool IsRuleManaged(FoodType type) => type is FoodType.Poison or FoodType.Portal or FoodType.Bullet;
 
     /// <summary>Mồi đặc biệt do spawner sinh (vàng, tia chớp, băng, khiên, bóng ma): không phải mồi thường, không do rule quản lý.</summary>
     public static bool IsSpecial(FoodType type) => type != FoodType.Normal && !IsRuleManaged(type);
 
     /// <summary>
     /// Sinh thêm mồi cho tới khi trên bàn có đủ <paramref name="count"/> mồi, hoặc hết ô trống.
-    /// Mồi do rule tự quản lý (mồi độc, cổng dịch chuyển) không được tính, để các chế độ đó không làm bớt mồi thường.
+    /// Mồi do rule tự quản lý (mồi độc, cổng dịch chuyển, mồi đạn) không được tính, để các chế độ đó không làm bớt mồi thường.
     /// </summary>
     public static void Refill(GameEngine game, int count, Func<Point, bool>? isBlocked = null)
     {
