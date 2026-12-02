@@ -138,6 +138,21 @@ public class SnapshotBufferTests
     }
 
     [Fact]
+    public void TamDung_KhongTangDoDem()
+    {
+        var buffer = new SnapshotBuffer();
+        int before = buffer.Target;
+
+        // Đang chơi đều, rồi chủ phòng bấm P: máy chủ gửi gói "tạm dừng" mỗi tick trong 3 giây, rồi chơi tiếp.
+        long tick = 1;
+        Play(buffer, 0, 6000, t => t % Interval != 0 ? []
+            : [Snap(tick++, t is >= 1500 and < 4500 ? GameState.Paused : GameState.Playing)]);
+
+        Assert.Equal(0, buffer.Underruns);
+        Assert.Equal(before, buffer.Target);
+    }
+
+    [Fact]
     public void TakeLast_LayGoiCuoi_VaBoHet()
     {
         var buffer = new SnapshotBuffer();
