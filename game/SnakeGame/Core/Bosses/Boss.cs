@@ -23,6 +23,9 @@ public sealed class Boss
     /// <summary>Máu còn lại, từ 0 tới <see cref="MaxHealth"/>.</summary>
     public int Health { get; internal set; }
 
+    /// <summary>Số lần boss đã bật lại khi đụng tường, cạnh bàn hay rắn. Giao diện dùng để đổi màu boss mỗi lần bật.</summary>
+    public int Bounces { get; internal set; }
+
     /// <summary>Máu lúc đầu ván, dùng để vẽ thanh máu.</summary>
     public int MaxHealth { get; }
 

@@ -44,7 +44,7 @@ public class BossRuleTests
     }
 
     private static BossRule Rule(params IBossAttack[] attacks) =>
-        new(attacks) { StartDelaySeconds = 1, CooldownSeconds = 2 };
+        new(attacks) { StartDelaySeconds = 1, CooldownSeconds = 2, MoveSeconds = 0 };
 
     [Fact]
     public void OnStart_DatBossGiuaBanVaDayMau()
