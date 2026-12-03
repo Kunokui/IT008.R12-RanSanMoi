@@ -1,0 +1,188 @@
+using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
+using SnakeGame.Core.Foods;
+using SnakeGame.Core.Modes;
+
+namespace SnakeGame.Tests;
+
+public class BossDamageTests
+{
+    // Interval 100 ms: 1 giây = 10 tick. Chờ 1 giây, báo trước 1 giây, đánh 0,5 giây, nghỉ 2 giây:
+    // tick 10 bắt đầu báo trước, tick 20 bắt đầu đánh, tick 25 hết đòn, tick 55 đòn sau bắt đầu đánh.
+    private const int AttackTick = 20;
+    private const int EndAttackTick = 25;
+    private const int NextAttackTick = 55;
+
+    // Bàn width × 10 Không viền, rắn đi ngang hàng 0 (đầu ở x = length - 1) nên sống mãi nếu không trúng đòn.
+    // Boss ở giữa bàn, không đụng hàng 0; mồi đạn dời ra góc dưới phải để rắn không ăn.
+    private static (GameEngine Game, BossRule Rule, Snake Snake) Create(int length, Point[] attackCells, int width = 10)
+    {
+        var rule = new BossRule(new[] { new FixedAttack("Đòn thử", attackCells) })
+        {
+            StartDelaySeconds = 1,
+            CooldownSeconds = 2,
+        };
+        var settings = new GameSettings { Width = width, Height = 10, FoodCount = 0, Interval = 100 };
+        settings.Rules.Add(new BorderlessRule());
+        settings.Rules.Add(rule);
+        var game = new GameEngine(settings, new Random(1));
+        var body = Enumerable.Range(0, length).Select(i => new Point(length - 1 - i, 0)).ToArray();
+        var snake = game.AddSnake(0, Direction.Right, null, body);
+        game.Start();
+        Assert.Single(game.Foods, f => f.Type == FoodType.Bullet).Position = new Point(width - 1, 9);
+        return (game, rule, snake);
+    }
+
+    private static Point[] Row(int y, int width = 10) => Enumerable.Range(0, width).Select(x => new Point(x, y)).ToArray();
+
+    private static void TickUntil(GameEngine game, int tick)
+    {
+        while (game.TickCount < tick && game.State != GameState.GameOver)
+        {
+            game.Tick();
+        }
+    }
+
+    [Fact]
+    public void DungTrongODangBaoTruoc_ChuaChet_DenLucDanhThiChet()
+    {
+        var (game, rule, snake) = Create(1, Row(0));
+        var hits = new List<SnakeHitEventArgs>();
+        rule.SnakeHit += (_, e) => hits.Add(e);
+
+        TickUntil(game, AttackTick - 1);
+        Assert.Equal(BossPhase.Warning, rule.Phase);
+        Assert.Contains(snake.Head, rule.WarningCells);
+        Assert.True(snake.IsAlive);
+
+        game.Tick();
+
+        Assert.Equal(BossPhase.Attacking, rule.Phase);
+        Assert.False(snake.IsAlive);
+        var hit = Assert.Single(hits);
+        Assert.Same(snake, hit.Snake);
+        Assert.False(hit.Blocked);
+        Assert.Equal("Đòn thử", hit.Attack.Ten);
+        Assert.Equal(GameState.GameOver, game.State);
+    }
+
+    [Fact]
+    public void ChiMotDotThanTrongVung_CungChet()
+    {
+        // Lúc đòn đánh (tick 20), rắn 3 đốt có đầu ở (2, 0), đuôi ở (0, 0): chỉ đuôi nằm trong vùng.
+        var (game, _, snake) = Create(3, new[] { new Point(0, 0) });
+
+        TickUntil(game, AttackTick);
+
+        Assert.Equal(new Point(2, 0), snake.Head);
+        Assert.False(snake.IsAlive);
+    }
+
+    [Fact]
+    public void NgoaiVung_KhongSaoSuotDon()
+    {
+        var (game, rule, snake) = Create(1, Row(9));
+        int hits = 0;
+        rule.SnakeHit += (_, _) => hits++;
+
+        TickUntil(game, EndAttackTick);
+
+        Assert.Equal(BossPhase.Cooldown, rule.Phase);
+        Assert.True(snake.IsAlive);
+        Assert.Equal(0, hits);
+    }
+
+    [Fact]
+    public void DiVaoVungGiuaLucDanh_CungChet()
+    {
+        // Đòn đánh ô (3, 0) từ tick 20 tới hết tick 24. Đầu rắn ở x = tick % 10: lúc đòn bắt đầu rắn chưa tới,
+        // tick 23 mới bước vào ô đang bị đánh thì chết ngay.
+        var (game, _, snake) = Create(1, new[] { new Point(3, 0) });
+
+        TickUntil(game, AttackTick);
+        Assert.True(snake.IsAlive);
+
+        TickUntil(game, 22);
+        Assert.True(snake.IsAlive);
+
+        game.Tick();
+
+        Assert.Equal(new Point(3, 0), snake.Head);
+        Assert.False(snake.IsAlive);
+    }
+
+    [Fact]
+    public void TickDonVuaHet_KhongDanhNua()
+    {
+        // Đầu rắn tới (5, 0) đúng tick 25, lúc đòn vừa hết.
+        var (game, rule, snake) = Create(1, new[] { new Point(5, 0) });
+
+        TickUntil(game, EndAttackTick);
+
+        Assert.Equal(new Point(5, 0), snake.Head);
+        Assert.Empty(rule.DangerCells);
+        Assert.True(snake.IsAlive);
+    }
+
+    [Fact]
+    public void Khien_DoThayMotDon_DungYenTrongVungSuotDonVanSong_DonSauThiChet()
+    {
+        // Bàn rộng 100 ô để rắn không qua mép trước tick 55: ở chế độ Không viền, khiên hiện vỡ khi rắn qua mép bàn.
+        var (game, rule, snake) = Create(1, Row(0, 100), width: 100);
+        game.AddEffect(snake, new ShieldEffect());
+        var hits = new List<SnakeHitEventArgs>();
+        rule.SnakeHit += (_, e) => hits.Add(e);
+
+        TickUntil(game, AttackTick);
+
+        Assert.True(snake.IsAlive);
+        Assert.False(snake.HasEffect<ShieldEffect>());
+        Assert.True(Assert.Single(hits).Blocked);
+
+        TickUntil(game, EndAttackTick);
+        Assert.True(snake.IsAlive);
+        Assert.Single(hits);
+
+        TickUntil(game, NextAttackTick - 1);
+        Assert.True(snake.IsAlive);
+
+        game.Tick();
+
+        Assert.False(snake.IsAlive);
+        Assert.False(hits[^1].Blocked);
+    }
+
+    [Fact]
+    public void BongMa_KhongCheDuoc()
+    {
+        var (game, _, snake) = Create(1, Row(0));
+        game.AddEffect(snake, new GhostEffect(1000));
+
+        TickUntil(game, AttackTick);
+
+        Assert.False(snake.IsAlive);
+    }
+
+    [Fact]
+    public void HaiRan_ChiRanTrongVungChet()
+    {
+        var rule = new BossRule(new[] { new FixedAttack("Đòn thử", Row(0)) }) { StartDelaySeconds = 1, CooldownSeconds = 2 };
+        var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 0, Interval = 100 };
+        settings.Rules.Add(new BorderlessRule());
+        settings.Rules.Add(rule);
+        var game = new GameEngine(settings, new Random(1));
+        var inside = game.AddSnake(0, Direction.Right, null, new Point(0, 0));
+        var outside = game.AddSnake(1, Direction.Right, null, new Point(0, 9));
+        GameOverEventArgs? over = null;
+        game.GameOver += (_, e) => over = e;
+        game.Start();
+        Assert.Single(game.Foods, f => f.Type == FoodType.Bullet).Position = new Point(9, 5);
+
+        TickUntil(game, AttackTick);
+
+        Assert.False(inside.IsAlive);
+        Assert.True(outside.IsAlive);
+        Assert.Equal(GameState.GameOver, game.State);
+        Assert.Same(outside, over!.Winner);
+    }
+}

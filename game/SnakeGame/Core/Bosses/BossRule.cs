@@ -12,7 +12,7 @@ public enum BossPhase
     /// <summary>Báo trước: <see cref="BossRule.WarningCells"/> nhấp nháy, chưa gây sát thương.</summary>
     Warning,
 
-    /// <summary>Tấn công: <see cref="BossRule.DangerCells"/> đang gây sát thương.</summary>
+    /// <summary>Tấn công: rắn có đốt nằm trong <see cref="BossRule.DangerCells"/> thì chết (khiên đỡ được).</summary>
     Attacking,
 
     /// <summary>Hồi chiêu: nghỉ giữa hai đòn.</summary>
@@ -31,7 +31,10 @@ public enum BossPhase
 /// <para><b>Mồi đạn:</b> trên bàn luôn có một mồi đạn (<see cref="FoodType.Bullet"/>, không đè lên boss). Rắn ăn vào
 /// thì dài thêm 1 đốt, +1 điểm như mồi thường, và đầu rắn tự bắn một viên đạn (<see cref="Bullets"/>) theo hướng
 /// đang đi, không cần phím riêng nên bot cũng chơi được.</para>
-/// <para>Chưa làm (#37 phần 2): sát thương lên rắn, đâm vào boss, boss di chuyển, boss trong snapshot.</para>
+/// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có bất kỳ đốt nào nằm trong <see cref="DangerCells"/>
+/// thì chết. Rắn có khiên thì khiên vỡ thay, và được che suốt đòn đó (đứng yên trong vùng cũng không chết ở các tick
+/// sau của cùng đòn). Bóng ma không che được: bóng ma chỉ đi xuyên vật cản, không né được đòn đánh trúng ô.</para>
+/// <para>Chưa làm (#37 phần 2): đâm vào boss, boss di chuyển, boss trong snapshot.</para>
 /// </remarks>
 public sealed class BossRule : IGameRule
 {
@@ -39,6 +42,7 @@ public sealed class BossRule : IGameRule
 
     private readonly List<IBossAttack> _attacks;
     private readonly List<Bullet> _bullets = new();
+    private readonly HashSet<Snake> _shieldedThisAttack = new();
     private HashSet<Point> _warningCells = NoCells;
     private HashSet<Point> _dangerCells = NoCells;
     private int _nextAttack;
@@ -113,6 +117,9 @@ public sealed class BossRule : IGameRule
     /// <summary>Rắn vừa ăn mồi đạn và bắn ra một viên.</summary>
     public event EventHandler<BulletFiredEventArgs>? BulletFired;
 
+    /// <summary>Rắn trúng đòn của boss: chết, hoặc khiên vỡ thay (<see cref="SnakeHitEventArgs.Blocked"/>).</summary>
+    public event EventHandler<SnakeHitEventArgs>? SnakeHit;
+
     /// <summary>Tạo một mồi đạn ở ô <paramref name="position"/>: +1 điểm, +1 đốt như mồi thường.</summary>
     public static Food CreateBulletFood(Point position) => new(position, FoodType.Bullet);
 
@@ -121,6 +128,7 @@ public sealed class BossRule : IGameRule
         Boss = new Boss(ChoosePosition(game), MaxHealth);
         _nextAttack = 0;
         _bullets.Clear();
+        _shieldedThisAttack.Clear();
         ClearCells();
         CurrentAttack = null;
         Phase = BossPhase.Idle;
@@ -157,24 +165,25 @@ public sealed class BossRule : IGameRule
         EnsureBulletFood(game);
 
         PhaseTicksLeft--;
-        if (PhaseTicksLeft > 0)
+        if (PhaseTicksLeft <= 0)
         {
-            return;
+            switch (Phase)
+            {
+                case BossPhase.Idle:
+                case BossPhase.Cooldown:
+                    BeginWarning(game);
+                    break;
+                case BossPhase.Warning:
+                    BeginAttack(game);
+                    break;
+                case BossPhase.Attacking:
+                    EndAttack(game);
+                    break;
+            }
         }
 
-        switch (Phase)
-        {
-            case BossPhase.Idle:
-            case BossPhase.Cooldown:
-                BeginWarning(game);
-                break;
-            case BossPhase.Warning:
-                BeginAttack(game);
-                break;
-            case BossPhase.Attacking:
-                EndAttack(game);
-                break;
-        }
+        // Xét sau khi đổi giai đoạn: tick đòn vừa bắt đầu đã đánh trúng, tick đòn vừa kết thúc thì không.
+        HitSnakesInDanger(game);
     }
 
     /// <summary>
@@ -244,6 +253,36 @@ public sealed class BossRule : IGameRule
         }
     }
 
+    // Rắn còn sống có đốt trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn.
+    private void HitSnakesInDanger(GameEngine game)
+    {
+        if (_dangerCells.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var snake in game.Snakes.Where(s => s.IsAlive).ToList())
+        {
+            if (_shieldedThisAttack.Contains(snake) || !snake.Body.Any(_dangerCells.Contains))
+            {
+                continue;
+            }
+
+            var shield = snake.Effects.OfType<ShieldEffect>().FirstOrDefault();
+            if (shield is not null)
+            {
+                game.RemoveEffect(snake, shield);
+                _shieldedThisAttack.Add(snake);
+            }
+            else
+            {
+                game.KillSnake(snake);
+            }
+
+            SnakeHit?.Invoke(this, new SnakeHitEventArgs(snake, CurrentAttack!, blocked: shield is not null));
+        }
+    }
+
     // Trên bàn luôn có một mồi đạn, không đè lên boss. Bàn kín hết thì thôi.
     private void EnsureBulletFood(GameEngine game)
     {
@@ -292,6 +331,7 @@ public sealed class BossRule : IGameRule
     private void BeginAttack(GameEngine game)
     {
         var attack = CurrentAttack!;
+        _shieldedThisAttack.Clear();
         _dangerCells = _warningCells;
         _warningCells = NoCells;
         Phase = BossPhase.Attacking;
@@ -381,6 +421,26 @@ public class BossAttackEventArgs : EventArgs
 
     /// <summary>Các ô của đòn (ô cảnh báo hoặc ô nguy hiểm).</summary>
     public IReadOnlySet<Point> Cells { get; }
+}
+
+/// <summary>Dữ liệu của sự kiện <see cref="BossRule.SnakeHit"/>.</summary>
+public class SnakeHitEventArgs : EventArgs
+{
+    public SnakeHitEventArgs(Snake snake, IBossAttack attack, bool blocked)
+    {
+        Snake = snake;
+        Attack = attack;
+        Blocked = blocked;
+    }
+
+    /// <summary>Rắn trúng đòn.</summary>
+    public Snake Snake { get; }
+
+    /// <summary>Đòn đánh trúng.</summary>
+    public IBossAttack Attack { get; }
+
+    /// <summary>true: khiên vỡ thay, rắn còn sống; false: rắn chết.</summary>
+    public bool Blocked { get; }
 }
 
 /// <summary>Dữ liệu của sự kiện <see cref="BossRule.BossDamaged"/> và <see cref="BossRule.BossDefeated"/>.</summary>
