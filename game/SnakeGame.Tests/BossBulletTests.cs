@@ -7,15 +7,16 @@ namespace SnakeGame.Tests;
 
 public class BossBulletTests
 {
-    // Bàn 10 × 10, rắn dài 1 đốt đi thẳng, boss đặt ở (4, 4) – (5, 5). Không có đòn, không có mồi thường.
-    private static (GameEngine Game, BossRule Rule, Snake Snake) Create(Point head, int maxHealth = 10, params Point[] walls)
+    // Bàn 10 × 10, rắn dài 1 đốt đi thẳng, boss đứng yên ở (4, 4) – (5, 5). Không có đòn, không có mồi thường.
+    private static (GameEngine Game, BossRule Rule, Snake Snake) Create(
+        Point head, int maxHealth = 10, Point[]? walls = null, Direction direction = Direction.Right)
     {
-        var rule = new BossRule(Array.Empty<IBossAttack>()) { MaxHealth = maxHealth };
+        var rule = new BossRule(Array.Empty<IBossAttack>()) { MaxHealth = maxHealth, MoveSeconds = 0 };
         var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 0, Interval = 100 };
         settings.Rules.Add(rule);
         var game = new GameEngine(settings, new Random(1));
-        var snake = game.AddSnake(0, Direction.Right, null, head);
-        game.Walls.UnionWith(walls);
+        var snake = game.AddSnake(0, direction, null, head);
+        game.Walls.UnionWith(walls ?? Array.Empty<Point>());
         game.Start();
         Assert.Equal(new Point(4, 4), rule.Boss!.Position);
         return (game, rule, snake);
@@ -45,7 +46,7 @@ public class BossBulletTests
 
         game.Start();
 
-        Assert.Equal(3, game.Foods.Count(f => f.Type == FoodType.Normal));
+        Assert.Equal(3, game.Foods.Count(f => !FoodSpawner.IsRuleManaged(f.Type)));
         Assert.Single(game.Foods, f => f.Type == FoodType.Bullet);
     }
 
@@ -86,39 +87,64 @@ public class BossBulletTests
     }
 
     [Fact]
-    public void Dan_RaKhoiBan_BienMatKhongTruMau()
+    public void Dan_BanNguocHuong_TuQuayVeTrungBoss()
     {
-        var (game, rule, snake) = Create(new Point(0, 0));
-        BulletFood(game).Position = new Point(1, 0);
+        // Rắn ở cột 9 đi lên, không hướng về boss: đạn ra ở (9, 5) rồi tự quay sang trái.
+        var (game, rule, _) = Create(new Point(9, 6), direction: Direction.Up);
+        BulletFood(game).Position = new Point(9, 5);
 
         game.Tick();
-        BulletFood(game).Position = new Point(9, 9);
-        game.Tick(3);
+        BulletFood(game).Position = new Point(0, 9);
 
-        Assert.Equal(new Point(9, 0), Assert.Single(rule.Bullets).Position);
+        var bullet = Assert.Single(rule.Bullets);
+        Assert.Equal(new Point(7, 5), bullet.Position);
+        Assert.Equal(Direction.Left, bullet.Direction);
 
         game.Tick();
 
         Assert.Empty(rule.Bullets);
-        Assert.Equal(rule.MaxHealth, rule.Boss!.Health);
-        Assert.True(snake.IsAlive);
+        Assert.Equal(rule.MaxHealth - 1, rule.Boss!.Health);
     }
 
     [Fact]
-    public void Dan_TrungTuong_BienMat()
+    public void Dan_BayQuaTuong_VanTrungBoss()
     {
-        var (game, rule, _) = Create(new Point(0, 0), walls: new[] { new Point(6, 0) });
-        BulletFood(game).Position = new Point(1, 0);
+        var (game, rule, _) = Create(new Point(0, 4), walls: new[] { new Point(3, 4) });
+        BulletFood(game).Position = new Point(1, 4);
 
         game.Tick();
-        BulletFood(game).Position = new Point(9, 9);
-        game.Tick();
-        Assert.Equal(new Point(5, 0), Assert.Single(rule.Bullets).Position);
+        BulletFood(game).Position = new Point(9, 0);
+        Assert.Equal(new Point(3, 4), Assert.Single(rule.Bullets).Position);
 
         game.Tick();
 
         Assert.Empty(rule.Bullets);
-        Assert.Contains(new Point(6, 0), game.Walls);
+        Assert.Equal(rule.MaxHealth - 1, rule.Boss!.Health);
+        Assert.Contains(new Point(3, 4), game.Walls);
+    }
+
+    [Fact]
+    public void Dan_ChayTheoBossDangDiChuyen_LuonTrung()
+    {
+        // Boss đi mỗi tick (nhanh nhất có thể), đạn 2 ô mỗi tick vẫn đuổi kịp.
+        var rule = new BossRule(Array.Empty<IBossAttack>()) { MoveSeconds = 0.1 };
+        var settings = new GameSettings { Width = 20, Height = 12, FoodCount = 0, Interval = 100 };
+        settings.Rules.Add(rule);
+        var game = new GameEngine(settings, new Random(3));
+        var snake = game.AddSnake(0, Direction.Down, null, new Point(0, 0));
+        game.Start();
+        BulletFood(game).Position = new Point(0, 1);
+
+        game.Tick();
+        BulletFood(game).Position = new Point(19, 11);
+        for (int i = 0; i < 30 && rule.Bullets.Count > 0; i++)
+        {
+            game.Tick();
+        }
+
+        Assert.Empty(rule.Bullets);
+        Assert.Equal(rule.MaxHealth - 1, rule.Boss!.Health);
+        Assert.True(snake.IsAlive);
     }
 
     [Fact]

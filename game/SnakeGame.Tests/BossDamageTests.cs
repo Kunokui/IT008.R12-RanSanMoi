@@ -21,6 +21,7 @@ public class BossDamageTests
         {
             StartDelaySeconds = 1,
             CooldownSeconds = 2,
+            MoveSeconds = 0,
         };
         var settings = new GameSettings { Width = width, Height = 10, FoodCount = 0, Interval = 100 };
         settings.Rules.Add(new BorderlessRule());
@@ -67,15 +68,21 @@ public class BossDamageTests
     }
 
     [Fact]
-    public void ChiMotDotThanTrongVung_CungChet()
+    public void ChiThanTrongVung_KhongChet()
     {
-        // Lúc đòn đánh (tick 20), rắn 3 đốt có đầu ở (2, 0), đuôi ở (0, 0): chỉ đuôi nằm trong vùng.
-        var (game, _, snake) = Create(3, new[] { new Point(0, 0) });
+        // Lúc đòn đánh (tick 20 tới 24), đuôi rắn 3 đốt đi qua (0, 0), (1, 0) nhưng đầu thì không: chỉ đầu mới tính.
+        var (game, rule, snake) = Create(3, new[] { new Point(0, 0), new Point(1, 0) });
+        int hits = 0;
+        rule.SnakeHit += (_, _) => hits++;
 
         TickUntil(game, AttackTick);
-
         Assert.Equal(new Point(2, 0), snake.Head);
-        Assert.False(snake.IsAlive);
+        Assert.Contains(new Point(0, 0), snake.Body);
+
+        TickUntil(game, EndAttackTick);
+
+        Assert.True(snake.IsAlive);
+        Assert.Equal(0, hits);
     }
 
     [Fact]
@@ -166,7 +173,7 @@ public class BossDamageTests
     [Fact]
     public void HaiRan_ChiRanTrongVungChet()
     {
-        var rule = new BossRule(new[] { new FixedAttack("Đòn thử", Row(0)) }) { StartDelaySeconds = 1, CooldownSeconds = 2 };
+        var rule = new BossRule(new[] { new FixedAttack("Đòn thử", Row(0)) }) { StartDelaySeconds = 1, CooldownSeconds = 2, MoveSeconds = 0 };
         var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 0, Interval = 100 };
         settings.Rules.Add(new BorderlessRule());
         settings.Rules.Add(rule);

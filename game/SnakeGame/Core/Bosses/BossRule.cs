@@ -12,7 +12,7 @@ public enum BossPhase
     /// <summary>Báo trước: <see cref="BossRule.WarningCells"/> nhấp nháy, chưa gây sát thương.</summary>
     Warning,
 
-    /// <summary>Tấn công: rắn có đốt nằm trong <see cref="BossRule.DangerCells"/> thì chết (khiên đỡ được).</summary>
+    /// <summary>Tấn công: rắn có đầu nằm trong <see cref="BossRule.DangerCells"/> thì chết (khiên đỡ được).</summary>
     Attacking,
 
     /// <summary>Hồi chiêu: nghỉ giữa hai đòn.</summary>
@@ -30,9 +30,12 @@ public enum BossPhase
 /// nghe <see cref="AttackWarning"/>, <see cref="BossDamaged"/>… để phát âm thanh.</para>
 /// <para><b>Mồi đạn:</b> trên bàn luôn có một mồi đạn (<see cref="FoodType.Bullet"/>, không đè lên boss). Rắn ăn vào
 /// thì dài thêm 1 đốt, +1 điểm như mồi thường, và đầu rắn tự bắn một viên đạn (<see cref="Bullets"/>) theo hướng
-/// đang đi, không cần phím riêng nên bot cũng chơi được.</para>
-/// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có bất kỳ đốt nào nằm trong <see cref="DangerCells"/>
-/// thì chết. Rắn có khiên thì khiên vỡ thay, và được che suốt đòn đó (đứng yên trong vùng cũng không chết ở các tick
+/// đang đi, không cần phím riêng nên bot cũng chơi được. Đạn tự bay về phía boss nên viên nào cũng trúng.</para>
+/// <para><b>Di chuyển:</b> boss đi chéo, mỗi <see cref="MoveSeconds"/> giây một ô; sắp đụng cạnh bàn, tường hay thân
+/// rắn thì bật lại như logo DVD (đổi dấu hướng theo trục bị chặn) và tăng <see cref="Bosses.Boss.Bounces"/>.
+/// Mồi nằm dưới boss bị bỏ, engine và rule tự sinh lại chỗ khác.</para>
+/// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có <b>đầu</b> nằm trong <see cref="DangerCells"/>
+/// thì chết (thân nằm trong vùng thì không sao). Rắn có khiên thì khiên vỡ thay, và được che suốt đòn đó (đứng yên trong vùng cũng không chết ở các tick
 /// sau của cùng đòn). Bóng ma không che được: bóng ma chỉ đi xuyên vật cản, không né được đòn đánh trúng ô.</para>
 /// <para>Chưa làm (#37 phần 2): đâm vào boss, boss di chuyển, boss trong snapshot.</para>
 /// </remarks>
@@ -46,6 +49,9 @@ public sealed class BossRule : IGameRule
     private HashSet<Point> _warningCells = NoCells;
     private HashSet<Point> _dangerCells = NoCells;
     private int _nextAttack;
+    private int _moveTicksLeft;
+    private int _dx = 1;
+    private int _dy = 1;
 
     public BossRule()
         : this(BossAttacks.CreateDefault())
@@ -77,6 +83,9 @@ public sealed class BossRule : IGameRule
 
     /// <summary>Số máu boss mất khi trúng một viên đạn. Mặc định 1.</summary>
     public int BulletDamage { get; init; } = 1;
+
+    /// <summary>Mỗi bao nhiêu giây boss đi một ô (chéo). Mặc định 0,4 giây; 0 thì boss đứng yên.</summary>
+    public double MoveSeconds { get; init; } = 0.4;
 
     /// <summary>Các viên đạn đang bay.</summary>
     public IReadOnlyList<Bullet> Bullets => _bullets;
@@ -133,6 +142,13 @@ public sealed class BossRule : IGameRule
         CurrentAttack = null;
         Phase = BossPhase.Idle;
         PhaseTicksLeft = TicksFor(game, StartDelaySeconds);
+        if (MoveSeconds > 0)
+        {
+            _dx = game.Random.Next(2) == 0 ? -1 : 1;
+            _dy = game.Random.Next(2) == 0 ? -1 : 1;
+            _moveTicksLeft = TicksFor(game, MoveSeconds);
+        }
+
         EnsureBulletFood(game);
     }
 
@@ -156,12 +172,14 @@ public sealed class BossRule : IGameRule
             return;
         }
 
+        MoveBoss(game);
         MoveBullets(game);
         if (Boss.IsDefeated || game.State != GameState.Playing)
         {
             return;
         }
 
+        game.Foods.RemoveAll(f => Boss.Contains(f.Position));
         EnsureBulletFood(game);
 
         PhaseTicksLeft--;
@@ -222,28 +240,73 @@ public sealed class BossRule : IGameRule
         return Math.Max(1, (int)Math.Ceiling(seconds * 1000 / game.Interval));
     }
 
-    // Mỗi viên bay từng ô một (để không bay vọt qua boss): trúng boss thì trừ máu, ra ngoài bàn hoặc trúng tường thì mất.
+    // Boss đi chéo một ô mỗi MoveSeconds giây. Trục nào bị chặn (cạnh bàn, tường, thân rắn) thì đổi dấu hướng trên trục
+    // đó, như logo DVD; chỉ vướng đúng ô chéo thì quay ngược cả hai trục. Đổi hướng rồi vẫn bị chặn thì đứng yên lượt này.
+    private void MoveBoss(GameEngine game)
+    {
+        if (MoveSeconds <= 0 || --_moveTicksLeft > 0)
+        {
+            return;
+        }
+
+        _moveTicksLeft = TicksFor(game, MoveSeconds);
+        var boss = Boss!;
+        var blocked = new HashSet<Point>(game.Walls);
+        foreach (var snake in game.Snakes.Where(s => s.IsAlive))
+        {
+            blocked.UnionWith(snake.Body);
+        }
+
+        bool CanGo(int dx, int dy) => Bosses.Boss.CellsAt(new Point(boss.Position.X + dx, boss.Position.Y + dy))
+            .All(c => game.Grid.Contains(c) && !blocked.Contains(c));
+
+        if (!CanGo(_dx, _dy))
+        {
+            bool xFree = CanGo(_dx, 0);
+            bool yFree = CanGo(0, _dy);
+            if (xFree && yFree)
+            {
+                _dx = -_dx;
+                _dy = -_dy;
+            }
+            else
+            {
+                _dx = xFree ? _dx : -_dx;
+                _dy = yFree ? _dy : -_dy;
+            }
+
+            boss.Bounces++;
+            if (!CanGo(_dx, _dy))
+            {
+                return;
+            }
+        }
+
+        boss.Position = new Point(boss.Position.X + _dx, boss.Position.Y + _dy);
+    }
+
+    // Đạn tự bay về phía boss, từng ô một (để không bay vọt qua boss), qua cả tường và thân rắn. Mỗi ô đi theo trục còn
+    // cách boss xa hơn. Boss vừa đi đè lên đạn thì cũng tính là trúng.
     private void MoveBullets(GameEngine game)
     {
         foreach (var bullet in _bullets.ToList())
         {
-            for (int step = 0; step < BulletSpeed; step++)
+            for (int step = 0; step <= BulletSpeed; step++)
             {
-                var next = bullet.Position.Move(bullet.Direction);
-                if (Boss!.Contains(next))
+                if (Boss!.Contains(bullet.Position))
                 {
                     _bullets.Remove(bullet);
                     DamageBoss(game, BulletDamage, bullet.Owner);
                     break;
                 }
 
-                if (!game.Grid.Contains(next) || game.Walls.Contains(next))
+                if (step == BulletSpeed)
                 {
-                    _bullets.Remove(bullet);
                     break;
                 }
 
-                bullet.Position = next;
+                bullet.Direction = DirectionToBoss(bullet.Position);
+                bullet.Position = bullet.Position.Move(bullet.Direction);
             }
 
             if (Boss!.IsDefeated)
@@ -253,7 +316,21 @@ public sealed class BossRule : IGameRule
         }
     }
 
-    // Rắn còn sống có đốt trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn.
+    // Ô gần nhất của boss tính từ from, rồi chọn hướng theo trục còn cách xa hơn (bằng nhau thì đi ngang).
+    private Direction DirectionToBoss(Point from)
+    {
+        var target = Boss!.Cells.MinBy(c => Math.Abs(c.X - from.X) + Math.Abs(c.Y - from.Y));
+        int dx = target.X - from.X;
+        int dy = target.Y - from.Y;
+        if (Math.Abs(dx) >= Math.Abs(dy) && dx != 0)
+        {
+            return dx > 0 ? Direction.Right : Direction.Left;
+        }
+
+        return dy > 0 ? Direction.Down : Direction.Up;
+    }
+
+    // Rắn còn sống có đầu trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn.
     private void HitSnakesInDanger(GameEngine game)
     {
         if (_dangerCells.Count == 0)
@@ -263,7 +340,7 @@ public sealed class BossRule : IGameRule
 
         foreach (var snake in game.Snakes.Where(s => s.IsAlive).ToList())
         {
-            if (_shieldedThisAttack.Contains(snake) || !snake.Body.Any(_dangerCells.Contains))
+            if (_shieldedThisAttack.Contains(snake) || !_dangerCells.Contains(snake.Head))
             {
                 continue;
             }
