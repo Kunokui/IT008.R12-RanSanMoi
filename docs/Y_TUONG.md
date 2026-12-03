@@ -131,7 +131,7 @@ Bàn chơi cỡ lớn, boss chiếm một khối nhiều ô (ví dụ 3×3) và 
 - Rơi đá, tạo tường tạm thời trên bàn.
 - Gọi lính: các rắn nhỏ do AI điều khiển (dùng lại code ở mục 6).
 
-**Bị trúng đòn:** mất 3 đốt. Rắn còn dưới 3 đốt thì thua. Như vậy **độ dài rắn chính là máu**, người chơi phải vừa ăn mồi vừa né đòn.
+**Bị trúng đòn:** rắn có đốt nào nằm trong ô đang bị đánh thì chết; khiên đỡ được một đòn. (Chốt 3/12, thay cho ý cũ "mất 3 đốt, độ dài là máu": ô đỏ là chết, người chơi nhìn là hiểu.)
 
 **Giai đoạn:** máu boss dưới 50% thì boss đổi kiểu tấn công, ra đòn nhanh hơn.
 

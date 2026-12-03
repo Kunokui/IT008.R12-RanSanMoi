@@ -133,7 +133,7 @@ flowchart TB
 
 **Ý chính khi trình bày:**
 
-- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (394 test), và AI, LAN dùng lại đúng một engine.
+- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (402 test), và AI, LAN dùng lại đúng một engine.
 - **Sáu điểm mở rộng**, mỗi chức năng mới là một lớp mới, không sửa engine:
 
 | Điểm mở rộng | Ý nghĩa | Các lớp cài |
@@ -160,7 +160,7 @@ flowchart TB
 | `UI/GameForm`, `UI/BoardControl`, `UI/ModeSelectForm`, `UI/MultiplayerGameOverForm` | Game loop, phím, vẽ bàn, HUD, chọn chế độ, vẽ đường đi bot, kết quả nhiều người | Đức |
 | `UI/MainMenuForm`, `GameOverForm`, `HighScoreForm` | Menu, màn thua, điểm cao | Doanh |
 | `AI/` | `AiController`, `GreedyBot`, `BfsBot` (Doanh); `HamiltonBot` (Đạt) | Doanh, Đạt |
-| `SnakeGame.Tests/` | 394 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
+| `SnakeGame.Tests/` | 402 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
 
 ### 2.3. Sơ đồ lớp chính
 
@@ -386,7 +386,7 @@ Nhóm giữ LAN (chốt 30/11) với điều kiện ở mục 1. Đây là bài 
 - **Điểm cao:** JSON; `HighScoreEntry : IComparable` (điểm giảm dần, bằng điểm thì ai trước xếp trên); giữ top 10; file hỏng → danh sách rỗng; hiển thị `ListView` Details.
 - **Kiểm thử:** xUnit; `ScriptedController` trả lần lượt các hướng cho sẵn để dựng đúng tình huống va chạm. → [TestHelpers.cs](../game/SnakeGame.Tests/TestHelpers.cs)
 - **Ghép thử mọi tổ hợp (bằng chứng cho "liên kết tốt"):** một bộ test sinh **mọi cách trộn chế độ bật được trên màn chọn** (duyệt mọi tập con của các chế độ rồi bỏ tập có cặp xung đột: 28 cách với 6 chế độ, 52 cách từ khi thêm Đánh boss), mỗi cách chạy với 1, 2, 4 rắn bot × bàn Nhỏ, Vừa × mồi đặc biệt 50%, tổng 312 ván, tới 1.000 tick mỗi ván. Sau mỗi tick kiểm tra các **bất biến**: tối đa một mồi đặc biệt, mồi không đè tường/thân/mồi khác, thân không ra ngoài bàn, thân không tự chồng hay nằm trên tường (trừ Thư giãn và rắn vừa hết bóng ma, là hai trường hợp được phép; khoảng miễn của bóng ma tính theo **số bước rắn đã đi**, vì rắn vừa hết bóng ma mà bị đóng băng thì thân kẹt trên tường lâu hơn). Chế độ boss kiểm thêm: tối đa một mồi đạn, mồi đạn và đạn không nằm trong boss. Cứ 25 tick gửi trạng thái qua JSON và dựng lại như máy khách LAN, phải ra đúng chuỗi JSON cũ. Lần chạy 30/11: không lỗi, không vi phạm. → [CombinationTests.cs](../game/SnakeGame.Tests/CombinationTests.cs)
-- **Máy trạng thái của boss:** `BossRule` đi vòng *Chờ → Báo trước → Tấn công → Hồi chiêu*, mỗi giai đoạn đếm ngược số tick. Đòn (`IBossAttack`) khai báo thời gian bằng **giây**, `BossRule` đổi ra tick theo `GameEngine.Interval` **ngay lúc ra đòn**: ván đã nhanh lên thì số tick báo trước nhiều hơn, người chơi vẫn có đúng khoảng thời gian thật để né. Mỗi đòn chỉ chọn ô; ô ngoài bàn hay ô của boss bị bỏ, đòn không chọn được ô nào thì bỏ lượt. Chỗ đặt boss: khối 2 × 2 gần giữa bàn nhất, không đè tường, thân rắn, và cách đầu rắn hơn 3 ô. **Mồi đạn:** ăn vào thì đầu rắn tự bắn theo hướng đang đi (không cần phím riêng nên bot cũng chơi được); đạn bay 2 ô mỗi tick nhưng xét **từng ô một** để không bay vọt qua boss; mồi đạn do rule quản lý như mồi độc, cổng nên không làm bớt mồi thường và không tính là mồi đặc biệt. → [BossRule.cs](../game/SnakeGame/Core/Bosses/BossRule.cs)
+- **Máy trạng thái của boss:** `BossRule` đi vòng *Chờ → Báo trước → Tấn công → Hồi chiêu*, mỗi giai đoạn đếm ngược số tick. Đòn (`IBossAttack`) khai báo thời gian bằng **giây**, `BossRule` đổi ra tick theo `GameEngine.Interval` **ngay lúc ra đòn**: ván đã nhanh lên thì số tick báo trước nhiều hơn, người chơi vẫn có đúng khoảng thời gian thật để né. Mỗi đòn chỉ chọn ô; ô ngoài bàn hay ô của boss bị bỏ, đòn không chọn được ô nào thì bỏ lượt. Chỗ đặt boss: khối 2 × 2 gần giữa bàn nhất, không đè tường, thân rắn, và cách đầu rắn hơn 3 ô. **Mồi đạn:** ăn vào thì đầu rắn tự bắn theo hướng đang đi (không cần phím riêng nên bot cũng chơi được); đạn bay 2 ô mỗi tick nhưng xét **từng ô một** để không bay vọt qua boss; mồi đạn do rule quản lý như mồi độc, cổng nên không làm bớt mồi thường và không tính là mồi đặc biệt. **Trúng đòn:** nhóm chốt 3/12 là rắn có **bất kỳ đốt nào** trong ô đang bị đánh thì chết (bỏ ý "mất 3 đốt" ở `Y_TUONG.md`, cho dễ hiểu khi nhìn: ô đỏ là chết). Xét ở mọi tick của giai đoạn Tấn công, sau khi đổi giai đoạn, nên tick đòn vừa bắt đầu đã đánh, tick đòn vừa hết thì không; rắn bò vào ô giữa lúc đòn đang đánh cũng chết. Khiên vỡ thay và **che hết đòn đó** (nếu không, rắn đứng trong vùng sẽ chết ngay tick sau, khiên thành vô dụng); bóng ma không che, vì bóng ma là đi xuyên vật cản chứ không phải né đòn. Sự kiện `SnakeHit` cho âm thanh. → [BossRule.cs](../game/SnakeGame/Core/Bosses/BossRule.cs)
 - **Làm nhóm:** chốt interface trước (10/11) rồi chia việc; nhánh riêng + Pull Request + review; mỗi Form chỉ một người sửa `.Designer.cs`.
 
 ## 5. Hạn chế hiện tại
@@ -403,6 +403,7 @@ Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ 
 - Đấu với máy mà người chơi chết hết thì ván vẫn chạy tới khi chỉ còn một rắn (hai BFS né nhau trung bình ~850 tick, hơn 2 phút). Nên cho engine kết thúc ván khi không còn rắn nào do người điều khiển.
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
 - **Đầu của mọi rắn vẽ cùng một màu xanh lá** (`BoardControl`), ván 3–4 rắn khó biết đầu nào của rắn nào; tiêu đề cửa sổ ván chơi vẫn là "Snake game". Thấy khi ghép thử giao diện 30/11, đã ghi thành issue #35 (Đức).
+- **Khiên vỡ khi đi qua mép bàn ở chế độ Không viền:** engine hỏi hiệu ứng của rắn trước rule, nên khiên nhận va chạm `Wall` (đỡ rồi cho rắn đứng yên) trước khi rule Không viền kịp đưa đầu sang mép bên kia. Thấy 3/12 khi viết test khiên đỡ đòn boss.
 - **LAN:** ván bắt đầu ngay khi khách vừa vào, chưa đếm ngược; sảnh chủ phòng ghi "Chờ Khách bấm Chơi lại…" cả ở ván đầu; tạm dừng làm bộ đệm của máy khách tăng một nấc. **Chưa có kết quả thử trên 2 máy thật** (#24). Đã ghi trong review PR #34.
 
 ## 6. Video demo và demo trực tiếp
@@ -523,6 +524,7 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 
 **Boss (nếu làm xong)**
 - *Thêm boss có phải sửa engine không?* → Boss là một `IGameRule` mới: `OnStart` đặt boss, `OnTick` di chuyển và ra đòn, `OnCollision` xử lý rắn đụng boss. Đây là ví dụ điểm mở rộng ở mục 2.1.
+- *Trúng đòn thì sao?* → Có đốt nào trong ô đang bị đánh thì chết, khiên đỡ được một đòn. Ban đầu định mất 3 đốt (độ dài là máu), nhóm đổi thành chết cho người chơi nhìn là hiểu: ô đỏ thì tránh.
 - *Làm sao để boss công bằng?* → Đòn luôn báo trước (ô nhấp nháy) và luôn chừa lối né. Thời gian báo trước khai bằng giây và đổi ra tick theo tốc độ hiện tại của ván, nên ván nhanh lên thì người chơi vẫn có đủ thời gian thật để né.
 - *Vì sao tách đòn ra `IBossAttack`?* → Đòn chỉ trả lời "đánh ô nào", còn báo trước, gây sát thương, hồi chiêu do `BossRule` lo chung. Thêm đòn mới là thêm một lớp nhỏ, test riêng được (ô trong bàn, luôn còn ô an toàn), và hai người làm song song không đụng file nhau.
 
@@ -551,3 +553,4 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 30/11/2026 | PR #32 (`ModeSelectForm`, vẽ đường đi bot), PR #34 (LAN: sảnh, phiên, `SnapshotBuffer`); ghép thử mọi tổ hợp (`CombinationTests`) và chạy thử giao diện ván trộn chế độ + 2 người + 2 bot; nhóm chốt giữ LAN, làm boss bản tối thiểu, ngừng tính năng 13/12 | Mục 1 quyết định và mốc mới; mục 2 vẽ lại sơ đồ tầng (AI, Network), thêm sơ đồ lớp chính 2.3; bài 4 viết theo code đã merge; bài 6 LAN; mục 4 ghép thử; mục 5 lỗi giao diện và LAN; mục 6.1 cảnh LAN, boss; mục 8 câu hỏi LAN, boss |
 | 30/11/2026 | Phần 1 của #37: `Core/Bosses/` (`Boss`, `BossRule` máy trạng thái, `IBossAttack`), `GameMode.Boss` xung đột Thư giãn | Mục 2.1 điểm mở rộng `IBossAttack`, 7 chế độ; 2.2 thư mục `Core/Bosses/`; mục 4 máy trạng thái boss, ghép thử 52 cách; mục 8 câu hỏi boss |
 | 2/12/2026 | Mồi đạn (#37 phần 2): `FoodType.Bullet`, `Bullet`, đạn bay trong `BossRule`; `HamiltonBot` nhường BFS khi có boss; ghép thử báo rắn nằm trên tường (hết bóng ma rồi bị đóng băng), sửa cách miễn trong test | Mục 2.2; mục 4 mồi đạn, ghép thử (miễn theo số bước, bất biến của boss) |
+| 3/12/2026 | Trúng đòn boss (#37 phần 2): chốt đứng trong ô bị đánh thì chết (không mất 3 đốt), khiên che hết một đòn, sự kiện `SnakeHit`; phát hiện khiên vỡ khi qua mép bàn ở Không viền | Mục 4 trúng đòn; mục 5 lỗi khiên; mục 8 câu hỏi trúng đòn |
