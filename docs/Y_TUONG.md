@@ -76,6 +76,8 @@ public interface IGameRule
     void OnFoodEaten(GameEngine game, Snake snake, Food food) { }
     // Trả về true nếu rule đã tự xử lý va chạm (ví dụ: đi xuyên tường)
     bool OnCollision(GameEngine game, Snake snake, Collision collision) => false;
+    // Ô này có phải vật cản do rule đặt không (thêm 4/12 cho boss): đâm vào là va chạm, mồi và tường không sinh vào
+    bool IsObstacle(GameEngine game, Point point) => false;
 }
 ```
 
