@@ -148,6 +148,40 @@ public class BossAttackTests
         Assert.All(cells, c => Assert.True(game.Grid.Contains(c)));
     }
 
+    // ---------------- Trong chế độ Đánh boss ----------------
+
+    [Fact]
+    public void CheDoDanhBoss_CoItNhatHaiDonKhacNhau()
+    {
+        var attacks = BossAttacks.CreateDefault();
+
+        Assert.True(attacks.Count >= 2);
+        Assert.Equal(attacks.Count, attacks.Select(a => a.GetType()).Distinct().Count());
+        Assert.All(attacks, a => Assert.InRange(a.WarningSeconds, 1.0, 1.5)); // Báo trước 1–1,5 giây.
+    }
+
+    [Fact]
+    public void CheDoDanhBoss_ChayLauVanRaDuHaiDon()
+    {
+        var rule = new BossRule { StartDelaySeconds = 0.5, CooldownSeconds = 0.5 };
+        var settings = new GameSettings { Width = 26, Height = 17, FoodCount = 0, Interval = 100 };
+        settings.Rules.Add(new SnakeGame.Core.Modes.BorderlessRule());
+        settings.Rules.Add(rule);
+        var game = new GameEngine(settings, new Random(5));
+        game.AddSnake(0, Direction.Right, null, new Point(0, 0));
+        var seen = new HashSet<string>();
+        rule.AttackWarning += (_, e) => seen.Add(e.Attack.Ten);
+
+        game.Start();
+        for (int i = 0; i < 200 && game.State == GameState.Playing; i++)
+        {
+            game.Tick();
+        }
+
+        Assert.Contains("Quét hàng/cột", seen);
+        Assert.Contains("Rơi đá", seen);
+    }
+
     // ---------------- Chừa lối né ----------------
 
     [Fact]
