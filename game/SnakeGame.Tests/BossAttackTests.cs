@@ -99,6 +99,55 @@ public class BossAttackTests
         Assert.DoesNotContain(cells, game.Walls.Contains);
     }
 
+    // ---------------- Rơi đá ----------------
+
+    [Theory]
+    [MemberData(nameof(Boards))]
+    public void RoiDa_OHopLe_LuonConLoiNe(int width, int height)
+    {
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = Create(width, height, seed);
+            AssertFair(game, boss, new RockFallAttack().ChooseCells(game, boss));
+        }
+    }
+
+    [Fact]
+    public void RoiDa_KhoiDaNamGanDauRan()
+    {
+        var attack = new RockFallAttack();
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = Create(26, 17, seed);
+            var cells = attack.ChooseCells(game, boss);
+
+            // Mỗi ô đá cách đầu một rắn nào đó không quá Spread + cạnh khối đá.
+            foreach (var cell in cells)
+            {
+                Assert.Contains(game.Snakes, s =>
+                    Math.Abs(cell.X - s.Head.X) <= attack.Spread + RockFallAttack.RockSize
+                    && Math.Abs(cell.Y - s.Head.Y) <= attack.Spread + RockFallAttack.RockSize);
+            }
+
+            Assert.True(cells.Count <= attack.Rocks * RockFallAttack.RockSize * RockFallAttack.RockSize);
+        }
+    }
+
+    [Fact]
+    public void RoiDa_KhongConRan_VanRoiTrongBan()
+    {
+        var (game, boss) = Create(15, 10, 3);
+        foreach (var snake in game.Snakes.ToList())
+        {
+            game.KillSnake(snake);
+        }
+
+        var cells = new RockFallAttack().ChooseCells(game, boss);
+
+        Assert.NotEmpty(cells);
+        Assert.All(cells, c => Assert.True(game.Grid.Contains(c)));
+    }
+
     // ---------------- Chừa lối né ----------------
 
     [Fact]
