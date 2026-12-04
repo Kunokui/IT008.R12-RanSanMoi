@@ -205,9 +205,9 @@ public class Week5CoreTests
     }
 
     [Fact]
-    public void Snapshot_PhienBanMoi_LaHai()
+    public void Snapshot_PhienBanMoi_LaBa()
     {
-        Assert.Equal(2, GameSnapshot.CurrentVersion);
-        Assert.Equal(2, CreateEngine().CreateSnapshot().Version);
+        Assert.Equal(3, GameSnapshot.CurrentVersion);
+        Assert.Equal(3, CreateEngine().CreateSnapshot().Version);
     }
 }

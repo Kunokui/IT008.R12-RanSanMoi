@@ -8,8 +8,9 @@ public static class FoodSpawner
 {
     /// <summary>
     /// Các ô trống: nằm trong bàn, không có thân rắn còn sống, không có mồi, không phải tường
-    /// (<see cref="GameEngine.Walls"/>), và không bị <paramref name="isBlocked"/> chặn (dùng cho trường hợp riêng,
-    /// ví dụ không sinh mồi sát đầu rắn).
+    /// (<see cref="GameEngine.Walls"/>), không phải vật cản của rule (<see cref="GameEngine.IsRuleObstacle"/>, ví dụ
+    /// ô boss), và không bị <paramref name="isBlocked"/> chặn (dùng cho trường hợp riêng, ví dụ không sinh mồi sát đầu
+    /// rắn). Mồi, tường của Mọc tường, cổng đều chọn chỗ từ đây nên không sinh vào ô boss.
     /// </summary>
     public static List<Point> GetEmptyCells(GameEngine game, Func<Point, bool>? isBlocked = null)
     {
@@ -42,7 +43,7 @@ public static class FoodSpawner
             for (int x = 0; x < game.Grid.Width; x++)
             {
                 var point = new Point(x, y);
-                if (!occupied.Contains(point) && (isBlocked is null || !isBlocked(point)))
+                if (!occupied.Contains(point) && (isBlocked is null || !isBlocked(point)) && !game.IsRuleObstacle(point))
                 {
                     cells.Add(point);
                 }

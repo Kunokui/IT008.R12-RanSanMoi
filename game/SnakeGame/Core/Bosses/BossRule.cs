@@ -34,10 +34,14 @@ public enum BossPhase
 /// <para><b>Di chuyển:</b> boss đi chéo, mỗi <see cref="MoveSeconds"/> giây một ô; sắp đụng cạnh bàn, tường hay thân
 /// rắn thì bật lại như logo DVD (đổi dấu hướng theo trục bị chặn) và tăng <see cref="Bosses.Boss.Bounces"/>.
 /// Mồi nằm dưới boss bị bỏ, engine và rule tự sinh lại chỗ khác.</para>
+/// <para><b>Đâm vào boss:</b> ô boss là vật cản (<see cref="IsObstacle"/>): đầu rắn đi vào thì chết như đâm tường,
+/// khiên đỡ được (rắn đứng lại một tick), bóng ma không đi xuyên. Mồi, tường của Mọc tường, cổng không sinh vào ô boss.</para>
+/// <para><b>Nổi giận:</b> boss còn dưới một nửa máu (<see cref="Bosses.Boss.IsEnraged"/>) thì thời gian báo trước, nghỉ
+/// giữa hai đòn và đi một ô đều chia cho <see cref="EnragedSpeedup"/>; thời gian đòn gây sát thương giữ nguyên.</para>
 /// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có <b>đầu</b> nằm trong <see cref="DangerCells"/>
 /// thì chết (thân nằm trong vùng thì không sao). Rắn có khiên thì khiên vỡ thay, và được che suốt đòn đó (đứng yên trong vùng cũng không chết ở các tick
 /// sau của cùng đòn). Bóng ma không che được: bóng ma chỉ đi xuyên vật cản, không né được đòn đánh trúng ô.</para>
-/// <para>Chưa làm (#37 phần 2): đâm vào boss, boss di chuyển, boss trong snapshot.</para>
+/// <para><b>LAN:</b> boss, ô cảnh báo, ô nguy hiểm, đạn nằm trong <see cref="GameSnapshot.Boss"/>.</para>
 /// </remarks>
 public sealed class BossRule : IGameRule
 {
@@ -87,6 +91,12 @@ public sealed class BossRule : IGameRule
     /// <summary>Mỗi bao nhiêu giây boss đi một ô (chéo). Mặc định 0,4 giây; 0 thì boss đứng yên.</summary>
     public double MoveSeconds { get; init; } = 0.4;
 
+    /// <summary>
+    /// Khi boss nổi giận (dưới một nửa máu), thời gian báo trước, nghỉ giữa hai đòn và đi một ô chia cho số này.
+    /// Mặc định 1,5 (báo trước 1,5 giây còn 1 giây). Thời gian đòn gây sát thương không đổi.
+    /// </summary>
+    public double EnragedSpeedup { get; init; } = 1.5;
+
     /// <summary>Các viên đạn đang bay.</summary>
     public IReadOnlyList<Bullet> Bullets => _bullets;
 
@@ -119,6 +129,9 @@ public sealed class BossRule : IGameRule
 
     /// <summary>Boss bị trừ máu.</summary>
     public event EventHandler<BossDamagedEventArgs>? BossDamaged;
+
+    /// <summary>Boss vừa nổi giận: máu tụt xuống dưới một nửa (gọi một lần, sau <see cref="BossDamaged"/>).</summary>
+    public event EventHandler<BossDamagedEventArgs>? BossEnraged;
 
     /// <summary>Boss hết máu. Gọi trước khi engine báo hết ván.</summary>
     public event EventHandler<BossDamagedEventArgs>? BossDefeated;
@@ -217,9 +230,14 @@ public sealed class BossRule : IGameRule
             return;
         }
 
+        bool wasEnraged = Boss.IsEnraged;
         Boss.Health = Math.Max(0, Boss.Health - damage);
         var args = new BossDamagedEventArgs(damage, Boss.Health, attacker);
         BossDamaged?.Invoke(this, args);
+        if (!wasEnraged && Boss.IsEnraged)
+        {
+            BossEnraged?.Invoke(this, args);
+        }
 
         if (Boss.IsDefeated)
         {
@@ -232,6 +250,9 @@ public sealed class BossRule : IGameRule
             game.EndGame(attacker);
         }
     }
+
+    /// <summary>Ô boss là vật cản: engine báo va chạm khi đầu rắn đi vào, mồi và tường mới không sinh vào.</summary>
+    public bool IsObstacle(GameEngine game, Point point) => Boss is { IsDefeated: false } boss && boss.Contains(point);
 
     /// <summary>Đổi <paramref name="seconds"/> giây sang số tick theo tốc độ hiện tại của ván, tối thiểu 1 tick.</summary>
     public static int TicksFor(GameEngine game, double seconds)
@@ -249,7 +270,7 @@ public sealed class BossRule : IGameRule
             return;
         }
 
-        _moveTicksLeft = TicksFor(game, MoveSeconds);
+        _moveTicksLeft = TicksFor(game, Faster(MoveSeconds));
         var boss = Boss!;
         var blocked = new HashSet<Point>(game.Walls);
         foreach (var snake in game.Snakes.Where(s => s.IsAlive))
@@ -368,7 +389,7 @@ public sealed class BossRule : IGameRule
             return;
         }
 
-        var cells = FoodSpawner.GetEmptyCells(game, Boss!.Contains);
+        var cells = FoodSpawner.GetEmptyCells(game);
         if (cells.Count > 0)
         {
             game.Foods.Add(CreateBulletFood(cells[game.Random.Next(cells.Count)]));
@@ -380,7 +401,7 @@ public sealed class BossRule : IGameRule
         if (_attacks.Count == 0)
         {
             Phase = BossPhase.Idle;
-            PhaseTicksLeft = TicksFor(game, CooldownSeconds);
+            PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
             return;
         }
 
@@ -394,14 +415,14 @@ public sealed class BossRule : IGameRule
         {
             // Đòn không chọn được ô nào: bỏ lượt, nghỉ rồi thử đòn kế tiếp.
             Phase = BossPhase.Cooldown;
-            PhaseTicksLeft = TicksFor(game, CooldownSeconds);
+            PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
             return;
         }
 
         CurrentAttack = attack;
         _warningCells = cells;
         Phase = BossPhase.Warning;
-        PhaseTicksLeft = TicksFor(game, attack.WarningSeconds);
+        PhaseTicksLeft = TicksFor(game, Faster(attack.WarningSeconds));
         AttackWarning?.Invoke(this, new BossAttackEventArgs(attack, _warningCells));
     }
 
@@ -421,13 +442,73 @@ public sealed class BossRule : IGameRule
         ClearCells();
         CurrentAttack = null;
         Phase = BossPhase.Cooldown;
-        PhaseTicksLeft = TicksFor(game, CooldownSeconds);
+        PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
     }
+
+    // Boss nổi giận thì mọi khoảng chờ ngắn lại.
+    private double Faster(double seconds) => Boss is { IsEnraged: true } ? seconds / EnragedSpeedup : seconds;
 
     private void ClearCells()
     {
         _warningCells = NoCells;
         _dangerCells = NoCells;
+    }
+
+    /// <summary>Chụp trạng thái boss cho <see cref="GameSnapshot"/>; null nếu ván chưa có boss.</summary>
+    internal BossSnapshot? CreateSnapshot()
+    {
+        if (Boss is null)
+        {
+            return null;
+        }
+
+        return new BossSnapshot(
+            Boss.Position, Boss.Health, Boss.MaxHealth, Boss.Bounces, Phase, PhaseTicksLeft, CurrentAttack?.Ten,
+            Sorted(_warningCells), Sorted(_dangerCells),
+            _bullets.Select(b => new BulletSnapshot(b.Position, b.Direction, b.Owner?.Id)).ToArray());
+    }
+
+    /// <summary>
+    /// Áp trạng thái boss từ snapshot, cho engine chỉ để vẽ của máy khách LAN. <paramref name="snapshot"/> null là ván
+    /// không có boss: bỏ boss, đạn và các ô. Không phát event. Hướng đi, đòn kế tiếp, khiên đã đỡ đòn nào không nằm
+    /// trong snapshot vì máy khách không chạy luật.
+    /// </summary>
+    internal void ApplySnapshot(GameEngine game, BossSnapshot? snapshot)
+    {
+        _bullets.Clear();
+        _shieldedThisAttack.Clear();
+        if (snapshot is null)
+        {
+            Boss = null;
+            ClearCells();
+            CurrentAttack = null;
+            Phase = BossPhase.Idle;
+            PhaseTicksLeft = 0;
+            return;
+        }
+
+        Boss = new Boss(snapshot.Position, snapshot.MaxHealth) { Health = snapshot.Health, Bounces = snapshot.Bounces };
+        Phase = snapshot.Phase;
+        PhaseTicksLeft = snapshot.PhaseTicksLeft;
+        CurrentAttack = snapshot.AttackName is null
+            ? null
+            : _attacks.FirstOrDefault(a => a.Ten == snapshot.AttackName) ?? new NamedAttack(snapshot.AttackName);
+        _warningCells = snapshot.WarningCells.Count == 0 ? NoCells : snapshot.WarningCells.ToHashSet();
+        _dangerCells = snapshot.DangerCells.Count == 0 ? NoCells : snapshot.DangerCells.ToHashSet();
+        foreach (var b in snapshot.Bullets)
+        {
+            _bullets.Add(new Bullet(b.Position, b.Direction, game.Snakes.FirstOrDefault(s => s.Id == b.OwnerId)));
+        }
+    }
+
+    private static Point[] Sorted(IEnumerable<Point> cells) => cells.OrderBy(p => p.Y).ThenBy(p => p.X).ToArray();
+
+    // Đòn chỉ có tên, dùng khi snapshot nhắc tới một đòn máy này không có: máy khách chỉ cần tên để hiện.
+    private sealed class NamedAttack(string ten) : IBossAttack
+    {
+        public string Ten { get; } = ten;
+
+        public IReadOnlyCollection<Point> ChooseCells(GameEngine game, Boss boss) => [];
     }
 
     /// <summary>

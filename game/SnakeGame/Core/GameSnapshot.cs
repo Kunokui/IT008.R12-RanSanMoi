@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 
 namespace SnakeGame.Core;
@@ -13,6 +14,7 @@ namespace SnakeGame.Core;
 /// Gửi qua mạng thì dùng <see cref="ToJson"/> (một dòng, enum ghi bằng tên) và <see cref="FromJson"/>.
 /// Từ phiên bản 2 có thêm hiệu ứng có thời hạn của rắn (<see cref="SnakeSnapshot.Effects"/>) và thời gian còn lại
 /// của mồi (<see cref="FoodSnapshot.RemainingTicks"/>), để máy khách vẽ được khiên, bóng ma, HUD và mồi sắp biến mất.
+/// Từ phiên bản 3 có boss (<see cref="Boss"/>, null nếu ván không phải chế độ Đánh boss).
 /// </remarks>
 public sealed record GameSnapshot(
     int Version,
@@ -24,13 +26,14 @@ public sealed record GameSnapshot(
     int FoodsEaten,
     IReadOnlyList<SnakeSnapshot> Snakes,
     IReadOnlyList<FoodSnapshot> Foods,
-    IReadOnlyList<Point> Walls)
+    IReadOnlyList<Point> Walls,
+    BossSnapshot? Boss = null)
 {
     /// <summary>
     /// Phiên bản định dạng. Tăng lên khi đổi cấu trúc, để hai máy khác phiên bản nhận ra nhau.
-    /// 1: bản đầu. 2: thêm hiệu ứng của rắn và thời gian còn lại của mồi.
+    /// 1: bản đầu. 2: thêm hiệu ứng của rắn và thời gian còn lại của mồi. 3: thêm boss, ô cảnh báo, ô nguy hiểm, đạn.
     /// </summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     /// <summary>Tuỳ chọn JSON dùng chung: enum ghi bằng tên cho dễ đọc khi gỡ lỗi.</summary>
     public static JsonSerializerOptions JsonOptions { get; } = new()
@@ -80,3 +83,23 @@ public sealed record FoodSnapshot(
     int Growth,
     int? PairId,
     int? RemainingTicks = null);
+
+/// <summary>
+/// Boss trong <see cref="GameSnapshot"/>: vị trí, máu, giai đoạn, ô cảnh báo, ô nguy hiểm và đạn đang bay, đủ để máy
+/// khách vẽ. <see cref="AttackName"/> là tên đòn đang báo trước hoặc đang đánh (null khi chờ, hồi chiêu).
+/// Các ô xếp theo hàng rồi cột để hai lần chụp cùng trạng thái ra cùng một JSON.
+/// </summary>
+public sealed record BossSnapshot(
+    Point Position,
+    int Health,
+    int MaxHealth,
+    int Bounces,
+    BossPhase Phase,
+    int PhaseTicksLeft,
+    string? AttackName,
+    IReadOnlyList<Point> WarningCells,
+    IReadOnlyList<Point> DangerCells,
+    IReadOnlyList<BulletSnapshot> Bullets);
+
+/// <summary>Một viên đạn trong <see cref="BossSnapshot"/>. <see cref="OwnerId"/> là <see cref="Snake.Id"/> của rắn bắn.</summary>
+public sealed record BulletSnapshot(Point Position, Direction Direction, int? OwnerId);

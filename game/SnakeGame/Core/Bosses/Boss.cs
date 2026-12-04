@@ -32,6 +32,12 @@ public sealed class Boss
     /// <summary>Boss đã hết máu chưa.</summary>
     public bool IsDefeated => Health <= 0;
 
+    /// <summary>
+    /// Boss nổi giận: còn dưới một nửa máu (và chưa hết máu). Lúc này boss ra đòn và đi nhanh hơn
+    /// (<see cref="BossRule.EnragedSpeedup"/>); giao diện có thể đổi cách vẽ.
+    /// </summary>
+    public bool IsEnraged => !IsDefeated && Health * 2 < MaxHealth;
+
     /// <summary>Các ô boss đang chiếm, theo thứ tự từng hàng từ trên xuống.</summary>
     public IEnumerable<Point> Cells => CellsAt(Position);
 
