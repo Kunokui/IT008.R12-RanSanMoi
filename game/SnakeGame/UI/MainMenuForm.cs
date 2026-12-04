@@ -185,15 +185,23 @@ namespace SnakeGame.UI
             {
                 using var game = new GameForm(settings);
                 DialogResult kq = game.ShowDialog(this);
-                if (kq == DialogResult.OK)
+                if (kq == DialogResult.OK && settings.IsMultiplayer)
                 {
-                    // Hiện bảng kết quả, không lưu điểm cao của bot
                     using var ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id);
                     xemLai = (ketqua.ShowDialog(this) == DialogResult.OK);
                 }
+                else if (kq == DialogResult.OK)
+                {
+                    DialogResult hoi = MessageBox.Show(
+                        $"Bot đạt {game.FinalScore} điểm!\nBạn có muốn xem lại không?",
+                        "Kết thúc",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information);
+                    xemLai = (hoi == DialogResult.Yes);
+                }
                 else
                 {
-                    xemLai = false; 
+                    xemLai = false;
                 }
             }
             this.Show();
