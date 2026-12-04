@@ -19,6 +19,12 @@ public interface IGameRule
     void OnFoodEaten(GameEngine game, Snake snake, Food food) { }
 
     /// <summary>
+    /// Ô <paramref name="point"/> có phải vật cản do rule này đặt không (ví dụ ô của boss). Đầu rắn đi vào ô đó thì
+    /// engine báo va chạm <see cref="CollisionType.RuleObstacle"/>; mồi và tường mới không sinh vào ô đó.
+    /// </summary>
+    bool IsObstacle(GameEngine game, Point point) => false;
+
+    /// <summary>
     /// Trả về <c>true</c> nếu rule đã tự xử lý va chạm (ví dụ: đi xuyên tường thì sửa <see cref="Snake.NextHead"/>,
     /// hoặc tự gọi <see cref="GameEngine.KillSnake"/>); các rule sau không được gọi nữa.
     /// Nếu không rule nào nhận xử lý thì rắn chết.

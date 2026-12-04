@@ -17,6 +17,12 @@ public enum CollisionType
 
     /// <summary>Đầu đâm vào một ô tường trong bàn (<see cref="GameEngine.Walls"/>), ví dụ tường của chế độ Mọc tường.</summary>
     Obstacle,
+
+    /// <summary>
+    /// Đầu đâm vào ô một rule chặn như vật cản (<see cref="Modes.IGameRule.IsObstacle"/>), ví dụ ô của boss.
+    /// Khiên đỡ được như va chạm thường; bóng ma không đi xuyên được.
+    /// </summary>
+    RuleObstacle,
 }
 
 /// <summary>

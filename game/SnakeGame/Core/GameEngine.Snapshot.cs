@@ -1,3 +1,4 @@
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 
 namespace SnakeGame.Core;
@@ -17,14 +18,17 @@ public partial class GameEngine
             .Select(f => new FoodSnapshot(f.Position, f.Type, f.Points, f.Growth, f.PairId, f.RemainingTicks))
             .ToArray();
         var walls = Walls.OrderBy(p => p.Y).ThenBy(p => p.X).ToArray();
+        var boss = Rules.OfType<BossRule>().FirstOrDefault()?.CreateSnapshot();
 
         return new GameSnapshot(
             GameSnapshot.CurrentVersion, TickCount, State, Grid.Width, Grid.Height, Interval, FoodsEaten,
-            snakes, foods, walls);
+            snakes, foods, walls, boss);
     }
 
     /// <summary>
-    /// Thay toàn bộ trạng thái ván bằng <paramref name="snapshot"/> (rắn, hiệu ứng, mồi, tường, tick, trạng thái).
+    /// Thay toàn bộ trạng thái ván bằng <paramref name="snapshot"/> (rắn, hiệu ứng, mồi, tường, boss, tick, trạng thái).
+    /// Snapshot có boss mà engine chưa có <see cref="BossRule"/> (engine chỉ để vẽ của máy khách) thì thêm một
+    /// <see cref="BossRule"/> vào <see cref="Rules"/> để giao diện tìm thấy boss như ván chơi trên máy.
     /// Rắn cùng <see cref="Snake.Id"/> giữ lại <see cref="Snake.Controller"/> cũ. Sau khi áp, <see cref="Start"/>
     /// không còn sinh mồi hay gọi <c>OnStart</c> nữa. Không phát event và không gọi <c>OnApplied</c> của hiệu ứng;
     /// giao diện tự vẽ lại và đọc điểm.
@@ -80,6 +84,16 @@ public partial class GameEngine
 
         _snakes.Clear();
         _snakes.AddRange(snakes);
+
+        // Boss nằm trong BossRule; áp sau rắn vì đạn nhớ rắn bắn theo Id.
+        var bossRule = Rules.OfType<BossRule>().FirstOrDefault();
+        if (bossRule is null && snapshot.Boss is not null)
+        {
+            bossRule = new BossRule();
+            Rules.Add(bossRule);
+        }
+
+        bossRule?.ApplySnapshot(this, snapshot.Boss);
 
         Foods.Clear();
         foreach (var f in snapshot.Foods)

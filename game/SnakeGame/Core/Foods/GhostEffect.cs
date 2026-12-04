@@ -4,7 +4,7 @@ namespace SnakeGame.Core.Foods;
 
 /// <summary>
 /// Hiệu ứng bóng ma: trong khoảng 5 giây rắn đi xuyên thân mình, thân rắn khác, tường trong bàn,
-/// và đi ra khỏi cạnh bàn thì hiện ở cạnh đối diện (như chế độ Không viền).
+/// và đi ra khỏi cạnh bàn thì hiện ở cạnh đối diện (như chế độ Không viền). Không đi xuyên boss.
 /// </summary>
 /// <remarks>
 /// Chỉ bảo vệ chủ của nó: rắn khác đâm vào rắn bóng ma vẫn chết, vì rắn bóng ma vẫn chiếm ô trên bàn.
@@ -32,6 +32,12 @@ public sealed class GhostEffect : TimedEffect
 
     public override bool OnCollision(GameEngine game, Snake snake, Collision collision)
     {
+        // Boss không phải tường: đâm vào vẫn chết (khiên đỡ được), như trúng đòn boss.
+        if (collision.Type == CollisionType.RuleObstacle)
+        {
+            return false;
+        }
+
         if (collision.Type == CollisionType.Wall)
         {
             snake.NextHead = BorderlessRule.Wrap(snake.NextHead, game.Grid);

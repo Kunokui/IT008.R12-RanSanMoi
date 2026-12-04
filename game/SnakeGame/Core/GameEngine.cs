@@ -216,6 +216,18 @@ public partial class GameEngine
         moving.RemoveAll(s => !s.IsAlive);
         MoveStoppedToFrozen();
 
+        // 2c. Đâm vào vật cản do rule đặt (ô của boss). Khiên đỡ được như va chạm thường, bóng ma không đi xuyên.
+        foreach (var snake in moving)
+        {
+            if (IsRuleObstacle(snake.NextHead))
+            {
+                HandleCollision(snake, new Collision(CollisionType.RuleObstacle, snake.NextHead));
+            }
+        }
+
+        moving.RemoveAll(s => !s.IsAlive);
+        MoveStoppedToFrozen();
+
         // 3. Rắn nào sắp ăn mồi. Ăn mồi (hoặc còn đốt chờ mọc) thì đuôi đứng yên ở tick này.
         var eaten = new Dictionary<Snake, Food>();
         foreach (var snake in moving)
@@ -307,6 +319,12 @@ public partial class GameEngine
         // 7. Hết ván: chơi một mình thì khi rắn chết; nhiều rắn thì khi chỉ còn tối đa một con.
         CheckGameOver();
     }
+
+    /// <summary>
+    /// Ô <paramref name="point"/> có bị rule nào chặn như vật cản không (ví dụ ô của boss), xem
+    /// <see cref="IGameRule.IsObstacle"/>. Bot dùng hàm này cùng <see cref="Walls"/> để biết ô nào không đi vào được.
+    /// </summary>
+    public bool IsRuleObstacle(Point point) => Rules.Any(r => r.IsObstacle(this, point));
 
     /// <summary>Mồi ở ô <paramref name="point"/>, hoặc null nếu ô trống.</summary>
     public Food? FoodAt(Point point) => Foods.Find(f => f.Position == point);
