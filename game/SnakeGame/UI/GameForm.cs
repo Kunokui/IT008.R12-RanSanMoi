@@ -7,10 +7,13 @@ namespace SnakeGame.UI
 {
 
     /// <summary>Form chơi game.</summary>
+    /// <remarks>
+    /// BossDefeated: Hạ được Boss rồi thì true. Dùng cho GameOverForm.
+    /// </remarks>
     /// Moi them Wasd.
     public partial class GameForm : Form
     {
-
+        public bool BossDefeated { get; private set; } = false;
         private readonly Dictionary<PlayerKind, KeyboardController> _controllers = new();
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
@@ -279,6 +282,8 @@ namespace SnakeGame.UI
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
+            BossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
+
             Winner = e.Winner;
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
