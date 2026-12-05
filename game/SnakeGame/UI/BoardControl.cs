@@ -3,6 +3,7 @@ using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 using System.ComponentModel;
+using SnakeGame.Core.Bosses;
 
 namespace SnakeGame.UI;
 
@@ -71,6 +72,11 @@ public sealed class BoardControl : Panel
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
         DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
+
+        // Vẽ Boss
+        var bossRule = _game.Rules.OfType<BossRule>().FirstOrDefault();
+        if (bossRule?.Boss is Boss boss)
+            DrawBoss(e, cellSize, offsetX, offsetY, boss);
 
         // Vẽ các đường dọc và ngang
         DrawGrid(e, grid, cellSize, boardWidth, boardHeight, offsetX, offsetY, gridPen);
@@ -363,5 +369,44 @@ public sealed class BoardControl : Panel
                     pathCellSize);
             }
         }
+    }
+
+    /// <summary>
+    /// Vẽ boss (màu tím)
+    /// </summary>
+    /// <remarks>Sử dụng màu đỏ đậm cho enraged.</remarks>
+    /// <param name="e"></param>
+    /// <param name="cellSize"></param>
+    /// <param name="offsetX"></param>
+    /// <param name="offsetY"></param>
+    /// <param name="boss"></param>
+    private void DrawBoss(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Boss boss)
+    {
+        float x = offsetX + boss.Position.X * cellSize;
+        float y = offsetY + boss.Position.Y * cellSize;
+        float inset = cellSize * 0.08f;
+        var body = new RectangleF(
+            x + inset, y + inset,
+            Boss.Size * cellSize - 2 * inset,
+            Boss.Size * cellSize - 2 * inset);
+
+        using var fillBrush = new SolidBrush(boss.IsEnraged ? Color.DarkRed : Color.MediumPurple);
+        using var outlinePen = new Pen(Color.Gold, Math.Max(2f, cellSize * 0.08f));
+        using var whiteBrush = new SolidBrush(Color.White);
+        using var pupilBrush = new SolidBrush(Color.Black);
+
+        e.Graphics.FillEllipse(fillBrush, body);
+        e.Graphics.DrawEllipse(outlinePen, body);
+
+        float eyeWidth = cellSize * 0.38f;
+        float eyeHeight = cellSize * 0.46f;
+        float eyeY = y + cellSize * 0.48f;
+        float leftEyeX = x + cellSize * 0.38f;
+        float rightEyeX = x + cellSize * 1.24f;
+
+        e.Graphics.FillEllipse(whiteBrush, leftEyeX, eyeY, eyeWidth, eyeHeight);
+        e.Graphics.FillEllipse(whiteBrush, rightEyeX, eyeY, eyeWidth, eyeHeight);
+        e.Graphics.FillEllipse(pupilBrush, leftEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
+        e.Graphics.FillEllipse(pupilBrush, rightEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
     }
 }
