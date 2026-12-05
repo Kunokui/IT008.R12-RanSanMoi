@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
-using SnakeGame.AI;
+﻿using SnakeGame.AI;
 using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
