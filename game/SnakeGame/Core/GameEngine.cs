@@ -516,7 +516,6 @@ public partial class GameEngine
         {
             return;
         }
-
         var alive = _snakes.FindAll(s => s.IsAlive);
         if (alive.Count == 0)
         {
@@ -526,6 +525,34 @@ public partial class GameEngine
         {
             EndGame(alive[0]);
         }
+        else if (AllHumansDead())
+        {
+            Snake? winner = alive.OrderByDescending(s => s.Score).FirstOrDefault();
+            EndGame(winner);
+        }
+    }
+
+    private bool AllHumansDead()
+    {
+
+        if (Settings.Players.Count != _snakes.Count)
+        {
+            return false;
+        }
+        bool hasHuman = false;
+        for (int i = 0; i < _snakes.Count; i++)
+        {
+            if (Settings.Players[i] is PlayerKind.Arrows or PlayerKind.Wasd)
+            {
+                hasHuman = true;
+                if (_snakes[i].IsAlive)
+                {
+                    return false; 
+                }
+            }
+        }
+
+        return hasHuman;
     }
 
     /// <summary>Giữ đủ <see cref="GameSettings.FoodCount"/> mồi trên bàn, chọn từ danh sách ô trống.</summary>
