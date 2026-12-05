@@ -79,6 +79,11 @@ public sealed class BoardControl : Panel
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
         DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
 
+
+        // Vẽ đạn
+        if (bossRule is not null)
+            DrawBullets(e, cellSize, offsetX, offsetY, bossRule);
+
         // Vẽ Boss
         if (bossRule?.Boss is Boss boss)
             DrawBoss(e, cellSize, offsetX, offsetY, boss);
@@ -92,7 +97,32 @@ public sealed class BoardControl : Panel
             DrawPauseTitle(e);
         }
     }
-    
+
+    private void DrawBullets(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
+    {
+        using var glowBrush = new SolidBrush(Color.FromArgb(75, Color.DeepSkyBlue));
+        using var coreBrush = new SolidBrush(Color.Gold);
+        using var coreHighlight = new SolidBrush(Color.White);
+        using var outlinePen = new Pen(Color.FromArgb(230, 15, 35, 65), Math.Max(2f, cellSize * 0.09f));
+
+        foreach (Bullet bullet in bossRule.Bullets)
+        {
+            float cx = offsetX + (bullet.Position.X + 0.5f) * cellSize;
+            float cy = offsetY + (bullet.Position.Y + 0.5f) * cellSize;
+
+            float radius = cellSize * 0.36f;
+            var orb = new RectangleF(cx - radius, cy - radius, radius * 2, radius * 2);
+            e.Graphics.FillEllipse(glowBrush,
+                cx - cellSize * 0.48f, cy - cellSize * 0.48f,
+                cellSize * 0.96f, cellSize * 0.96f);
+            e.Graphics.FillEllipse(coreBrush, orb);
+            e.Graphics.DrawEllipse(outlinePen, orb);
+            e.Graphics.FillEllipse(coreHighlight,
+                cx - radius * 0.34f, cy - radius * 0.48f,
+                radius * 0.55f, radius * 0.42f);
+        }
+    }
+
     /// <summary>
     /// Vẽ Warning và danger cells
     /// </summary>
@@ -205,7 +235,8 @@ public sealed class BoardControl : Panel
     /// </summary>
     /// <remarks>
     /// Mồi độc: darkgreen + lightgreen X
-    /// Mồi cổng: 4 loại + viền trắng\
+    /// Mồi cổng: 4 loại + viền trắng
+    /// Mồi đạn (bossrule): 
     /// Mồi thường: orangeRed
     /// </remarks>
     private void DrawFood(PaintEventArgs e, float cellSize, float offsetX, float offsetY, SolidBrush poisonFoodBrush, Color[] portalColors)
@@ -225,6 +256,53 @@ public sealed class BoardControl : Panel
 
             switch (food.Type)
             {
+                //Mồi đạn (bossrule)
+                case FoodType.Bullet:
+                    {
+                        float size = cellSize * 0.84f;
+                        float cx = rect.Left + rect.Width / 2f;
+                        float cy = rect.Top + rect.Height / 2f;
+                        var token = new RectangleF(cx - size / 2f, cy - size / 2f, size, size);
+
+                        using var glow = new SolidBrush(Color.FromArgb(90, Color.DeepSkyBlue));
+                        using var gold = new SolidBrush(Color.DarkOrange);
+                        using var navy = new SolidBrush(Color.FromArgb(20, 35, 65));
+                        using var white = new SolidBrush(Color.White);
+                        using var outline = new Pen(Color.LightCyan, Math.Max(1.5f, cellSize * 0.07f));
+
+                        e.Graphics.FillEllipse(glow, token);
+
+                        PointF[] hexagon =
+                        [
+                            new(cx, token.Top),
+                            new(token.Right, token.Top + size * 0.25f),
+                            new(token.Right, token.Top + size * 0.75f),
+                            new(cx, token.Bottom),
+                            new(token.Left, token.Top + size * 0.75f),
+                            new(token.Left, token.Top + size * 0.25f),
+                        ];
+                        e.Graphics.FillPolygon(gold, hexagon);
+                        e.Graphics.DrawPolygon(outline, hexagon);
+
+                        float iconWidth = size * 0.28f;
+                        float iconHeight = size * 0.58f;
+                        float iconTop = cy - iconHeight / 2f;
+                        float iconLeft = cx - iconWidth / 2f;
+
+                        e.Graphics.FillEllipse(navy, cx - size * 0.3f, cy - size * 0.3f, size * 0.6f, size * 0.6f);
+
+                        PointF[] cartridge =
+                        [
+                            new(cx, iconTop),
+                            new(iconLeft + iconWidth, iconTop + iconHeight * 0.25f),
+                            new(iconLeft + iconWidth, iconTop + iconHeight),
+                            new(iconLeft, iconTop + iconHeight),
+                            new(iconLeft, iconTop + iconHeight * 0.25f),
+                        ];
+                        e.Graphics.FillPolygon(white, cartridge);
+                        break;
+                    }
+
                 // Mồi độc: màu xanh đậm thêm dấu X màu xanh nhạt
                 case FoodType.Poison:
                     using (var pen = new Pen(Color.LightGreen, Math.Max(1f, cellSize * 0.08f)))
