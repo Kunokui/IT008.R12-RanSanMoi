@@ -67,14 +67,19 @@ public sealed class BoardControl : Panel
         //Màu của rắn. Hiện tại là 4 màu.
         Color[] snakeColors = [Color.SeaGreen, Color.Coral, Color.Teal, Color.SandyBrown];
 
+        // Lấy BossRule
+        var bossRule = _game.Rules.OfType<BossRule>().FirstOrDefault();
+
         // Vẽ sau che vẽ trước
+        // Vẽ các ô đặc biệt trong BossRule
+        if (bossRule is not null)
+            DrawBossRuleCells(e, cellSize, offsetX, offsetY, bossRule);
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
         DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
 
         // Vẽ Boss
-        var bossRule = _game.Rules.OfType<BossRule>().FirstOrDefault();
         if (bossRule?.Boss is Boss boss)
             DrawBoss(e, cellSize, offsetX, offsetY, boss);
 
@@ -85,6 +90,40 @@ public sealed class BoardControl : Panel
         if (_game.State == GameState.Paused)
         {
             DrawPauseTitle(e);
+        }
+    }
+    
+    /// <summary>
+    /// Vẽ Warning và danger cells
+    /// </summary>
+    /// <remarks> Dùng TickCount làm hiệu ứng nhấp nháy </remarks>
+    /// <param name="e"></param>
+    /// <param name="cellSize"></param>
+    /// <param name="offsetX"></param>
+    /// <param name="offsetY"></param>
+    /// <param name="bossRule"></param>
+    private void DrawBossRuleCells(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
+    {
+        using var warningBrush = new SolidBrush(Color.FromArgb(110, Color.Red));
+        using var dangerBrush = new SolidBrush(Color.FromArgb(175, Color.DarkRed));
+
+        // Hiệu ứng nhấp nháy
+        if ((_game.TickCount / 3) % 2 == 0)
+            DrawCells(bossRule.WarningCells, warningBrush);
+
+        DrawCells(bossRule.DangerCells, dangerBrush);
+
+        void DrawCells(IEnumerable<SnakeGame.Core.Point> cells, SolidBrush brush)
+        {
+            foreach (var point in cells)
+            {
+                e.Graphics.FillRectangle(
+                    brush,
+                    offsetX + point.X * cellSize,
+                    offsetY + point.Y * cellSize,
+                    cellSize,
+                    cellSize);
+            }
         }
     }
 
