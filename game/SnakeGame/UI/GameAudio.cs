@@ -18,7 +18,7 @@ namespace SnakeGame.UI
     /// </summary>
     internal static class GameAudio
     {
-
+        public static bool Enabled = true;
         private static readonly Dictionary<GameSound, SoundPlayer> Players = new Dictionary<GameSound, SoundPlayer>
         {
             [GameSound.Eat] = Load("eat.wav"),
@@ -39,7 +39,12 @@ namespace SnakeGame.UI
             return player;
         }
 
-        public static void PlaySound(GameSound sound) => Players[sound].Play();
-
+        public static void PlaySound(GameSound sound)
+        {
+            if (Enabled)
+            {
+                Players[sound].Play();
+            }
+        }
     }
 }

@@ -127,11 +127,24 @@ namespace SnakeGame.UI
             _timer.Interval = _engine.Interval;
         }
 
-        // Xử lí V, P với ESC trước khi xử lí mũi tên
+        /// <summary>
+        /// Xử lí Input
+        /// M: Bật/tắt âm thanh
+        /// V: Hiện/ẩn đường đi bot
+        /// P: Tạm dừng/tiếp tục
+        /// ASWD, ARROW: Di chuyển
+        /// </summary>
+        /// <param name="msg"></param>
+        /// <param name="keyData"></param>
+        /// <returns></returns>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             switch (keyData & Keys.KeyCode)
             {
+                case Keys.M:
+                    GameAudio.Enabled = !GameAudio.Enabled;
+                    return true;
+
                 case Keys.V:
                     _board.ShowPlannedPath = !_board.ShowPlannedPath;
                     _board.Invalidate();
