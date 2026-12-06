@@ -19,7 +19,7 @@ namespace SnakeGame.UI
     internal static class GameAudio
     {
 
-        private static readonly IReadOnlyDictionary<GameSound, SoundPlayer> Players = new Dictionary<GameSound, SoundPlayer>
+        private static readonly Dictionary<GameSound, SoundPlayer> Players = new Dictionary<GameSound, SoundPlayer>
         {
             [GameSound.Eat] = Load("eat.wav"),
             [GameSound.SpecialFood] = Load("special-food.wav"),
