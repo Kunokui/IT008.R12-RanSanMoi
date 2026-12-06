@@ -21,6 +21,8 @@ namespace SnakeGame.UI
             if (bossDefeated)
             {
                 lbGameOver.Text = "Hạ được Boss!";
+                lbGameOver.Location = new Point(lbGameOver.Location.X - 10, lbGameOver.Location.Y);
+                this.Text = lbGameOver.Text;
             }
 
             Score = score;

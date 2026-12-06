@@ -65,7 +65,7 @@ namespace SnakeGame.UI
                 if (KQGame == DialogResult.OK && nhieunguoi)
                 {
                     // Ván nhiều rắn: màn kết quả của Đức (ai còn sống thắng, điểm từng người), không lưu điểm cao.
-                    using MultiplayerGameOverForm ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id);
+                    using MultiplayerGameOverForm ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id, game.BossDefeated);
                     choilai = (ketqua.ShowDialog() == DialogResult.OK);
                 }
                 else if (KQGame == DialogResult.OK)
