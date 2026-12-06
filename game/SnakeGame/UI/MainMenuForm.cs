@@ -70,7 +70,7 @@ namespace SnakeGame.UI
                 }
                 else if (KQGame == DialogResult.OK)
                 {
-                    using GameOverForm gameOVer = new GameOverForm(game.FinalScore, modeForm.ModeName);
+                    using GameOverForm gameOVer = new GameOverForm(game.FinalScore, modeForm.ModeName, game.BossDefeated);
                     DialogResult KQThua = gameOVer.ShowDialog();
 
                     choilai = (KQThua == DialogResult.OK);
