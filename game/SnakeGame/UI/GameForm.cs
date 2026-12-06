@@ -1,6 +1,7 @@
-﻿using SnakeGame.Core;
+﻿using SnakeGame.AI;
+using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
-using SnakeGame.AI;
 
 namespace SnakeGame.UI
 {
@@ -15,6 +16,7 @@ namespace SnakeGame.UI
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
         private readonly Label _scoreLabel;
+        private readonly BossRule? _bossRule;
         public int FinalScore { get; private set; }
         public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
         public Snake? Winner { get; private set; }
@@ -25,8 +27,15 @@ namespace SnakeGame.UI
             InitializeComponent();
 
             _engine = new GameEngine(settings, new Random());
+            _engine.FoodEaten += OnFoodEaten;
             _engine.GameOver += OnGameOver;
 
+            _bossRule = _engine.Rules.OfType<BossRule>().FirstOrDefault();
+            if (_bossRule is not null)
+            {
+                _bossRule.BossDamaged += OnBossDamaged;
+                _bossRule.AttackStarted += OnBossAttackStarted;
+            }
             foreach (var player in settings.Players)
             {
                 if (player == PlayerKind.Arrows || player == PlayerKind.Wasd)
@@ -78,6 +87,29 @@ namespace SnakeGame.UI
             _timer.Tick += OnTimerTick;
             _timer.Start();
         }
+
+        private void OnFoodEaten(object? sender, FoodEatenEventArgs foodEatenEventArgs)
+        {
+            if (foodEatenEventArgs.Food.Type == FoodType.Normal)
+            {
+                GameAudio.PlaySound(GameSound.Eat);
+                return;
+            }
+
+            GameAudio.PlaySound(GameSound.SpecialFood);
+        }
+
+        private void OnBossDamaged(object? sender, BossDamagedEventArgs bossDamagedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossHit);
+        }
+
+        private void OnBossAttackStarted(object? sender, BossAttackEventArgs bossAttackEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossAttack);
+        }
+
+
 
         private void OnTimerTick(object? sender, EventArgs e)
         {
@@ -208,6 +240,13 @@ namespace SnakeGame.UI
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
+            bool bossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
+
+            GameAudio.PlaySound(bossDefeated
+                ? GameSound.Win
+                : GameSound.Lose);
+
+
             Winner = e.Winner;
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
@@ -222,7 +261,14 @@ namespace SnakeGame.UI
             _scoreLabel.Font.Dispose();
 
             _engine.ScoreChanged -= OnScoreChanged;
+            _engine.FoodEaten -= OnFoodEaten;
             _engine.GameOver -= OnGameOver;
+
+            if (_bossRule is not null)
+            {
+                _bossRule.BossDamaged -= OnBossDamaged;
+                _bossRule.AttackStarted -= OnBossAttackStarted;
+            }
 
             base.OnFormClosed(e);
         }
