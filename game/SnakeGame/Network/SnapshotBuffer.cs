@@ -72,7 +72,9 @@ public sealed class SnapshotBuffer
 
         if (_queue.Peek().State != GameState.Playing)
         {
-            _nextAtMs = nowMs;
+            // Tạm dừng / hết ván: hết gói sau đó là bình thường, không phải mạng khựng, nên không tăng độ đệm.
+            // Chuyển về chờ đủ gói: chơi tiếp thì đệm lại Target gói rồi mới phát, như lúc mới vào ván.
+            _buffering = true;
             return _queue.Dequeue();
         }
 

@@ -15,6 +15,10 @@ namespace SnakeGame.UI
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
+
+        // Hết ván thì dừng một lúc cho người chơi thấy rắn chết (màu xám) rồi mới đóng form để hiện màn kết quả.
+        private const int GameOverDelayMs = 2000;
+        private System.Windows.Forms.Timer? _closeTimer;
         private readonly Label _scoreLabel;
         private readonly BossRule? _bossRule;
         public int FinalScore { get; private set; }
@@ -139,6 +143,17 @@ namespace SnakeGame.UI
         /// <returns></returns>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            // Đang dừng sau khi hết ván: Esc, Enter hay Space để xem kết quả ngay, không phải chờ.
+            if (_closeTimer is not null)
+            {
+                if ((keyData & Keys.KeyCode) is Keys.Escape or Keys.Enter or Keys.Space)
+                {
+                    CloseWithResult();
+                }
+
+                return true;
+            }
+
             switch (keyData & Keys.KeyCode)
             {
                 case Keys.M:
@@ -264,6 +279,18 @@ namespace SnakeGame.UI
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
             _timer.Stop();
+            UpdateScoreDisplay();
+            _board.Invalidate();
+
+            _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
+            _closeTimer.Tick += (_, _) => CloseWithResult();
+            _closeTimer.Start();
+        }
+
+        // Đóng form, báo về menu là ván kết thúc bình thường để hiện màn kết quả.
+        private void CloseWithResult()
+        {
+            _closeTimer?.Stop();
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -271,6 +298,7 @@ namespace SnakeGame.UI
         {
             _timer.Stop();
             _timer.Dispose();
+            _closeTimer?.Dispose();
             _scoreLabel.Font.Dispose();
 
             _engine.ScoreChanged -= OnScoreChanged;

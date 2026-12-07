@@ -50,6 +50,7 @@ public sealed class LanLobbyForm : Form
     private bool _inRound;
     private bool _hostWantsRound;
     private bool _connecting;
+    private int _roundsPlayed;
 
     public LanLobbyForm()
     {
@@ -272,7 +273,8 @@ public sealed class LanLobbyForm : Form
         }
         else if (_host is not null && _hostWantsRound)
         {
-            SetStatus($"Chờ {_host.GuestName} bấm Chơi lại…");
+            // Ván đầu khách chưa chơi ván nào nên chưa có nút "Chơi lại" để bấm.
+            SetStatus(_roundsPlayed == 0 ? "Chờ khách sẵn sàng…" : $"Chờ {_host.GuestName} bấm Chơi lại…");
         }
         else if (_client?.LatestSnapshot is { State: not GameState.GameOver })
         {
@@ -302,6 +304,7 @@ public sealed class LanLobbyForm : Form
         var host = _host!;
         using var game = new LanGameForm(host, CreateSettings());
         var result = game.ShowDialog(this);
+        _roundsPlayed++;
         if (result == DialogResult.OK && host.IsConnected)
         {
             using var ketqua = new MultiplayerGameOverForm(game.Scores, game.WinnerId);
@@ -395,6 +398,7 @@ public sealed class LanLobbyForm : Form
         _client?.Dispose();
         _client = null;
         _hostWantsRound = false;
+        _roundsPlayed = 0;
         _btnHost.Text = "Tạo phòng";
         _btnJoin.Text = "Vào phòng";
         _btnHost.Enabled = true;

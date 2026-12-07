@@ -33,8 +33,12 @@ public interface IBossAttack
 public static class BossAttacks
 {
     /// <summary>
-    /// Các đòn boss dùng lần lượt, theo đúng thứ tự trong danh sách. Phước (#38) thêm đòn vào đây.
+    /// Các đòn boss dùng lần lượt, theo đúng thứ tự trong danh sách (Phước, #38).
     /// Danh sách rỗng thì boss chỉ đứng chờ, không đánh.
     /// </summary>
-    public static List<IBossAttack> CreateDefault() => new();
+    public static List<IBossAttack> CreateDefault() => new()
+    {
+        new LineSweepAttack(),
+        new RockFallAttack(),
+    };
 }
