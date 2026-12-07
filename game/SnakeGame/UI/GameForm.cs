@@ -31,6 +31,7 @@ namespace SnakeGame.UI
             InitializeComponent();
 
             _engine = new GameEngine(settings, new Random());
+            _engine.SnakeDied += OnSnakeDied;
             _engine.FoodEaten += OnFoodEaten;
             _engine.GameOver += OnGameOver;
 
@@ -113,7 +114,10 @@ namespace SnakeGame.UI
             GameAudio.PlaySound(GameSound.BossAttack);
         }
 
-
+        private void OnSnakeDied(object? sender, SnakeDiedEventArgs snakeDiedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.Death);
+        }
 
         private void OnTimerTick(object? sender, EventArgs e)
         {
@@ -304,6 +308,7 @@ namespace SnakeGame.UI
             _engine.ScoreChanged -= OnScoreChanged;
             _engine.FoodEaten -= OnFoodEaten;
             _engine.GameOver -= OnGameOver;
+            _engine.SnakeDied -= OnSnakeDied;
 
             if (_bossRule is not null)
             {
