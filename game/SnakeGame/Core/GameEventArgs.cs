@@ -31,6 +31,18 @@ public class FoodEatenEventArgs : EventArgs
     public Food Food { get; }
 }
 
+/// <summary>Dữ liệu của sự kiện <see cref="GameEngine.SnakeDied"/>.</summary>
+public class SnakeDiedEventArgs : EventArgs
+{
+    public SnakeDiedEventArgs(Snake snake)
+    {
+        Snake = snake;
+    }
+
+    /// <summary>Rắn vừa chết.</summary>
+    public Snake Snake { get; }
+}
+
 /// <summary>Dữ liệu của sự kiện <see cref="GameEngine.GameOver"/>.</summary>
 public class GameOverEventArgs : EventArgs
 {
