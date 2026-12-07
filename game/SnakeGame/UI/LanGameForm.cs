@@ -40,6 +40,10 @@ public sealed class LanGameForm : Form
     private readonly BoardControl _board;
     private readonly Label _hud;
     private readonly System.Windows.Forms.Timer _timer;
+
+    // Hết ván thì dừng một lúc cho cả hai máy thấy rắn nào chết rồi mới đóng form để hiện màn kết quả.
+    private const int GameOverDelayMs = 2000;
+    private System.Windows.Forms.Timer? _closeTimer;
     private readonly LanHostSession? _host;
     private readonly LanClientSession? _client;
     private readonly KeyboardController? _hostKeys;
@@ -193,7 +197,7 @@ public sealed class LanGameForm : Form
         _host!.SendState(_engine.CreateSnapshot());
         _host.SendResult(WinnerId);
         _board.Invalidate();
-        BeginInvoke(() => CloseWith(DialogResult.OK)); // Đóng sau khi engine chạy xong Tick hiện tại.
+        CloseAfterDelay(); // Timer chỉ chạy sau khi engine xong Tick hiện tại.
     }
 
     // ---------------- Máy khách ----------------
@@ -229,7 +233,8 @@ public sealed class LanGameForm : Form
 
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             WinnerId = winner;
-            CloseWith(DialogResult.OK);
+            UpdateHud();
+            CloseAfterDelay();
         }
     }
 
@@ -238,6 +243,17 @@ public sealed class LanGameForm : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         Keys key = keyData & Keys.KeyCode;
+        if (_closeTimer is not null)
+        {
+            // Đang dừng sau khi hết ván: Esc, Enter hay Space để xem kết quả ngay.
+            if (key is Keys.Escape or Keys.Enter or Keys.Space)
+            {
+                CloseWith(DialogResult.OK);
+            }
+
+            return true;
+        }
+
         if (key == Keys.Escape)
         {
             CloseWith(DialogResult.Cancel);
@@ -298,6 +314,20 @@ public sealed class LanGameForm : Form
         _hud.Text = $"{string.Join("    ", parts)}    |    ping {ping}{buffer}";
     }
 
+    // Hết ván: dừng vòng chơi, chờ GameOverDelayMs rồi đóng với kết quả OK (máy chủ đã gửi kết quả cho khách).
+    private void CloseAfterDelay()
+    {
+        _timer.Stop();
+        if (_closeTimer is not null)
+        {
+            return;
+        }
+
+        _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
+        _closeTimer.Tick += (_, _) => CloseWith(DialogResult.OK);
+        _closeTimer.Start();
+    }
+
     private void CloseWith(DialogResult result)
     {
         if (IsDisposed || !Visible)
@@ -306,6 +336,7 @@ public sealed class LanGameForm : Form
         }
 
         _timer.Stop();
+        _closeTimer?.Stop();
         DialogResult = result;
         Close();
     }
@@ -314,6 +345,7 @@ public sealed class LanGameForm : Form
     {
         _timer.Stop();
         _timer.Dispose();
+        _closeTimer?.Dispose();
         _hud.Font.Dispose();
         _countdown.Font.Dispose();
         if (_host is not null)
