@@ -1,4 +1,5 @@
-﻿using System.Media;
+﻿using System.Diagnostics;
+using System.Media;
 
 namespace SnakeGame.UI
 {
@@ -19,29 +20,44 @@ namespace SnakeGame.UI
     internal static class GameAudio
     {
         public static bool Enabled = true;
-        private static readonly Dictionary<GameSound, SoundPlayer> Players = new Dictionary<GameSound, SoundPlayer>
+        private static readonly Dictionary<GameSound, SoundPlayer> Players = LoadPlayers();
+        private static Dictionary<GameSound, SoundPlayer> LoadPlayers()
         {
-            [GameSound.Eat] = Load("eat.wav"),
-            [GameSound.SpecialFood] = Load("special-food.wav"),
-            [GameSound.Death] = Load("death.wav"),
-            [GameSound.BossHit] = Load("boss-hit.wav"),
-            [GameSound.BossAttack] = Load("boss-attack.wav"),
-            [GameSound.Win] = Load("win.wav"),
-            [GameSound.Lose] = Load("lose.wav")
-        };
+            var files = new Dictionary<GameSound, string>
+            {
+                [GameSound.Eat] = "eat.wav",
+                [GameSound.SpecialFood] = "special-food.wav",
+                [GameSound.Death] = "death.wav",
+                [GameSound.BossHit] = "boss-hit.wav",
+                [GameSound.BossAttack] = "boss-attack.wav",
+                [GameSound.Win] = "win.wav",
+                [GameSound.Lose] = "lose.wav"
+            };
 
-        private static SoundPlayer Load(string fileName)
-        {
-            string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Audio", fileName);
+            var players = new Dictionary<GameSound, SoundPlayer>();
 
-            var player = new SoundPlayer(path);
-            player.Load();
-            return player;
+            foreach (var (sound, fileName) in files)
+            {
+                string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Audio", fileName);
+
+                try
+                {
+                    var player = new SoundPlayer(path);
+                    player.Load();
+                    players.Add(sound, player);
+                }
+                catch (IOException ex)
+                {
+                    Debug.WriteLine($"Không nạp được âm thanh '{path}': {ex.Message}");
+                }
+            }
+
+            return players;
         }
 
         public static void PlaySound(GameSound sound)
         {
-            if (Enabled)
+            if (Enabled && Players.TryGetValue(sound, out var player))
             {
                 Players[sound].Play();
             }
