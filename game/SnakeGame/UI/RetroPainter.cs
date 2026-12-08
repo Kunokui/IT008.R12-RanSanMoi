@@ -226,7 +226,7 @@ internal static class RetroPainter
 
     /// <summary>
     /// Biến nhãn thành tiêu đề phát sáng như <c>.title-glow</c>: chữ in hoa đậm, quầng xanh mờ nhấp nháy theo chu kỳ 2,5 giây,
-    /// bóng đổ xanh tối lệch 3 điểm ảnh. Chữ "Game Over" thì màu đỏ.
+    /// bóng đổ xanh tối lệch 3 điểm ảnh. Chữ "Game Over" thì màu đỏ, "Hạ được Boss!" thì màu vàng.
     /// </summary>
     /// <remarks>
     /// Nhãn vẫn giữ nguyên (code của form vẫn đổi <c>Text</c> được). Ở sự kiện <c>Paint</c>, vẽ lại nền form
@@ -270,7 +270,9 @@ internal static class RetroPainter
         string text = RetroTheme.Upper(label.Text);
         if (text.Length == 0)
             return;
-        Color color = label.Text.Contains("Game Over", StringComparison.OrdinalIgnoreCase) ? RetroTheme.Red : RetroTheme.Green;
+        Color color = label.Text.Contains("Game Over", StringComparison.OrdinalIgnoreCase) ? RetroTheme.Red
+            : label.Text.Contains("Boss", StringComparison.OrdinalIgnoreCase) ? RetroTheme.Yellow
+            : RetroTheme.Green;
         FontFamily family = RetroFonts.Family ?? label.Font.FontFamily;
         float emPixels = label.Font.SizeInPoints * g.DpiY / 72f;
         Rectangle r = label.ClientRectangle;

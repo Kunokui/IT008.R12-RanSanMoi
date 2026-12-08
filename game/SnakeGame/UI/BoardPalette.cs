@@ -38,6 +38,18 @@ internal static class BoardPalette
     /// <summary>Rắn chết.</summary>
     public static readonly Color Dead = Color.FromArgb(70, 82, 72);
 
+    /// <summary>Boss lúc thường: tím neon (không trùng 4 màu rắn).</summary>
+    public static readonly Color Boss = Color.FromArgb(175, 85, 255);
+
+    /// <summary>Boss nổi giận: đỏ neon.</summary>
+    public static readonly Color BossEnraged = RetroTheme.Red;
+
+    /// <summary>Ô boss sắp đánh và đang đánh.</summary>
+    public static readonly Color Danger = Color.FromArgb(255, 40, 60);
+
+    /// <summary>Đạn của người chơi và mồi đạn: xanh lơ.</summary>
+    public static readonly Color Bullet = Color.FromArgb(0, 229, 255);
+
     /// <summary>4 màu rắn theo id: xanh lá, xanh lơ, hồng, vàng. Bốn màu khác hẳn nhau để chơi 4 người không nhầm.</summary>
     public static Color[] SnakeColors =>
     [

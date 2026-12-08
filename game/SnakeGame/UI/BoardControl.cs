@@ -118,63 +118,62 @@ public sealed class BoardControl : Panel
         }
     }
 
+    /// <summary>
+    /// Vẽ đạn của người chơi: viên tròn xanh lơ, lõi trắng, có quầng sáng.
+    /// </summary>
     private void DrawBullets(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
     {
-        using var glowBrush = new SolidBrush(Color.FromArgb(75, Color.DeepSkyBlue));
-        using var coreBrush = new SolidBrush(Color.Gold);
+        using var coreBrush = new SolidBrush(BoardPalette.Bullet);
         using var coreHighlight = new SolidBrush(Color.White);
-        using var outlinePen = new Pen(Color.FromArgb(230, 15, 35, 65), Math.Max(2f, cellSize * 0.09f));
 
         foreach (Bullet bullet in bossRule.Bullets)
         {
             float cx = offsetX + (bullet.Position.X + 0.5f) * cellSize;
             float cy = offsetY + (bullet.Position.Y + 0.5f) * cellSize;
 
-            float radius = cellSize * 0.36f;
+            float radius = cellSize * 0.3f;
             var orb = new RectangleF(cx - radius, cy - radius, radius * 2, radius * 2);
-            e.Graphics.FillEllipse(glowBrush,
-                cx - cellSize * 0.48f, cy - cellSize * 0.48f,
-                cellSize * 0.96f, cellSize * 0.96f);
+            BoardPalette.Glow(e.Graphics, orb, BoardPalette.Bullet, cellSize * 0.3f, 80, round: true);
             e.Graphics.FillEllipse(coreBrush, orb);
-            e.Graphics.DrawEllipse(outlinePen, orb);
-            e.Graphics.FillEllipse(coreHighlight,
-                cx - radius * 0.34f, cy - radius * 0.48f,
-                radius * 0.55f, radius * 0.42f);
+            e.Graphics.FillEllipse(coreHighlight, RectangleF.Inflate(orb, -radius * 0.45f, -radius * 0.45f));
         }
     }
 
     /// <summary>
-    /// Vẽ Warning và danger cells
+    /// Vẽ ô boss sắp đánh (cảnh báo) và ô đang đánh (nguy hiểm).
     /// </summary>
-    /// <remarks> Dùng TickCount làm hiệu ứng nhấp nháy </remarks>
-    /// <param name="e"></param>
-    /// <param name="cellSize"></param>
-    /// <param name="offsetX"></param>
-    /// <param name="offsetY"></param>
-    /// <param name="bossRule"></param>
+    /// <remarks>
+    /// Ô cảnh báo: viền đỏ, nền đỏ mờ, nhấp nháy theo TickCount.
+    /// Ô nguy hiểm: đỏ đặc, có quầng sáng, luôn hiện.
+    /// </remarks>
     private void DrawBossRuleCells(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
     {
-        using var warningBrush = new SolidBrush(Color.FromArgb(110, Color.Red));
-        using var dangerBrush = new SolidBrush(Color.FromArgb(175, Color.DarkRed));
+        float inset = Math.Max(1f, cellSize * 0.06f);
+        using var warningBrush = new SolidBrush(Color.FromArgb(55, BoardPalette.Danger));
+        using var warningPen = new Pen(Color.FromArgb(200, BoardPalette.Danger), Math.Max(1f, cellSize * 0.06f));
+        using var dangerBrush = new SolidBrush(Color.FromArgb(190, BoardPalette.Danger));
 
         // Hiệu ứng nhấp nháy
         if ((_game.TickCount / 3) % 2 == 0)
-            DrawCells(bossRule.WarningCells, warningBrush);
-
-        DrawCells(bossRule.DangerCells, dangerBrush);
-
-        void DrawCells(IEnumerable<SnakeGame.Core.Point> cells, SolidBrush brush)
         {
-            foreach (var point in cells)
+            foreach (var point in bossRule.WarningCells)
             {
-                e.Graphics.FillRectangle(
-                    brush,
-                    offsetX + point.X * cellSize,
-                    offsetY + point.Y * cellSize,
-                    cellSize,
-                    cellSize);
+                RectangleF cell = CellRect(point);
+                e.Graphics.FillRectangle(warningBrush, cell);
+                e.Graphics.DrawRectangle(warningPen, cell.X, cell.Y, cell.Width, cell.Height);
             }
         }
+
+        foreach (var point in bossRule.DangerCells)
+            BoardPalette.Glow(e.Graphics, CellRect(point), BoardPalette.Danger, cellSize * 0.2f, 40);
+        foreach (var point in bossRule.DangerCells)
+            e.Graphics.FillRectangle(dangerBrush, CellRect(point));
+
+        RectangleF CellRect(SnakeGame.Core.Point point) => new(
+            offsetX + point.X * cellSize + inset,
+            offsetY + point.Y * cellSize + inset,
+            cellSize - 2 * inset,
+            cellSize - 2 * inset);
     }
 
     private void DrawPauseTitle(PaintEventArgs e)
@@ -300,13 +299,11 @@ public sealed class BoardControl : Panel
                         float cy = rect.Top + rect.Height / 2f;
                         var token = new RectangleF(cx - size / 2f, cy - size / 2f, size, size);
 
-                        using var glow = new SolidBrush(Color.FromArgb(90, Color.DeepSkyBlue));
-                        using var gold = new SolidBrush(Color.DarkOrange);
-                        using var navy = new SolidBrush(Color.FromArgb(20, 35, 65));
+                        // Quầng sáng xanh lơ đã vẽ chung ở trên (FoodGlowColor), cùng màu viên đạn.
+                        using var gold = new SolidBrush(RetroTheme.Yellow);
+                        using var navy = new SolidBrush(Color.FromArgb(10, 22, 30));
                         using var white = new SolidBrush(Color.White);
-                        using var outline = new Pen(Color.LightCyan, Math.Max(1.5f, cellSize * 0.07f));
-
-                        e.Graphics.FillEllipse(glow, token);
+                        using var outline = new Pen(BoardPalette.Bullet, Math.Max(1.5f, cellSize * 0.07f));
 
                         PointF[] hexagon =
                         [
@@ -513,6 +510,7 @@ public sealed class BoardControl : Panel
         FoodType.Ice => Color.DeepSkyBlue,
         FoodType.Shield => Color.RoyalBlue,
         FoodType.Ghost => Color.MediumPurple,
+        FoodType.Bullet => BoardPalette.Bullet,
         _ => BoardPalette.Food,
     };
 
@@ -557,41 +555,73 @@ public sealed class BoardControl : Panel
     }
 
     /// <summary>
-    /// Vẽ boss (màu tím)
+    /// Vẽ boss: quái vật pixel tím neon (khối vát góc, mắt vuông, hàm răng cưa).
     /// </summary>
-    /// <remarks>Sử dụng màu đỏ đậm cho enraged.</remarks>
-    /// <param name="e"></param>
-    /// <param name="cellSize"></param>
-    /// <param name="offsetX"></param>
-    /// <param name="offsetY"></param>
-    /// <param name="boss"></param>
+    /// <remarks>
+    /// Nổi giận: đổi sang đỏ, quầng sáng to nhỏ theo nhịp tick, mắt có lông mày xếch và con ngươi đỏ.
+    /// Toạ độ mắt, miệng tính theo cỡ boss (<see cref="Boss.Size"/> ô) nên đổi cỡ boss vẫn cân.
+    /// </remarks>
     private void DrawBoss(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Boss boss)
     {
+        Graphics g = e.Graphics;
         float x = offsetX + boss.Position.X * cellSize;
         float y = offsetY + boss.Position.Y * cellSize;
+        float size = Boss.Size * cellSize;
         float inset = cellSize * 0.08f;
-        var body = new RectangleF(
-            x + inset, y + inset,
-            Boss.Size * cellSize - 2 * inset,
-            Boss.Size * cellSize - 2 * inset);
+        var body = new RectangleF(x + inset, y + inset, size - 2 * inset, size - 2 * inset);
 
-        using var fillBrush = new SolidBrush(boss.IsEnraged ? Color.DarkRed : Color.MediumPurple);
-        using var outlinePen = new Pen(Color.Gold, Math.Max(2f, cellSize * 0.08f));
-        using var whiteBrush = new SolidBrush(Color.White);
-        using var pupilBrush = new SolidBrush(Color.Black);
+        Color neon = boss.IsEnraged ? BoardPalette.BossEnraged : BoardPalette.Boss;
 
-        e.Graphics.FillEllipse(fillBrush, body);
-        e.Graphics.DrawEllipse(outlinePen, body);
+        // Quầng sáng: nổi giận thì đập to nhỏ mỗi 2 tick.
+        bool beat = boss.IsEnraged && (_game.TickCount / 2) % 2 == 0;
+        BoardPalette.Glow(g, body, neon, cellSize * (beat ? 0.6f : 0.35f), beat ? 70 : 45);
 
-        float eyeWidth = cellSize * 0.38f;
-        float eyeHeight = cellSize * 0.46f;
-        float eyeY = y + cellSize * 0.48f;
-        float leftEyeX = x + cellSize * 0.38f;
-        float rightEyeX = x + cellSize * 1.24f;
+        // Thân: khối vát góc như hình pixel, ruột tối, viền neon.
+        float cut = size * 0.16f;
+        PointF[] shape =
+        [
+            new(body.Left + cut, body.Top), new(body.Right - cut, body.Top),
+            new(body.Right, body.Top + cut), new(body.Right, body.Bottom - cut),
+            new(body.Right - cut, body.Bottom), new(body.Left + cut, body.Bottom),
+            new(body.Left, body.Bottom - cut), new(body.Left, body.Top + cut),
+        ];
+        using (var fill = new SolidBrush(BoardPalette.Blend(neon, Color.Black, 0.72f)))
+            g.FillPolygon(fill, shape);
+        using (var edge = new Pen(neon, Math.Max(2f, cellSize * 0.1f)))
+            g.DrawPolygon(edge, shape);
 
-        e.Graphics.FillEllipse(whiteBrush, leftEyeX, eyeY, eyeWidth, eyeHeight);
-        e.Graphics.FillEllipse(whiteBrush, rightEyeX, eyeY, eyeWidth, eyeHeight);
-        e.Graphics.FillEllipse(pupilBrush, leftEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
-        e.Graphics.FillEllipse(pupilBrush, rightEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
+        // Mắt vuông trắng, con ngươi vuông (nổi giận thì đỏ).
+        float eye = size * 0.2f;
+        float eyeY = body.Top + size * 0.26f;
+        float leftEyeX = body.Left + size * 0.18f;
+        float rightEyeX = body.Right - size * 0.18f - eye;
+        float pupil = eye * 0.5f;
+        using var white = new SolidBrush(Color.White);
+        using var pupilBrush = new SolidBrush(boss.IsEnraged ? BoardPalette.BossEnraged : Color.Black);
+        foreach (float ex in (float[])[leftEyeX, rightEyeX])
+        {
+            g.FillRectangle(white, ex, eyeY, eye, eye);
+            g.FillRectangle(pupilBrush, ex + (eye - pupil) / 2f, eyeY + eye - pupil, pupil, pupil);
+        }
+
+        if (boss.IsEnraged)
+        {
+            // Lông mày xếch vào giữa.
+            using var brow = new Pen(neon, Math.Max(2f, cellSize * 0.1f));
+            g.DrawLine(brow, leftEyeX - eye * 0.2f, eyeY - eye * 0.45f, leftEyeX + eye * 1.1f, eyeY - eye * 0.05f);
+            g.DrawLine(brow, rightEyeX + eye * 1.2f, eyeY - eye * 0.45f, rightEyeX - eye * 0.1f, eyeY - eye * 0.05f);
+        }
+
+        // Hàm răng cưa.
+        const int teeth = 4;
+        float mouthLeft = body.Left + size * 0.22f;
+        float mouthWidth = body.Width - size * 0.44f;
+        float mouthTop = body.Top + size * 0.62f;
+        float tooth = size * 0.12f;
+        var jaw = new PointF[teeth * 2 + 1];
+        for (int i = 0; i <= teeth * 2; i++)
+            jaw[i] = new PointF(mouthLeft + mouthWidth * i / (teeth * 2), mouthTop + (i % 2 == 1 ? tooth : 0));
+        using (var mouth = new Pen(neon, Math.Max(1.5f, cellSize * 0.08f)) { LineJoin = System.Drawing.Drawing2D.LineJoin.Miter })
+            g.DrawLines(mouth, jaw);
     }
 }

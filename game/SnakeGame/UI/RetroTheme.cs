@@ -128,6 +128,9 @@ public static class RetroTheme
             case GroupBox group:
                 RetroPainter.AttachGroupBox(group);
                 break;
+            case ProgressBar bar:
+                RetroBar.Attach(bar);
+                break;
             case Panel or SplitContainer:
                 root.BackColor = Color.Transparent;
                 root.ForeColor = Text;

@@ -18,7 +18,7 @@ internal static class RetroLayout
     private static readonly Dictionary<Type, Size> DesignSizes = new()
     {
         [typeof(MainMenuForm)] = new(902, 515),
-        [typeof(ModeSelectForm)] = new(862, 475),
+        [typeof(ModeSelectForm)] = new(862, 580),
         [typeof(GameOverForm)] = new(800, 450),
         [typeof(MultiplayerGameOverForm)] = new(640, 360),
         [typeof(ClosingForm)] = new(800, 450),
@@ -252,7 +252,7 @@ internal static class RetroLayout
             Place(title, d.R(30, 22, 740, 84));
 
         var box = d.R(180, 112, 440, 210);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = RetroTheme.Red, Glow = true });
+        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = ResultColor(form), Glow = true });
 
         if (Find<Label>(form, "lbScore") is { } caption)
         {
@@ -298,7 +298,7 @@ internal static class RetroLayout
             Place(title, d.R(20, 24, 600, 70));
 
         var box = d.R(110, 102, 420, 150);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = RetroTheme.Red, Glow = true });
+        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = ResultColor(form), Glow = true });
 
         void Center(string name, Rectangle r, Color color)
         {
@@ -632,6 +632,12 @@ internal static class RetroLayout
         flow.Resize += (_, _) => Fit();
         Fit();
     }
+
+    /// <summary>Màu khung màn kết quả: hạ được boss thì vàng (thắng), còn lại đỏ (thua).</summary>
+    private static Color ResultColor(RetroForm form) =>
+        Find<Label>(form, "lbGameOver")?.Text.Contains("Boss", StringComparison.OrdinalIgnoreCase) == true
+            ? RetroTheme.Yellow
+            : RetroTheme.Red;
 
     /// <summary>Tìm control theo tên trong cả cây control của form.</summary>
     private static T? Find<T>(Control root, string name) where T : Control =>
