@@ -10,7 +10,7 @@ using SnakeGame.Core;
 
 namespace SnakeGame.UI
 {
-    public partial class MainMenuForm : Form
+    public partial class MainMenuForm : RetroForm
     {
 
         public MainMenuForm()

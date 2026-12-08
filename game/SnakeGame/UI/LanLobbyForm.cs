@@ -15,7 +15,7 @@ namespace SnakeGame.UI;
 /// Timer vẫn chạy khi form ván chơi hoặc màn kết quả đang mở, nên Ping và phát hiện mất kết nối không bị ngừng.
 /// Mất kết nối thì thông báo lý do rồi đóng sảnh, về menu chính.
 /// </remarks>
-public sealed class LanLobbyForm : Form
+public sealed class LanLobbyForm : RetroForm
 {
     private static readonly string FirewallHint =
         "Nếu máy khách không vào được: lần đầu tạo phòng, Windows Firewall sẽ hỏi, hãy bấm Allow. " +

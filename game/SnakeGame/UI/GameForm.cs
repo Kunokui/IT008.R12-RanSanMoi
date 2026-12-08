@@ -7,7 +7,7 @@ namespace SnakeGame.UI
 
     /// <summary>Form chơi game.</summary>
     /// Moi them Wasd.
-    public partial class GameForm : Form
+    public partial class GameForm : RetroForm
     {
 
         private readonly Dictionary<PlayerKind, KeyboardController> _controllers = new();

@@ -17,7 +17,7 @@ namespace SnakeGame.UI;
 /// Kết quả: <see cref="DialogResult.OK"/> là hết ván (đọc <see cref="Scores"/>, <see cref="WinnerId"/>),
 /// <see cref="DialogResult.Cancel"/> là người chơi bấm Esc.
 /// </remarks>
-public sealed class LanGameForm : Form
+public sealed class LanGameForm : RetroForm
 {
     /// <summary>
     /// Đếm ngược trước mỗi ván. Hai máy cùng thấy mà không cần thêm thông điệp mạng: máy chủ gửi bàn ván mới

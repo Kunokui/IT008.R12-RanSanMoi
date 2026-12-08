@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class HighScoreForm : Form
+    public partial class HighScoreForm : RetroForm
     {
         public HighScoreForm()
         {

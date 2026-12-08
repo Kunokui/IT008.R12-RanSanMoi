@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class GameOverForm : Form
+    public partial class GameOverForm : RetroForm
     {
         public int Score = 0;
         int SoLanLuu = 1;

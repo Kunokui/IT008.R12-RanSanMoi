@@ -28,8 +28,29 @@ public sealed class BoardControl : Panel
         // Bật để không bị nhấp nháy
         DoubleBuffered = true;
         ResizeRedraw = true;
-        BackColor = Color.FromArgb(24, 24, 24);
+        BackColor = BoardPalette.Background;
         Dock = DockStyle.Fill;
+    }
+
+    /// <summary>
+    /// Tô nền: ngoài bàn màu nền form, trong bàn sáng hơn một chút để thấy mép bàn.
+    /// </summary>
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        base.OnPaintBackground(e);
+
+        Grid grid = _game.Grid;
+        if (ClientSize.Width <= 0 || ClientSize.Height <= 0 || grid.Width <= 0 || grid.Height <= 0)
+            return;
+
+        float cellSize = Math.Min((float)ClientSize.Width / grid.Width, (float)ClientSize.Height / grid.Height);
+        float boardWidth = cellSize * grid.Width;
+        float boardHeight = cellSize * grid.Height;
+
+        using var fill = new SolidBrush(BoardPalette.BoardFill);
+        e.Graphics.FillRectangle(fill,
+            (ClientSize.Width - boardWidth) / 2f, (ClientSize.Height - boardHeight) / 2f,
+            boardWidth, boardHeight);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -53,17 +74,17 @@ public sealed class BoardControl : Panel
         var boardBounds = new RectangleF(offsetX, offsetY, boardWidth, boardHeight);
 
         // Các brush và pen dùng để vẽ rắn, khiên, mồi và lưới.
-        using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
-        using var shieldPen = new Pen(Color.Cyan, Math.Max(2f, cellSize * 0.1f));
-        using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
-        using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
-        using var wallBrush = new SolidBrush(Color.DimGray);
+        using var gridPen = new Pen(BoardPalette.GridLine);
+        using var shieldPen = new Pen(BoardPalette.Shield, Math.Max(2f, cellSize * 0.1f));
+        using var normalFoodBrush = new SolidBrush(BoardPalette.Food);
+        using var poisonFoodBrush = new SolidBrush(BoardPalette.PoisonFill);
+        using var wallBrush = new SolidBrush(BoardPalette.WallFill);
 
         //Màu của cổng. Hiện tại là 4 màu.
-        Color[] portalColors = [Color.DeepSkyBlue, Color.MediumPurple, Color.HotPink, Color.Gold];
+        Color[] portalColors = BoardPalette.PortalColors;
 
         //Màu của rắn. Hiện tại là 4 màu.
-        Color[] snakeColors = [Color.SeaGreen, Color.Coral, Color.Teal, Color.SandyBrown];
+        Color[] snakeColors = BoardPalette.SnakeColors;
 
         // Vẽ sau che vẽ trước
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
@@ -83,15 +104,12 @@ public sealed class BoardControl : Panel
 
     private void DrawPauseTitle(PaintEventArgs e)
     {
-        using var pauseBrush = new SolidBrush(Color.White);
-        using var format = new StringFormat
-        {
-            Alignment = StringAlignment.Center,
-            LineAlignment = StringAlignment.Center,
-        };
-        using var pauseFont = new Font(Font.FontFamily, 24, FontStyle.Bold);
+        // Phủ tối cả bàn cho chữ nổi lên, rồi vẽ chữ phát sáng như tiêu đề form.
+        using var shade = new SolidBrush(Color.FromArgb(150, BoardPalette.Background));
+        e.Graphics.FillRectangle(shade, ClientRectangle);
 
-        e.Graphics.DrawString("TẠM DỪNG", pauseFont, pauseBrush, ClientRectangle, format);
+        Font pauseFont = RetroFonts.Get(28, FontStyle.Bold);
+        BoardPalette.GlowText(e.Graphics, "TẠM DỪNG", pauseFont, ClientRectangle, RetroTheme.Green);
     }
 
     private void DrawGrid(PaintEventArgs e, Grid grid, float cellSize, float boardWidth, float boardHeight, float offsetX, float offsetY, Pen gridPen)
@@ -129,35 +147,43 @@ public sealed class BoardControl : Panel
             Color bodyColor = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
 
-            if (!snake.IsAlive) bodyColor = Color.Gray;
+            if (!snake.IsAlive) bodyColor = BoardPalette.Dead;
             if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
 
             bool hasShield = snake.HasEffect<ShieldEffect>();
 
-            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, bodyColor));
+            // Màu đầu: sáng hơn thân để biết đầu ở đâu.
+            Color headColor = BoardPalette.HeadOf(bodyColor);
 
-            // Màu đầu
-            Color headColor = Color.FromArgb(
-                (int)(bodyColor.R * 0.65),
-                (int)(bodyColor.G * 0.65),
-                (int)(bodyColor.B * 0.65));
-            using var headBrush = new SolidBrush(headColor);
+            // Mỗi đốt thụt vào một chút để thấy từng ô pixel.
+            float inset = Math.Max(1f, cellSize * 0.06f);
 
-            for (int i = 0; i < snake.Body.Count; i++)
+            // Lượt 1: quầng sáng cả con rắn (rắn chết không sáng).
+            if (snake.IsAlive)
+            {
+                foreach (SnakeGame.Core.Point point in snake.Body)
+                {
+                    var cell = new RectangleF(offsetX + point.X * cellSize, offsetY + point.Y * cellSize, cellSize, cellSize);
+                    BoardPalette.Glow(e.Graphics, cell, bodyColor, cellSize * 0.25f, alpha == 255 ? 36 : 14);
+                }
+            }
+
+            // Lượt 2: từng đốt, vẽ từ đuôi lên để đầu nằm trên cùng.
+            for (int i = snake.Body.Count - 1; i >= 0; i--)
             {
                 SnakeGame.Core.Point point = snake.Body[i];
                 var cell = new RectangleF(
-                    offsetX + point.X * cellSize,
-                    offsetY + point.Y * cellSize,
-                    cellSize,
-                    cellSize);
+                    offsetX + point.X * cellSize + inset,
+                    offsetY + point.Y * cellSize + inset,
+                    cellSize - 2 * inset,
+                    cellSize - 2 * inset);
 
                 // Đầu rắn và thân rắn.
-                e.Graphics.FillRectangle(i == 0 ? headBrush : bodyBrush, cell);
+                BoardPalette.PixelCell(e.Graphics, cell, Color.FromArgb(alpha, i == 0 ? headColor : bodyColor));
 
                 if (hasShield)
-                    e.Graphics.DrawRectangle(shieldPen, cell);
+                    e.Graphics.DrawRectangle(shieldPen, cell.X, cell.Y, cell.Width, cell.Height);
             }
         }
     }
@@ -185,11 +211,14 @@ public sealed class BoardControl : Panel
                 cellSize - 2 * insetX,
                 cellSize - 2 * insetY);
 
+            // Quầng sáng dưới mồi, màu theo loại mồi.
+            BoardPalette.Glow(e.Graphics, rect, FoodGlowColor(food, portalColors), cellSize * 0.22f, 60, round: true);
+
             switch (food.Type)
             {
                 // Mồi độc: màu xanh đậm thêm dấu X màu xanh nhạt
                 case FoodType.Poison:
-                    using (var pen = new Pen(Color.LightGreen, Math.Max(1f, cellSize * 0.08f)))
+                    using (var pen = new Pen(BoardPalette.PoisonMark, Math.Max(1f, cellSize * 0.08f)))
                     {
                         e.Graphics.FillEllipse(poisonFoodBrush, rect);
                         e.Graphics.DrawLine(pen, rect.Left, rect.Top, rect.Right, rect.Bottom);
@@ -311,26 +340,58 @@ public sealed class BoardControl : Panel
                     break;
                 // Mồi thường
                 default:
-                    using (var brush = new SolidBrush(Color.OrangeRed))
+                    using (var brush = new SolidBrush(BoardPalette.Food))
+                    using (var shine = new SolidBrush(Color.FromArgb(200, 255, 200, 210)))
+                    {
                         e.Graphics.FillEllipse(brush, rect);
+                        e.Graphics.FillEllipse(shine,
+                            rect.Left + rect.Width * 0.25f, rect.Top + rect.Height * 0.2f,
+                            rect.Width * 0.22f, rect.Height * 0.22f);
+                    }
                     break;
             }
         }
     }
 
-    // Vẽ tường
+    // Vẽ tường: khối xanh tối viền xanh, có vạch chéo như gạch pixel.
     private void DrawWall(PaintEventArgs e, float cellSize, float offsetX, float offsetY, SolidBrush wallBrush)
     {
+        using var edgePen = new Pen(BoardPalette.WallEdge, Math.Max(1f, cellSize * 0.07f));
+        using var markPen = new Pen(Color.FromArgb(90, BoardPalette.WallEdge), Math.Max(1f, cellSize * 0.05f));
+
         foreach (var point in _game.Walls)
         {
             float inset = cellSize * 0.08f;
-            e.Graphics.FillRectangle(wallBrush,
+            var block = new RectangleF(
                 offsetX + point.X * cellSize + inset,
                 offsetY + point.Y * cellSize + inset,
                 cellSize - 2 * inset,
                 cellSize - 2 * inset);
+
+            e.Graphics.FillRectangle(wallBrush, block);
+            e.Graphics.DrawRectangle(edgePen, block.X, block.Y, block.Width, block.Height);
+            e.Graphics.DrawLine(markPen,
+                block.Left + block.Width * 0.3f, block.Top + block.Height * 0.3f,
+                block.Right - block.Width * 0.3f, block.Bottom - block.Height * 0.3f);
         }
     }
+
+    /// <summary>
+    /// Màu quầng sáng của từng loại mồi.
+    /// </summary>
+    private static Color FoodGlowColor(Food food, Color[] portalColors) => food.Type switch
+    {
+        FoodType.Poison => BoardPalette.PoisonMark,
+        FoodType.Portal when food.PairId is int id =>
+            portalColors[((id % portalColors.Length) + portalColors.Length) % portalColors.Length],
+        FoodType.Portal => portalColors[0],
+        FoodType.Gold => Color.Gold,
+        FoodType.Lightning => Color.Yellow,
+        FoodType.Ice => Color.DeepSkyBlue,
+        FoodType.Shield => Color.RoyalBlue,
+        FoodType.Ghost => Color.MediumPurple,
+        _ => BoardPalette.Food,
+    };
 
     /// <summary>
     /// Vẽ đường đi dự kiến của các rắn do AI điều khiển.

@@ -8,11 +8,13 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class ClosingForm : Form
+    public partial class ClosingForm : RetroForm
     {
         public ClosingForm()
         {
             InitializeComponent();
+            // Nút "Có" ở đây là thoát game nên tô đỏ.
+            RetroTheme.MarkDanger(Yesbtt);
         }
 
         private void Yesbtt_Click(object sender, EventArgs e)
