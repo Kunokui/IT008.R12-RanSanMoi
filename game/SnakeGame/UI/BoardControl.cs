@@ -56,7 +56,6 @@ public sealed class BoardControl : Panel
         // Các brush và pen dùng để vẽ rắn, khiên, mồi và lưới.
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
         using var shieldPen = new Pen(Color.Cyan, Math.Max(2f, cellSize * 0.1f));
-        using var headBrush = new SolidBrush(Color.LimeGreen);
         using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
         using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
         using var wallBrush = new SolidBrush(Color.DimGray);
@@ -77,7 +76,7 @@ public sealed class BoardControl : Panel
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
-        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
+        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, snakeColors);
 
 
         // Vẽ đạn
@@ -197,20 +196,28 @@ public sealed class BoardControl : Panel
     /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;().
     /// </strong>
     /// </remarks>
-    private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, SolidBrush headBrush, Color[] snakeColors)
+    private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, Color[] snakeColors)
     {        
         foreach (Snake snake in _game.Snakes)
         {
-            Color color = snakeColors[snake.Id % snakeColors.Length];
+            // Màu thân
+            Color bodyColor = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
 
-            if (!snake.IsAlive) color = Color.Gray;
+            if (!snake.IsAlive) bodyColor = Color.Gray;
             if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
 
             bool hasShield = snake.HasEffect<ShieldEffect>();
 
-            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, color));
+            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, bodyColor));
+
+            // Màu đầu
+            Color headColor = Color.FromArgb(
+                (int)(bodyColor.R * 0.65),
+                (int)(bodyColor.G * 0.65),
+                (int)(bodyColor.B * 0.65));
+            using var headBrush = new SolidBrush(headColor);
 
             for (int i = 0; i < snake.Body.Count; i++)
             {
