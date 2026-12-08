@@ -345,7 +345,7 @@ namespace SnakeGame.UI
         {
             BossDefeated = _bossRule?.Boss?.IsDefeated ?? false;
 
-            if (BossDefeated)
+            if (BossDefeated || e.Winner is not null)
             {
                 GameAudio.PlaySound(GameSound.Win);
             }    
@@ -360,7 +360,7 @@ namespace SnakeGame.UI
             _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
             _closeTimer.Tick += (_, _) =>
             {
-                if (!BossDefeated)
+                if (!BossDefeated && e.Winner is null)
                     GameAudio.PlaySound(GameSound.Lose);
 
                 CloseWithResult();
