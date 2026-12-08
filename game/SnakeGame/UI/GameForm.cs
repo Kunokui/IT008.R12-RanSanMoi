@@ -98,7 +98,7 @@ namespace SnakeGame.UI
                     Text = "Boss HP",
                     AutoSize = true,
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font(Font, FontStyle.Bold),
+                    Font = _scoreLabel.Font,
                     Margin = new Padding(0, 8, 8, 0),
                 };
 
