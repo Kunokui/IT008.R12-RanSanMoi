@@ -152,11 +152,6 @@ namespace SnakeGame.UI
             return players;
         }
 
-        private void LANbtt_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
         private IReadOnlyList<PlayerKind> TaoBotXem()
         {
             PlayerKind botKind = cboBotLevel.SelectedIndex switch

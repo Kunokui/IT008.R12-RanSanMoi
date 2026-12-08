@@ -47,7 +47,7 @@
             // 
             Playbtt.Anchor = AnchorStyles.None;
             Playbtt.Font = new Font("Segoe UI", 16F);
-            Playbtt.Location = new Point(430, 164);
+            Playbtt.Location = new Point(429, 147);
             Playbtt.Margin = new Padding(2);
             Playbtt.Name = "Playbtt";
             Playbtt.Size = new Size(268, 78);
@@ -61,7 +61,7 @@
             TieuDetxt.Anchor = AnchorStyles.None;
             TieuDetxt.AutoSize = true;
             TieuDetxt.Font = new Font("Segoe UI", 30F);
-            TieuDetxt.Location = new Point(382, 46);
+            TieuDetxt.Location = new Point(381, 29);
             TieuDetxt.Margin = new Padding(2, 0, 2, 0);
             TieuDetxt.Name = "TieuDetxt";
             TieuDetxt.Size = new Size(369, 81);
@@ -72,7 +72,7 @@
             // 
             HighScorebtt.Anchor = AnchorStyles.None;
             HighScorebtt.Font = new Font("Segoe UI", 16F);
-            HighScorebtt.Location = new Point(430, 412);
+            HighScorebtt.Location = new Point(429, 395);
             HighScorebtt.Margin = new Padding(2);
             HighScorebtt.Name = "HighScorebtt";
             HighScorebtt.Size = new Size(268, 78);
@@ -85,7 +85,7 @@
             // 
             Guidebtt.Anchor = AnchorStyles.None;
             Guidebtt.Font = new Font("Segoe UI", 16F);
-            Guidebtt.Location = new Point(430, 494);
+            Guidebtt.Location = new Point(429, 477);
             Guidebtt.Margin = new Padding(2);
             Guidebtt.Name = "Guidebtt";
             Guidebtt.Size = new Size(268, 78);
@@ -98,7 +98,7 @@
             // 
             Exitbtt.Anchor = AnchorStyles.None;
             Exitbtt.Font = new Font("Segoe UI", 16F);
-            Exitbtt.Location = new Point(430, 576);
+            Exitbtt.Location = new Point(429, 559);
             Exitbtt.Margin = new Padding(2);
             Exitbtt.Name = "Exitbtt";
             Exitbtt.Size = new Size(268, 78);
@@ -112,7 +112,7 @@
             lbPlayers.Anchor = AnchorStyles.None;
             lbPlayers.AutoSize = true;
             lbPlayers.Font = new Font("Segoe UI", 12F);
-            lbPlayers.Location = new Point(159, 164);
+            lbPlayers.Location = new Point(158, 147);
             lbPlayers.Margin = new Padding(2, 0, 2, 0);
             lbPlayers.Name = "lbPlayers";
             lbPlayers.Size = new Size(162, 32);
@@ -126,7 +126,7 @@
             cboPlayers.Font = new Font("Segoe UI", 14F);
             cboPlayers.FormattingEnabled = true;
             cboPlayers.Items.AddRange(new object[] { "1 người ", "2 người chung máy" });
-            cboPlayers.Location = new Point(111, 200);
+            cboPlayers.Location = new Point(110, 183);
             cboPlayers.Margin = new Padding(2);
             cboPlayers.Name = "cboPlayers";
             cboPlayers.Size = new Size(258, 46);
@@ -136,7 +136,7 @@
             // 
             LANbtt.Anchor = AnchorStyles.None;
             LANbtt.Font = new Font("Segoe UI", 16F);
-            LANbtt.Location = new Point(430, 248);
+            LANbtt.Location = new Point(429, 231);
             LANbtt.Margin = new Padding(2);
             LANbtt.Name = "LANbtt";
             LANbtt.Size = new Size(268, 78);
@@ -144,14 +144,13 @@
             LANbtt.Text = "Chơi LAN";
             LANbtt.UseVisualStyleBackColor = true;
             LANbtt.Visible = false;
-            LANbtt.Click += LANbtt_Click_1;
             // 
             // lbBotNumber
             // 
             lbBotNumber.Anchor = AnchorStyles.None;
             lbBotNumber.AutoSize = true;
             lbBotNumber.Font = new Font("Segoe UI", 12F);
-            lbBotNumber.Location = new Point(824, 166);
+            lbBotNumber.Location = new Point(823, 149);
             lbBotNumber.Margin = new Padding(2, 0, 2, 0);
             lbBotNumber.Name = "lbBotNumber";
             lbBotNumber.Size = new Size(153, 32);
@@ -165,7 +164,7 @@
             cboBotNumber.Font = new Font("Segoe UI", 14F);
             cboBotNumber.FormattingEnabled = true;
             cboBotNumber.Items.AddRange(new object[] { "0", "1", "2", "3" });
-            cboBotNumber.Location = new Point(764, 200);
+            cboBotNumber.Location = new Point(763, 183);
             cboBotNumber.Margin = new Padding(2);
             cboBotNumber.Name = "cboBotNumber";
             cboBotNumber.Size = new Size(258, 46);
@@ -176,7 +175,7 @@
             lbBotLevel.Anchor = AnchorStyles.None;
             lbBotLevel.AutoSize = true;
             lbBotLevel.Font = new Font("Segoe UI", 12F);
-            lbBotLevel.Location = new Point(830, 297);
+            lbBotLevel.Location = new Point(829, 280);
             lbBotLevel.Margin = new Padding(2, 0, 2, 0);
             lbBotLevel.Name = "lbBotLevel";
             lbBotLevel.Size = new Size(135, 32);
@@ -190,7 +189,7 @@
             cboBotLevel.Font = new Font("Segoe UI", 14F);
             cboBotLevel.FormattingEnabled = true;
             cboBotLevel.Items.AddRange(new object[] { "Dễ", "Trung bình", "Khó" });
-            cboBotLevel.Location = new Point(764, 332);
+            cboBotLevel.Location = new Point(763, 315);
             cboBotLevel.Margin = new Padding(2);
             cboBotLevel.Name = "cboBotLevel";
             cboBotLevel.Size = new Size(258, 46);
@@ -200,7 +199,7 @@
             // 
             BotWatchbtt.Anchor = AnchorStyles.None;
             BotWatchbtt.Font = new Font("Segoe UI", 16F);
-            BotWatchbtt.Location = new Point(430, 330);
+            BotWatchbtt.Location = new Point(429, 313);
             BotWatchbtt.Margin = new Padding(2);
             BotWatchbtt.Name = "BotWatchbtt";
             BotWatchbtt.Size = new Size(268, 78);
