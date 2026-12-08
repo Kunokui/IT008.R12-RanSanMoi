@@ -179,7 +179,6 @@
         #endregion
 
         private Label label1;
-        private Panel panel1;
         private Panel panel3;
         private Button btnBatDau;
         private FlowLayoutPanel GameModeFlowPanel;
