@@ -173,7 +173,7 @@ namespace SnakeGame.UI
             GameAudio.PlaySound(GameSound.BossAttack);
         }
 
-        private void OnBossEnraged(object? sender, BossDamagedEventArgs)
+        private void OnBossEnraged(object? sender, BossDamagedEventArgs bossDamagedEventArgs)
         {
             GameAudio.PlaySound(GameSound.BossEnraged);
         }
