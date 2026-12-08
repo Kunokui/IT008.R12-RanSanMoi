@@ -37,7 +37,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(782, 553);
             Name = "GameForm";
-            Text = "Snake game";
+            Text = "Rắn Săn Mồi";
             ResumeLayout(false);
         }
 
