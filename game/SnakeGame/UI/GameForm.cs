@@ -45,6 +45,7 @@ namespace SnakeGame.UI
             {
                 _bossRule.BossDamaged += OnBossDamaged;
                 _bossRule.AttackStarted += OnBossAttackStarted;
+                _bossRule.BossEnraged += OnBossEnraged;
             }
             foreach (var player in settings.Players)
             {
@@ -170,6 +171,11 @@ namespace SnakeGame.UI
         private void OnBossAttackStarted(object? sender, BossAttackEventArgs bossAttackEventArgs)
         {
             GameAudio.PlaySound(GameSound.BossAttack);
+        }
+
+        private void OnBossEnraged(object? sender, BossDamagedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossEnraged);
         }
 
         private void OnSnakeDied(object? sender, SnakeDiedEventArgs snakeDiedEventArgs)
@@ -391,6 +397,7 @@ namespace SnakeGame.UI
             {
                 _bossRule.BossDamaged -= OnBossDamaged;
                 _bossRule.AttackStarted -= OnBossAttackStarted;
+                _bossRule.BossEnraged -= OnBossEnraged;
             }
 
             base.OnFormClosed(e);

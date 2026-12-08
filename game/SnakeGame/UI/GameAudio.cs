@@ -10,6 +10,7 @@ namespace SnakeGame.UI
         Death,
         BossHit,
         BossAttack,
+        BossEnraged,
         Win,
         Lose
     }
@@ -30,6 +31,7 @@ namespace SnakeGame.UI
                 [GameSound.Death] = "death.wav",
                 [GameSound.BossHit] = "boss-hit.wav",
                 [GameSound.BossAttack] = "boss-attack.wav",
+                [GameSound.BossEnraged] = "boss-enraged.wav",
                 [GameSound.Win] = "win.wav",
                 [GameSound.Lose] = "lose.wav"
             };
