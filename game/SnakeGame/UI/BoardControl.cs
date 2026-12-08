@@ -214,6 +214,7 @@ public sealed class BoardControl : Panel
 
             // Màu đầu
             Color headColor = Color.FromArgb(
+                alpha,
                 (int)(bodyColor.R * 0.65),
                 (int)(bodyColor.G * 0.65),
                 (int)(bodyColor.B * 0.65));
