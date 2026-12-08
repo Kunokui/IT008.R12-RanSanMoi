@@ -97,10 +97,8 @@ namespace SnakeGame.UI
             _timer.Tick += OnTimerTick;
             _timer.Start();
 
-            var bossRule = _engine.Rules.OfType<BossRule>().FirstOrDefault();
-
             // Dùng TableLayoutPanel chứa FlowLayoutPanel để căn giữa BossHP
-            if (bossRule != null )
+            if (_bossRule != null )
             {
                 var bossTitleLabel = new Label
                 {
@@ -123,7 +121,7 @@ namespace SnakeGame.UI
                     Width = 260,
                     Height = 18,
                     Minimum = 0,
-                    Maximum = bossRule.MaxHealth,
+                    Maximum = _bossRule.MaxHealth,
                     Margin = new Padding(8, 8, 6, 0),
                 };
 
@@ -330,7 +328,7 @@ namespace SnakeGame.UI
 
             if (_bossHpBar != null && _bossHpLabel != null)
             {
-                var boss = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss;
+                var boss = _bossRule?.Boss;
                 int maxHealth = _bossHpBar.Maximum;
                 int health = boss?.Health ?? 0;
 
@@ -345,11 +343,9 @@ namespace SnakeGame.UI
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
-            BossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
+            BossDefeated = _bossRule?.Boss?.IsDefeated ?? false;
 
-            bool bossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
-
-            GameAudio.PlaySound(bossDefeated
+            GameAudio.PlaySound(BossDefeated
                 ? GameSound.Win
                 : GameSound.Lose);
 
