@@ -14,9 +14,17 @@ namespace SnakeGame.UI
         public int Score = 0;
         int SoLanLuu = 1;
         string chedo = "Lỗi";
-        public GameOverForm(int score = 0, string Mode = "Lỗi")
+        public GameOverForm(int score = 0, string Mode = "Lỗi", bool bossDefeated = false)
         {
             InitializeComponent();
+
+            if (bossDefeated)
+            {
+                lbGameOver.Text = "Hạ được Boss!";
+                lbGameOver.Location = new Point(lbGameOver.Location.X - 10, lbGameOver.Location.Y);
+                this.Text = lbGameOver.Text;
+            }
+
             Score = score;
             chedo = Mode;
             ScoreNumber.Text = Score.ToString();

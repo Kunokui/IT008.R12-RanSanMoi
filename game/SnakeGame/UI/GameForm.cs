@@ -1,15 +1,19 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.AI;
+using SnakeGame.Core.Bosses;
 
 namespace SnakeGame.UI
 {
 
     /// <summary>Form chơi game.</summary>
+    /// <remarks>
+    /// BossDefeated: Hạ được Boss rồi thì true. Dùng cho GameOverForm.
+    /// </remarks>
     /// Moi them Wasd.
     public partial class GameForm : Form
     {
-
+        public bool BossDefeated { get; private set; } = false;
         private readonly Dictionary<PlayerKind, KeyboardController> _controllers = new();
         private readonly GameEngine _engine;
         private readonly BoardControl _board;
@@ -19,6 +23,8 @@ namespace SnakeGame.UI
         private const int GameOverDelayMs = 2000;
         private System.Windows.Forms.Timer? _closeTimer;
         private readonly Label _scoreLabel;
+        private readonly ProgressBar? _bossHpBar;
+        private readonly Label? _bossHpLabel;
         public int FinalScore { get; private set; }
         public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
         public Snake? Winner { get; private set; }
@@ -81,6 +87,61 @@ namespace SnakeGame.UI
             };
             _timer.Tick += OnTimerTick;
             _timer.Start();
+
+            var bossRule = _engine.Rules.OfType<BossRule>().FirstOrDefault();
+
+            // Dùng TableLayoutPanel chứa FlowLayoutPanel để căn giữa BossHP
+            if (bossRule != null )
+            {
+                var bossTitleLabel = new Label
+                {
+                    Text = "Boss HP",
+                    AutoSize = true,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = _scoreLabel.Font,
+                    Margin = new Padding(0, 8, 8, 0),
+                };
+
+                _bossHpLabel = new Label
+                {
+                    AutoSize = true,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Margin = new Padding(6, 8, 0, 0),
+                };
+
+                _bossHpBar = new ProgressBar
+                {
+                    Width = 260,
+                    Height = 18,
+                    Minimum = 0,
+                    Maximum = bossRule.MaxHealth,
+                    Margin = new Padding(8, 8, 6, 0),
+                };
+
+                var bossFlowPanel = new FlowLayoutPanel
+                {
+                    AutoSize = true,
+                    WrapContents = false,
+                    Anchor = AnchorStyles.None,
+                };
+                bossFlowPanel.Controls.Add(bossTitleLabel);
+                bossFlowPanel.Controls.Add(_bossHpBar);
+                bossFlowPanel.Controls.Add(_bossHpLabel);
+
+                var bossHud = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Top,
+                    Height = 38,
+                    ColumnCount = 3,
+                    RowCount = 1,
+                };
+                bossHud.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                bossHud.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+                bossHud.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                bossHud.Controls.Add(bossFlowPanel, 1, 0);
+
+                Controls.Add(bossHud);
+            }
         }
 
         private void OnTimerTick(object? sender, EventArgs e)
@@ -218,11 +279,26 @@ namespace SnakeGame.UI
 
                 return $"{score} [{effects}]";
             }));
+
+            if (_bossHpBar != null && _bossHpLabel != null)
+            {
+                var boss = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss;
+                int maxHealth = _bossHpBar.Maximum;
+                int health = boss?.Health ?? 0;
+
+                _bossHpBar.Value = Math.Clamp(health, _bossHpBar.Minimum, maxHealth);
+                _bossHpLabel.Text = (boss == null)
+                    ? $"-- / {maxHealth}"
+                    : $"{health} / {boss.MaxHealth}";
+            }
+
         }
 
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
+            BossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
+
             Winner = e.Winner;
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);

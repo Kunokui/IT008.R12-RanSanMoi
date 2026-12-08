@@ -12,7 +12,7 @@ namespace SnakeGame.UI
 {
     public partial class MultiplayerGameOverForm : Form
     {
-        public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID)
+        public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID, bool bossDefeated = false)
         { 
             InitializeComponent();
             string winnerText = "";
@@ -30,6 +30,13 @@ namespace SnakeGame.UI
             this.lbSnake1.Text = scoreText1;
             this.lbSnake2.Text = scoreText2;
             
+            if (bossDefeated)
+            {
+
+                lbGameOver.Text = "Hạ được Boss!";
+                lbGameOver.Location = new System.Drawing.Point(lbGameOver.Location.X - 30, lbGameOver.Location.Y);
+                this.Text = lbGameOver.Text;
+            }    
         }
 
         private void MultiplayerGameOverForm_Load(object sender, EventArgs e)

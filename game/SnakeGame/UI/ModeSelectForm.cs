@@ -147,15 +147,30 @@ namespace SnakeGame.UI
 
         private void btnBatDau_Click(object sender, EventArgs e)
         {
-            GameSettings settings = GameSettings.Create(
-                (MapSize)cboMapSize.SelectedIndex,
-                (GameSpeed)cboSpeed.SelectedIndex
-            );
 
             var selectedModes = _modeCheckBoxes
                 .Where(x => x.Value.Checked)
                 .Select(x => x.Key)
                 .ToList();
+
+            // Nhắc nhở chọn cỡ Lớn khi chơi chế độ Boss
+            if (selectedModes.Contains(GameMode.Boss) && (MapSize)cboMapSize.SelectedIndex != MapSize.Large)
+            {
+                var result = MessageBox.Show(
+                    "Chế độ Boss được khuyến nghị chơi ở cỡ bản đồ Lớn. Đổi sang Lớn không?",
+                    "Khuyến nghị cỡ bản đồ",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (result == DialogResult.Yes)
+                    cboMapSize.SelectedIndex = (int)MapSize.Large;
+            }
+
+            GameSettings settings = GameSettings.Create(
+                (MapSize)cboMapSize.SelectedIndex,
+                (GameSpeed)cboSpeed.SelectedIndex
+            );
+
 
             ModeCatalog.Apply(settings, selectedModes);
             ModeName = ModeCatalog.Describe(selectedModes);
