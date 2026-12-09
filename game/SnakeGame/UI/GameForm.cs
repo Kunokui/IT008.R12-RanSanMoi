@@ -22,6 +22,10 @@ namespace SnakeGame.UI
         // Hết ván thì dừng một lúc cho người chơi thấy rắn chết (màu xám) rồi mới đóng form để hiện màn kết quả.
         private const int GameOverDelayMs = 2000;
         private System.Windows.Forms.Timer? _closeTimer;
+
+        // Người chơi thắng ván vừa xong: hạ được boss, hoặc rắn thắng là rắn người điều khiển.
+        // Bot thắng (người chết hết trong ván đấu với máy) thì tính là thua.
+        private bool _playerWon;
         private readonly Label _scoreLabel;
         private readonly ProgressBar? _bossHpBar;
         private readonly Label? _bossHpLabel;
@@ -350,11 +354,12 @@ namespace SnakeGame.UI
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
             BossDefeated = _bossRule?.Boss?.IsDefeated ?? false;
+            _playerWon = BossDefeated || e.Winner?.Controller is KeyboardController;
 
-            if (BossDefeated || e.Winner is not null)
+            if (_playerWon)
             {
                 GameAudio.PlaySound(GameSound.Win);
-            }    
+            }
 
             Winner = e.Winner;
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
@@ -364,13 +369,7 @@ namespace SnakeGame.UI
             _board.Invalidate();
 
             _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
-            _closeTimer.Tick += (_, _) =>
-            {
-                if (!BossDefeated && e.Winner is null)
-                    GameAudio.PlaySound(GameSound.Lose);
-
-                CloseWithResult();
-            };
+            _closeTimer.Tick += (_, _) => CloseWithResult();
             _closeTimer.Start();
         }
 
@@ -378,6 +377,14 @@ namespace SnakeGame.UI
         private void CloseWithResult()
         {
             _closeTimer?.Stop();
+
+            // Âm thua phát lúc rời bàn chơi chứ không phát ngay khi hết ván, để không cắt tiếng rắn chết.
+            // Đặt ở đây thì bấm Esc, Enter, Space bỏ qua lúc chờ vẫn có âm thua.
+            if (!_playerWon)
+            {
+                GameAudio.PlaySound(GameSound.Lose);
+            }
+
             DialogResult = DialogResult.OK;
             Close();
         }
