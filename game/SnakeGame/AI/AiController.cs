@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 using Point = SnakeGame.Core.Point;
@@ -77,13 +78,23 @@ namespace SnakeGame.AI
                 return false;
             }
 
+            // 3. Đâm vào ô nguy hiểm của Boss
+            BossRule? bossRule = game.Rules.OfType<BossRule>().FirstOrDefault();
+            if (bossRule is not null)
+            {
+                if (bossRule.IsObstacle(game, next) || bossRule.DangerCells.Contains(next))
+                {
+                    return false;
+                }
+            }
+
             Food? foodAtNext = game.FoodAt(next);
-            // 3. Ăn mồi độc (chế độ Mọc mồi độc)
+            // 4. Ăn mồi độc (chế độ Mọc mồi độc)
             if (foodAtNext is not null && foodAtNext.Type == FoodType.Poison)
             {
                 return false;
             }
-            // 4. Kiểm tra va chạm với thân của tất cả các rắn đang sống (kể cả chính mình)
+            // 5. Kiểm tra va chạm với thân của tất cả các rắn đang sống (kể cả chính mình)
             bool snakeWillGrow = snake.PendingGrowth > 0 || (foodAtNext is not null && foodAtNext.Growth > 0);
             foreach (Snake other in game.Snakes)
             {

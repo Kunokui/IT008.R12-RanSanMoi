@@ -1,6 +1,7 @@
 ﻿using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
+using SnakeGame.Core.Bosses;
 using Point = SnakeGame.Core.Point;
 
 namespace SnakeGame.AI
@@ -25,6 +26,33 @@ namespace SnakeGame.AI
 
             // Tập hợp các ô vật cản trên bàn 
             HashSet<Point> blockedWithEnemy = BuildBlockedCells(game, snake, enemyHeadZones);
+
+            // --- CHẾ ĐỘ BOSS: ưu tiên tìm đường ăn mồi đạn trước ---
+            bool isBossMode = game.Rules.Any(r => r is BossRule);
+            if (isBossMode)
+            {
+                
+                HashSet<Point> bulletPositions = game.Foods
+                    .Where(f => f.Type == FoodType.Bullet)
+                    .Select(f => f.Position)
+                    .ToHashSet();
+                if (bulletPositions.Count > 0)
+                {
+                    List<Point>? pathToBullet = FindShortestPath(game, snake.Head, snake.Direction, bulletPositions, blockedWithEnemy);
+                    if (pathToBullet is not null && pathToBullet.Count > 0)
+                    {
+                        if (CanReachTailAfterPath(game, snake, pathToBullet, enemyHeadZones))
+                        {
+                            PlannedPath = pathToBullet;
+                            return GetDirectionToNeighbor(game, snake.Head, pathToBullet[0]);
+                        }
+                        else
+                        {
+                            blockedWithEnemy.Add(pathToBullet[^1]);
+                        }
+                    }
+                }
+            }
 
             // Lấy danh sách các ô có mồi ăn được 
             HashSet<Point> foodPositions = game.Foods
@@ -57,8 +85,8 @@ namespace SnakeGame.AI
             // Không còn đường về đuôi 
             // (Thử tránh vùng trước đầu đối thủ trước; nếu bí quá thì bỏ qua vùng đầu đối thủ miễn là IsSafe)
             Direction? mostOpenDir = ChooseMostOpenDirection(game, snake, blockedWithEnemy, avoidCells: enemyHeadZones)
-                                  ?? ChooseMostOpenDirection(game, snake, BuildBlockedCells(game, snake, null), avoidCells: null);
-
+                                  ?? ChooseMostOpenDirection(game, snake, BuildBlockedCells(game, snake, null), avoidCells: null)
+                                  ?? ChooseMostOpenDirection(game, snake, BuildBlockedCells(game, snake, null, includeWarning: false), avoidCells: null);
             Direction finalDir = mostOpenDir ?? snake.Direction;
             PlannedPath = new List<Point> { AiController.GetNextPosition(game, snake, finalDir) };
             return finalDir;
@@ -89,9 +117,24 @@ namespace SnakeGame.AI
         }
 
 
-        private static HashSet<Point> BuildBlockedCells(GameEngine game, Snake self, HashSet<Point>? extraBlocked)
+        private static HashSet<Point> BuildBlockedCells(GameEngine game, Snake self, HashSet<Point>? extraBlocked, bool includeWarning = true)
         {
             var blocked = new HashSet<Point>(game.Walls);
+
+            // Các ô nguy hiểm do Boss tạo ra
+            BossRule? bossRule = game.Rules.OfType<BossRule>().FirstOrDefault();
+            if (bossRule is not null)
+            {
+                if (bossRule.Boss is { IsDefeated: false } boss)
+                {
+                    blocked.UnionWith(boss.Cells);
+                }
+                blocked.UnionWith(bossRule.DangerCells);
+                if (includeWarning)
+                {
+                    blocked.UnionWith(bossRule.WarningCells);
+                }
+            }
 
             // Mồi độc coi như tường
             foreach (Food food in game.Foods)

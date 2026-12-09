@@ -1,7 +1,7 @@
-﻿using SnakeGame.Core;
-using SnakeGame.Core.Foods;
-using SnakeGame.AI;
+﻿using SnakeGame.AI;
+using SnakeGame.Core;
 using SnakeGame.Core.Bosses;
+using SnakeGame.Core.Foods;
 
 namespace SnakeGame.UI
 {
@@ -22,12 +22,20 @@ namespace SnakeGame.UI
         // Hết ván thì dừng một lúc cho người chơi thấy rắn chết (màu xám) rồi mới đóng form để hiện màn kết quả.
         private const int GameOverDelayMs = 2000;
         private System.Windows.Forms.Timer? _closeTimer;
+
+        // Người chơi thắng ván vừa xong: hạ được boss, hoặc rắn thắng là rắn người điều khiển.
+        // Bot thắng (người chết hết trong ván đấu với máy) thì tính là thua.
+        private bool _playerWon;
         private readonly Label _scoreLabel;
         private readonly ProgressBar? _bossHpBar;
         private readonly Label? _bossHpLabel;
+        private readonly BossRule? _bossRule;
         public int FinalScore { get; private set; }
         public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
         public Snake? Winner { get; private set; }
+        private readonly bool _isWatchMode;
+        private readonly double[] _speedLevels = { 0.5, 1.0, 2.0, 4.0, 8.0, 16.0 };
+        private int _speedLevelIndex = 1;
 
         public GameForm(GameSettings settings)
         {
@@ -35,8 +43,17 @@ namespace SnakeGame.UI
             InitializeComponent();
 
             _engine = new GameEngine(settings, new Random());
+            _engine.SnakeDied += OnSnakeDied;
+            _engine.FoodEaten += OnFoodEaten;
             _engine.GameOver += OnGameOver;
 
+            _bossRule = _engine.Rules.OfType<BossRule>().FirstOrDefault();
+            if (_bossRule is not null)
+            {
+                _bossRule.BossDamaged += OnBossDamaged;
+                _bossRule.AttackStarted += OnBossAttackStarted;
+                _bossRule.BossEnraged += OnBossEnraged;
+            }
             foreach (var player in settings.Players)
             {
                 if (player == PlayerKind.Arrows || player == PlayerKind.Wasd)
@@ -57,6 +74,8 @@ namespace SnakeGame.UI
                 {
                     _engine.AddSnake(new AiController(new HamiltonBot()));
                 }
+
+                _isWatchMode = _controllers.Count == 0;
             }
 
             _board = new BoardControl(_engine);
@@ -85,13 +104,12 @@ namespace SnakeGame.UI
             {
                 Interval = _engine.Interval,
             };
+            ApplyTimerInterval();
             _timer.Tick += OnTimerTick;
             _timer.Start();
 
-            var bossRule = _engine.Rules.OfType<BossRule>().FirstOrDefault();
-
             // Dùng TableLayoutPanel chứa FlowLayoutPanel để căn giữa BossHP
-            if (bossRule != null )
+            if (_bossRule != null )
             {
                 var bossTitleLabel = new Label
                 {
@@ -114,7 +132,7 @@ namespace SnakeGame.UI
                     Width = 260,
                     Height = 18,
                     Minimum = 0,
-                    Maximum = bossRule.MaxHealth,
+                    Maximum = _bossRule.MaxHealth,
                     Margin = new Padding(8, 8, 6, 0),
                 };
 
@@ -144,6 +162,37 @@ namespace SnakeGame.UI
             }
         }
 
+        private void OnFoodEaten(object? sender, FoodEatenEventArgs foodEatenEventArgs)
+        {
+            if (foodEatenEventArgs.Food.Type == FoodType.Normal)
+            {
+                GameAudio.PlaySound(GameSound.Eat);
+                return;
+            }
+
+            GameAudio.PlaySound(GameSound.SpecialFood);
+        }
+
+        private void OnBossDamaged(object? sender, BossDamagedEventArgs bossDamagedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossHit);
+        }
+
+        private void OnBossAttackStarted(object? sender, BossAttackEventArgs bossAttackEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossAttack);
+        }
+
+        private void OnBossEnraged(object? sender, BossDamagedEventArgs bossDamagedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.BossEnraged);
+        }
+
+        private void OnSnakeDied(object? sender, SnakeDiedEventArgs snakeDiedEventArgs)
+        {
+            GameAudio.PlaySound(GameSound.Death);
+        }
+
         private void OnTimerTick(object? sender, EventArgs e)
         {
             if (_engine.State == GameState.GameOver)
@@ -157,10 +206,19 @@ namespace SnakeGame.UI
             _board.Invalidate();
 
             // Lỡ engine đổi interval thì đổi theo.
-            _timer.Interval = _engine.Interval;
+            ApplyTimerInterval();
         }
 
-        // Xử lí V, P với ESC trước khi xử lí mũi tên
+        /// <summary>
+        /// Xử lí Input
+        /// M: Bật/tắt âm thanh
+        /// V: Hiện/ẩn đường đi bot
+        /// P: Tạm dừng/tiếp tục
+        /// ASWD, ARROW: Di chuyển
+        /// </summary>
+        /// <param name="msg"></param>
+        /// <param name="keyData"></param>
+        /// <returns></returns>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             // Đang dừng sau khi hết ván: Esc, Enter hay Space để xem kết quả ngay, không phải chờ.
@@ -176,6 +234,10 @@ namespace SnakeGame.UI
 
             switch (keyData & Keys.KeyCode)
             {
+                case Keys.M:
+                    GameAudio.Enabled = !GameAudio.Enabled;
+                    return true;
+
                 case Keys.V:
                     _board.ShowPlannedPath = !_board.ShowPlannedPath;
                     _board.Invalidate();
@@ -199,6 +261,24 @@ namespace SnakeGame.UI
                     _timer.Stop();
                     DialogResult = DialogResult.Cancel;
                     Close();
+                    return true;
+                case Keys.Oemplus:
+                case Keys.Add:
+                    if (_isWatchMode && _speedLevelIndex < _speedLevels.Length - 1)
+                    {
+                        _speedLevelIndex++;
+                        ApplyTimerInterval();
+                        UpdateScoreDisplay();
+                    }
+                    return true;
+                case Keys.OemMinus:
+                case Keys.Subtract:
+                    if (_isWatchMode && _speedLevelIndex > 0)
+                    {
+                        _speedLevelIndex--;
+                        ApplyTimerInterval();
+                        UpdateScoreDisplay();
+                    }
                     return true;
             }
 
@@ -279,10 +359,14 @@ namespace SnakeGame.UI
 
                 return $"{score} [{effects}]";
             }));
+            if (_isWatchMode)
+            {
+                _scoreLabel.Text += $"   |   Tốc độ xem: {_speedLevels[_speedLevelIndex]:0.#}x (+/-)";
+            }
 
             if (_bossHpBar != null && _bossHpLabel != null)
             {
-                var boss = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss;
+                var boss = _bossRule?.Boss;
                 int maxHealth = _bossHpBar.Maximum;
                 int health = boss?.Health ?? 0;
 
@@ -297,7 +381,13 @@ namespace SnakeGame.UI
         // 
         private void OnGameOver(object? sender, GameOverEventArgs e)
         {
-            BossDefeated = _engine.Rules.OfType<BossRule>().FirstOrDefault()?.Boss?.IsDefeated ?? false;
+            BossDefeated = _bossRule?.Boss?.IsDefeated ?? false;
+            _playerWon = BossDefeated || e.Winner?.Controller is KeyboardController;
+
+            if (_playerWon)
+            {
+                GameAudio.PlaySound(GameSound.Win);
+            }
 
             Winner = e.Winner;
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
@@ -315,6 +405,14 @@ namespace SnakeGame.UI
         private void CloseWithResult()
         {
             _closeTimer?.Stop();
+
+            // Âm thua phát lúc rời bàn chơi chứ không phát ngay khi hết ván, để không cắt tiếng rắn chết.
+            // Đặt ở đây thì bấm Esc, Enter, Space bỏ qua lúc chờ vẫn có âm thua.
+            if (!_playerWon)
+            {
+                GameAudio.PlaySound(GameSound.Lose);
+            }
+
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -326,12 +424,32 @@ namespace SnakeGame.UI
             _scoreLabel.Font.Dispose();
 
             _engine.ScoreChanged -= OnScoreChanged;
+            _engine.FoodEaten -= OnFoodEaten;
             _engine.GameOver -= OnGameOver;
+            _engine.SnakeDied -= OnSnakeDied;
+
+            if (_bossRule is not null)
+            {
+                _bossRule.BossDamaged -= OnBossDamaged;
+                _bossRule.AttackStarted -= OnBossAttackStarted;
+                _bossRule.BossEnraged -= OnBossEnraged;
+            }
 
             base.OnFormClosed(e);
         }
 
+        //Set timer
+        private void ApplyTimerInterval()
+        {
+            if (!_isWatchMode)
+            {
+                _timer.Interval = _engine.Interval;
+                return;
+            }
+            
+            int scaled = (int)Math.Round(_engine.Interval / _speedLevels[_speedLevelIndex]);
+            _timer.Interval = Math.Clamp(scaled, 5, 1000);
+        }
     }
-
 
 }
