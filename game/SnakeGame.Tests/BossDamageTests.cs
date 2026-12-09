@@ -171,7 +171,7 @@ public class BossDamageTests
     }
 
     [Fact]
-    public void HaiRan_ChiRanTrongVungChet()
+    public void HaiRan_ChiRanTrongVungChet_RanKiaChoiTiep()
     {
         var rule = new BossRule(new[] { new FixedAttack("Đòn thử", Row(0)) }) { StartDelaySeconds = 1, CooldownSeconds = 2, MoveSeconds = 0 };
         var settings = new GameSettings { Width = 10, Height = 10, FoodCount = 0, Interval = 100 };
@@ -189,7 +189,8 @@ public class BossDamageTests
 
         Assert.False(inside.IsAlive);
         Assert.True(outside.IsAlive);
-        Assert.Equal(GameState.GameOver, game.State);
-        Assert.Same(outside, over!.Winner);
+        // Ván boss là ván chơi chung: còn đồng đội sống thì chơi tiếp, không ai "thắng" vì sống sót (xem BossCoopTests).
+        Assert.Equal(GameState.Playing, game.State);
+        Assert.Null(over);
     }
 }

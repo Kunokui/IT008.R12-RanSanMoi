@@ -25,6 +25,13 @@ public interface IGameRule
     bool IsObstacle(GameEngine game, Point point) => false;
 
     /// <summary>
+    /// Ván chơi chung: mọi rắn cùng một phe (ví dụ cùng đánh boss). Có rule nào bật thì ván nhiều rắn
+    /// <b>không</b> hết khi chỉ còn một con sống; ván hết khi mọi rắn chết, khi mọi người chơi (không tính bot) đều chết,
+    /// hoặc khi rule tự gọi <see cref="GameEngine.EndGame"/> (hạ được boss).
+    /// </summary>
+    bool IsCooperative => false;
+
+    /// <summary>
     /// Trả về <c>true</c> nếu rule đã tự xử lý va chạm (ví dụ: đi xuyên tường thì sửa <see cref="Snake.NextHead"/>,
     /// hoặc tự gọi <see cref="GameEngine.KillSnake"/>); các rule sau không được gọi nữa.
     /// Nếu không rule nào nhận xử lý thì rắn chết.

@@ -33,6 +33,9 @@ namespace SnakeGame.UI
         public int FinalScore { get; private set; }
         public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
         public Snake? Winner { get; private set; }
+
+        /// <summary>Ván chơi chung (đánh boss): màn kết quả báo cả đội thắng/thua thay vì một người thắng.</summary>
+        public bool IsCooperative => _engine.IsCooperative;
         private readonly bool _isWatchMode;
         private readonly double[] _speedLevels = { 0.5, 1.0, 2.0, 4.0, 8.0, 16.0 };
         private int _speedLevelIndex = 1;

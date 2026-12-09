@@ -70,6 +70,9 @@ public sealed class BossRule : IGameRule
 
     public string Ten => "Đánh boss";
 
+    /// <summary>Mọi rắn cùng đánh boss: rắn chết thì đồng đội chơi tiếp, không phân thắng thua giữa các rắn.</summary>
+    public bool IsCooperative => true;
+
     /// <summary>Máu của boss lúc đầu ván. Mặc định 10.</summary>
     public int MaxHealth { get; init; } = 10;
 
