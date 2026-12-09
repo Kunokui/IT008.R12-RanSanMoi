@@ -15,7 +15,7 @@ internal static class RetroSound
 {
     private const int SampleRate = 22050;
 
-    /// <summary>Tắt/bật tiếng bíp.</summary>
+    /// <summary>Tắt/bật tiếng bíp. Phím M trong ván (<see cref="GameAudio.Enabled"/>) cũng tắt luôn tiếng bíp.</summary>
     public static bool Enabled { get; set; } = true;
 
     private static readonly Lazy<SoundPlayer?> ClickPlayer = new(() => CreatePlayer(Click880To1320()));
@@ -23,7 +23,7 @@ internal static class RetroSound
     /// <summary>Phát tiếng bíp khi bấm nút. Máy không có loa hoặc lỗi âm thanh thì bỏ qua.</summary>
     public static void Click()
     {
-        if (!Enabled)
+        if (!Enabled || !GameAudio.Enabled)
             return;
         try
         {

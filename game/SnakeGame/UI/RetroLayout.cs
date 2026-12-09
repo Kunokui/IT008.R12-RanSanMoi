@@ -17,7 +17,7 @@ internal static class RetroLayout
     /// <summary>Cỡ form trong Designer, dùng để tính tỉ lệ.</summary>
     private static readonly Dictionary<Type, Size> DesignSizes = new()
     {
-        [typeof(MainMenuForm)] = new(902, 515),
+        [typeof(MainMenuForm)] = new(902, 550),
         [typeof(ModeSelectForm)] = new(862, 580),
         [typeof(GameOverForm)] = new(800, 450),
         [typeof(MultiplayerGameOverForm)] = new(640, 360),
@@ -33,7 +33,7 @@ internal static class RetroLayout
         {
             case MainMenuForm:
                 SetFont(form, "TieuDetxt", 36);
-                foreach (string name in (string[])["Playbtt", "LANbtt", "HighScorebtt", "Guidebtt", "Exitbtt"])
+                foreach (string name in (string[])["Playbtt", "LANbtt", "BotWatchbtt", "HighScorebtt", "Guidebtt", "Exitbtt"])
                     SetFont(form, name, 14);
                 SetText(form, "lbBotNumber", "Số lượng bot:", 9.5f);
                 SetText(form, "lbPlayers", "Số người chơi:", 9.5f);
@@ -159,7 +159,7 @@ internal static class RetroLayout
         }
 
         int y = 176;
-        foreach (string name in (string[])["Playbtt", "LANbtt", "HighScorebtt", "Guidebtt", "Exitbtt"])
+        foreach (string name in (string[])["Playbtt", "LANbtt", "BotWatchbtt", "HighScorebtt", "Guidebtt", "Exitbtt"])
         {
             if (Find<Button>(form, name) is not { Visible: true } button)
                 continue;
@@ -170,7 +170,7 @@ internal static class RetroLayout
         var settings = d.R(471, 176, 260, 270);
         form.Boxes.Insert(0, new RetroBox { Bounds = _ => settings, Header = "[ CÀI ĐẶT NHANH ]", BlinkDot = true, Color = Color.FromArgb(140, RetroTheme.Green) });
         int gy = 224;
-        foreach (var (label, combo) in (ReadOnlySpan<(string, string)>)[("lbBotNumber", "cboBotNumber"), ("lbPlayers", "cboPlayers"), ("lbBotLevel", "cboBotLevel")])
+        foreach (var (label, combo) in (ReadOnlySpan<(string, string)>)[("lbPlayers", "cboPlayers"), ("lbBotNumber", "cboBotNumber"), ("lbBotLevel", "cboBotLevel")])
         {
             if (Find<Label>(form, label) is { } l)
             {
