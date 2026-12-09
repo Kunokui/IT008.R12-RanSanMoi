@@ -264,7 +264,7 @@ internal static class RetroLayout
         {
             score.AutoSize = false;
             score.TextAlign = ContentAlignment.MiddleCenter;
-            score.Font = RetroFonts.Get(30, FontStyle.Bold);
+            score.Font = RetroFonts.Create(30, FontStyle.Bold);
             score.ForeColor = RetroTheme.Green;
             Place(score, d.R(180, 154, 440, 76));
         }
@@ -336,7 +336,7 @@ internal static class RetroLayout
         if (Find<Label>(form, "retroExitNote") is { } note)
         {
             note.ForeColor = RetroTheme.GreenDark;
-            note.Font = RetroFonts.Get(10);
+            note.Font = RetroFonts.Create(10);
             Place(note, d.R(130, 180, 540, 30));
         }
         if (Find<Button>(form, "Nobtt") is { } no)
@@ -438,7 +438,7 @@ internal static class RetroLayout
 
         if (hud is not null)
         {
-            hud.Font = RetroFonts.Get(13, FontStyle.Bold);
+            hud.Font = RetroFonts.Create(13, FontStyle.Bold);
             hud.ForeColor = RetroTheme.Yellow;
             hud.Height = form.Px(52);
             form.Boxes.Insert(0, new RetroBox
@@ -456,7 +456,7 @@ internal static class RetroLayout
             Height = form.Px(34),
             TextAlign = ContentAlignment.BottomCenter,
             Text = "MŨI TÊN / WASD: DI CHUYỂN      P: TẠM DỪNG      ESC: MENU",
-            Font = RetroFonts.Get(9.5f, FontStyle.Bold),
+            Font = RetroFonts.Create(9.5f, FontStyle.Bold),
             ForeColor = RetroTheme.GreenDark,
             BackColor = Color.Transparent,
         };
