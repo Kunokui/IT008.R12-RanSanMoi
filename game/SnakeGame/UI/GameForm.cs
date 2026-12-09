@@ -33,6 +33,9 @@ namespace SnakeGame.UI
         public int FinalScore { get; private set; }
         public IReadOnlyList<int> Scores { get; private set; } = Array.Empty<int>();
         public Snake? Winner { get; private set; }
+        private readonly bool _isWatchMode;
+        private readonly double[] _speedLevels = { 0.5, 1.0, 2.0, 4.0, 8.0, 16.0 };
+        private int _speedLevelIndex = 1;
 
         public GameForm(GameSettings settings)
         {
@@ -71,6 +74,8 @@ namespace SnakeGame.UI
                 {
                     _engine.AddSnake(new AiController(new HamiltonBot()));
                 }
+
+                _isWatchMode = _controllers.Count == 0;
             }
 
             _board = new BoardControl(_engine);
@@ -99,6 +104,7 @@ namespace SnakeGame.UI
             {
                 Interval = _engine.Interval,
             };
+            ApplyTimerInterval();
             _timer.Tick += OnTimerTick;
             _timer.Start();
 
@@ -200,7 +206,7 @@ namespace SnakeGame.UI
             _board.Invalidate();
 
             // Lỡ engine đổi interval thì đổi theo.
-            _timer.Interval = _engine.Interval;
+            ApplyTimerInterval();
         }
 
         /// <summary>
@@ -255,6 +261,24 @@ namespace SnakeGame.UI
                     _timer.Stop();
                     DialogResult = DialogResult.Cancel;
                     Close();
+                    return true;
+                case Keys.Oemplus:
+                case Keys.Add:
+                    if (_isWatchMode && _speedLevelIndex < _speedLevels.Length - 1)
+                    {
+                        _speedLevelIndex++;
+                        ApplyTimerInterval();
+                        UpdateScoreDisplay();
+                    }
+                    return true;
+                case Keys.OemMinus:
+                case Keys.Subtract:
+                    if (_isWatchMode && _speedLevelIndex > 0)
+                    {
+                        _speedLevelIndex--;
+                        ApplyTimerInterval();
+                        UpdateScoreDisplay();
+                    }
                     return true;
             }
 
@@ -335,6 +359,10 @@ namespace SnakeGame.UI
 
                 return $"{score} [{effects}]";
             }));
+            if (_isWatchMode)
+            {
+                _scoreLabel.Text += $"   |   Tốc độ xem: {_speedLevels[_speedLevelIndex]:0.#}x (+/-)";
+            }
 
             if (_bossHpBar != null && _bossHpLabel != null)
             {
@@ -410,7 +438,18 @@ namespace SnakeGame.UI
             base.OnFormClosed(e);
         }
 
+        //Set timer
+        private void ApplyTimerInterval()
+        {
+            if (!_isWatchMode)
+            {
+                _timer.Interval = _engine.Interval;
+                return;
+            }
+            
+            int scaled = (int)Math.Round(_engine.Interval / _speedLevels[_speedLevelIndex]);
+            _timer.Interval = Math.Clamp(scaled, 5, 1000);
+        }
     }
-
 
 }

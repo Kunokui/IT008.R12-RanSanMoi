@@ -127,7 +127,7 @@ namespace SnakeGame.UI
             {
                 players.Add(PlayerKind.Wasd);
             }
-            
+
             PlayerKind botKind = PlayerKind.BotEasy;
 
             switch (cboBotLevel.SelectedIndex)
@@ -152,5 +152,54 @@ namespace SnakeGame.UI
             return players;
         }
 
+        private IReadOnlyList<PlayerKind> TaoBotXem()
+        {
+            PlayerKind botKind = cboBotLevel.SelectedIndex switch
+            {
+                0 => PlayerKind.BotEasy,
+                1 => PlayerKind.BotMedium,
+                _ => PlayerKind.BotHard,
+            };
+            // Nếu người dùng đang để cboBotNumber = 0 thì mặc định cho xem 1 bot
+            int botCount = Math.Clamp(cboBotNumber.SelectedIndex, 1, GameSettings.MaxPlayers);
+            return Enumerable.Repeat(botKind, botCount).ToList();
+        }
+
+        private void BotWatchbtt_Click(object sender, EventArgs e)
+        {
+            using var modeForm = new ModeSelectForm();
+            if (modeForm.ShowDialog(this) != DialogResult.OK || modeForm.Settings is not GameSettings settings)
+            {
+                return;
+            }
+
+            settings.Players = TaoBotXem();
+            this.Hide();
+            bool xemLai = true;
+            while (xemLai)
+            {
+                using var game = new GameForm(settings);
+                DialogResult kq = game.ShowDialog(this);
+                if (kq == DialogResult.OK && settings.IsMultiplayer)
+                {
+                    using var ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id);
+                    xemLai = (ketqua.ShowDialog(this) == DialogResult.OK);
+                }
+                else if (kq == DialogResult.OK)
+                {
+                    DialogResult hoi = MessageBox.Show(
+                        $"Bot đạt {game.FinalScore} điểm!\nBạn có muốn xem lại không?",
+                        "Kết thúc",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information);
+                    xemLai = (hoi == DialogResult.Yes);
+                }
+                else
+                {
+                    xemLai = false;
+                }
+            }
+            this.Show();
+        }
     }
 }
