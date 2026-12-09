@@ -58,18 +58,33 @@ internal static class RetroFonts
     }
 
     /// <summary>
-    /// Font retro cỡ <paramref name="size"/> pt. Cùng cỡ và kiểu thì trả lại đúng một đối tượng,
-    /// nên gán cho nhiều control cũng không tạo font mới (và không phải Dispose).
+    /// Font retro dùng chung để <b>vẽ chữ</b> (DrawString, TextRenderer) cỡ <paramref name="size"/> pt.
+    /// Cùng cỡ và kiểu thì trả lại đúng một đối tượng, không phải Dispose.
     /// </summary>
+    /// <remarks>
+    /// Không gán font này vào <see cref="Control.Font"/>: code của form có thể <c>Dispose</c> font của control
+    /// lúc đóng (GameForm, LanGameForm làm vậy), font dùng chung bị huỷ thì form mở sau báo lỗi
+    /// "Parameter is not valid". Gán cho control thì dùng <see cref="Create"/>.
+    /// </remarks>
     public static Font Get(float size, FontStyle style = FontStyle.Regular)
     {
         size = MathF.Round(size, 1);
         if (Cache.TryGetValue((size, style), out Font? font))
             return font;
-        font = Family is { } family && family.IsStyleAvailable(style)
-            ? new Font(family, size, style, GraphicsUnit.Point)
-            : new Font(FallbackFamily, size, style, GraphicsUnit.Point);
+        font = Create(size, style);
         Cache[(size, style)] = font;
         return font;
+    }
+
+    /// <summary>
+    /// Font retro mới, riêng cho một control (<c>control.Font = RetroFonts.Create(...)</c>).
+    /// Control (hoặc code của form) giữ và tự huỷ font này cũng không ảnh hưởng chỗ khác.
+    /// </summary>
+    public static Font Create(float size, FontStyle style = FontStyle.Regular)
+    {
+        size = MathF.Round(size, 1);
+        return Family is { } family && family.IsStyleAvailable(style)
+            ? new Font(family, size, style, GraphicsUnit.Point)
+            : new Font(FallbackFamily, size, style, GraphicsUnit.Point);
     }
 }

@@ -147,7 +147,7 @@ public static class RetroTheme
 
     /// <summary>Đổi sang font Chakra Petch, giữ nguyên cỡ chữ để bố cục của Designer không xô lệch.</summary>
     internal static void SetFont(Control control, FontStyle style) =>
-        control.Font = RetroFonts.Get(control.Font.SizeInPoints, control.Font.Style | style);
+        control.Font = RetroFonts.Create(control.Font.SizeInPoints, control.Font.Style | style);
 
     private static RetroButtonKind KindOf(Button button)
     {
