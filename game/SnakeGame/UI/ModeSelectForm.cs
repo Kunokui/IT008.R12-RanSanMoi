@@ -14,7 +14,7 @@ namespace SnakeGame.UI
     /// Form cho phép người chơi lựa chọn các chế độ chơi trước khi bắt đầu trò chơi.
     /// Lấy các mode, cỡ, tốc độ qua thuộc tính Settings.
     /// </summary>
-    public partial class ModeSelectForm : Form
+    public partial class ModeSelectForm : RetroForm
     {
         /// <summary>
         /// Ánh xạ tương ứng GameMode và CheckBox của nó tren Form
@@ -122,23 +122,8 @@ namespace SnakeGame.UI
                 bool isBlocked =
                     !cb.Checked && _blockedModes.Contains(mode);
 
-                cb.BackColor = isBlocked
-                    ? Color.FromArgb(229, 231, 235)  // Gray
-                    : cb.Checked
-                        ? Color.FromArgb(220, 252, 231) // Green
-                        : Color.FromArgb(241, 245, 249); // Slate
-
-                cb.ForeColor = isBlocked
-                    ? Color.FromArgb(156, 163, 175)
-                    : cb.Checked
-                        ? Color.FromArgb(22, 101, 52)
-                        : Color.FromArgb(51, 65, 85);
-
-                cb.FlatAppearance.BorderColor = isBlocked
-                    ? Color.FromArgb(209, 213, 219)
-                    : cb.Checked
-                        ? Color.FromArgb(134, 239, 172)
-                        : Color.FromArgb(203, 213, 225);
+                // Màu lấy từ giao diện retro chung: đang chọn tô kín xanh, bị khoá thì mờ.
+                RetroTheme.StyleToggle(cb, cb.Checked, isBlocked);
 
                 cb.Cursor = isBlocked ? Cursors.No : Cursors.Hand;
                 cb.TabStop = !isBlocked;

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace SnakeGame.UI
 {
-    public partial class HelpForm : Form
+    public partial class HelpForm : RetroForm
     {
         public HelpForm()
         {

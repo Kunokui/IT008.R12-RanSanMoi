@@ -11,6 +11,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Font Chakra Petch (giấy phép SIL OFL 1.1, xem Assets/Fonts/OFL.txt) nhúng vào exe, nạp lúc chạy bằng RetroFonts -->
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="SnakeGame.Fonts.%(Filename)%(Extension)" />
+    <None Include="Assets\Fonts\OFL.txt" />
     <None Remove="Resources\Audio\boss-attack.wav" />
     <None Remove="Resources\Audio\boss-enraged.wav" />
     <None Remove="Resources\Audio\boss-hit.wav" />

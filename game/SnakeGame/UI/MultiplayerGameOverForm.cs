@@ -10,7 +10,7 @@ using SnakeGame.Core;
 
 namespace SnakeGame.UI
 {
-    public partial class MultiplayerGameOverForm : Form
+    public partial class MultiplayerGameOverForm : RetroForm
     {
         public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID, bool bossDefeated = false)
         { 

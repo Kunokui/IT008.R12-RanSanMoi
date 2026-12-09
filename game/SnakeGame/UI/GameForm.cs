@@ -11,7 +11,7 @@ namespace SnakeGame.UI
     /// BossDefeated: Hạ được Boss rồi thì true. Dùng cho GameOverForm.
     /// </remarks>
     /// Moi them Wasd.
-    public partial class GameForm : Form
+    public partial class GameForm : RetroForm
     {
         public bool BossDefeated { get; private set; } = false;
         private readonly Dictionary<PlayerKind, KeyboardController> _controllers = new();
