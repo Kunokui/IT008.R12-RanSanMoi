@@ -63,6 +63,9 @@ public partial class GameEngine
     /// <summary>Các chế độ đang bật, gọi theo thứ tự trong danh sách.</summary>
     public List<IGameRule> Rules { get; }
 
+    /// <summary>Ván chơi chung: có rule bật <see cref="IGameRule.IsCooperative"/> (ví dụ đánh boss).</summary>
+    public bool IsCooperative => Rules.Any(r => r.IsCooperative);
+
     public GameState State { get; private set; } = GameState.Playing;
 
     /// <summary>Số tick đã chạy. Hiệu ứng có thời hạn tính theo số tick, không theo đồng hồ.</summary>
@@ -323,7 +326,8 @@ public partial class GameEngine
             rule.OnTick(this);
         }
 
-        // 7. Hết ván: chơi một mình thì khi rắn chết; nhiều rắn thì khi chỉ còn tối đa một con.
+        // 7. Hết ván: chơi một mình thì khi rắn chết; nhiều rắn thì khi chỉ còn tối đa một con
+        //    (ván chơi chung như đánh boss thì khi mọi người chơi đều chết, xem IGameRule.IsCooperative).
         CheckGameOver();
     }
 
@@ -538,6 +542,15 @@ public partial class GameEngine
         if (alive.Count == 0)
         {
             EndGame();
+        }
+        else if (IsCooperative)
+        {
+            // Ván chơi chung (đánh boss): còn người sống thì chơi tiếp; mọi người chơi đều chết thì cả đội thua,
+            // không ai thắng. Thắng chỉ khi rule tự gọi EndGame (hạ được boss).
+            if (AllHumansDead())
+            {
+                EndGame();
+            }
         }
         else if (_snakes.Count > 1 && alive.Count == 1)
         {
