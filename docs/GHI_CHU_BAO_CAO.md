@@ -119,7 +119,7 @@ flowchart TB
     Mode -- GameSettings --> Engine
     Cat -- tạo danh sách rule --> Rules
     GF -- "Tick() mỗi lần Timer chạy" --> Engine
-    Engine -. event ScoreChanged, FoodEaten, GameOver .-> GF
+    Engine -. event ScoreChanged, FoodEaten, SnakeDied, GameOver .-> GF
     GF -- "tạo bot theo PlayerKind" --> AiC
     LGF --> Sess
     Engine --> Rules
@@ -133,7 +133,7 @@ flowchart TB
 
 **Ý chính khi trình bày:**
 
-- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (434 test), và AI, LAN dùng lại đúng một engine.
+- **Core không biết WinForms tồn tại.** UI gọi xuống (`Tick()`), Core báo ngược lên bằng **event** (mẫu `EventHandler<TEventArgs>` chương 2). Nhờ vậy Core test được không cần mở cửa sổ (456 test), và AI, LAN dùng lại đúng một engine.
 - **Sáu điểm mở rộng**, mỗi chức năng mới là một lớp mới, không sửa engine:
 
 | Điểm mở rộng | Ý nghĩa | Các lớp cài |
@@ -160,7 +160,7 @@ flowchart TB
 | `UI/GameForm`, `UI/BoardControl`, `UI/ModeSelectForm`, `UI/MultiplayerGameOverForm` | Game loop, phím, vẽ bàn, HUD, chọn chế độ, vẽ đường đi bot, kết quả nhiều người | Đức |
 | `UI/MainMenuForm`, `GameOverForm`, `HighScoreForm` | Menu, màn thua, điểm cao | Doanh |
 | `AI/` | `AiController`, `GreedyBot`, `BfsBot` (Doanh); `HamiltonBot` (Đạt) | Doanh, Đạt |
-| `SnakeGame.Tests/` | 434 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
+| `SnakeGame.Tests/` | 456 test xUnit, kể cả ghép thử mọi tổ hợp | mỗi người test phần mình |
 
 ### 2.3. Sơ đồ lớp chính
 
@@ -179,6 +179,7 @@ classDiagram
         +ApplySnapshot(GameSnapshot)
         +event ScoreChanged
         +event FoodEaten
+        +event SnakeDied
         +event GameOver
     }
     class Snake {
@@ -405,6 +406,8 @@ Boss là chế độ thứ 7, làm thành **một `IGameRule`**. Bài này nói 
 - **Ghép thử mọi tổ hợp (bằng chứng cho "liên kết tốt"):** một bộ test sinh **mọi cách trộn chế độ bật được trên màn chọn** (duyệt mọi tập con của các chế độ rồi bỏ tập có cặp xung đột: 28 cách với 6 chế độ, 52 cách từ khi thêm Đánh boss), mỗi cách chạy với 1, 2, 4 rắn bot × bàn Nhỏ, Vừa × mồi đặc biệt 50%, tổng 312 ván, tới 1.000 tick mỗi ván. Sau mỗi tick kiểm tra các **bất biến**: tối đa một mồi đặc biệt, mồi không đè tường/thân/mồi khác, thân không ra ngoài bàn, thân không tự chồng hay nằm trên tường (trừ Thư giãn và rắn vừa hết bóng ma, là hai trường hợp được phép; khoảng miễn của bóng ma tính theo **số bước rắn đã đi**, vì rắn vừa hết bóng ma mà bị đóng băng thì thân kẹt trên tường lâu hơn). Chế độ boss kiểm thêm: tối đa một mồi đạn, mồi đạn và đạn không nằm trong boss; từ 4/12 thêm rắn, tường, mọi mồi không nằm trong boss, và snapshot có cả boss. Cứ 25 tick gửi trạng thái qua JSON và dựng lại như máy khách LAN, phải ra đúng chuỗi JSON cũ. Lần chạy 30/11: không lỗi, không vi phạm. → [CombinationTests.cs](../game/SnakeGame.Tests/CombinationTests.cs)
 - **Máy trạng thái của boss:** `BossRule` đi vòng *Chờ → Báo trước → Tấn công → Hồi chiêu*, mỗi giai đoạn đếm ngược số tick. Đòn (`IBossAttack`) khai báo thời gian bằng **giây**, `BossRule` đổi ra tick theo `GameEngine.Interval` **ngay lúc ra đòn**: ván đã nhanh lên thì số tick báo trước nhiều hơn, người chơi vẫn có đúng khoảng thời gian thật để né. Mỗi đòn chỉ chọn ô; ô ngoài bàn hay ô của boss bị bỏ, đòn không chọn được ô nào thì bỏ lượt. Chỗ đặt boss: khối 2 × 2 gần giữa bàn nhất, không đè tường, thân rắn, và cách đầu rắn hơn 3 ô. **Mồi đạn:** ăn vào thì đầu rắn bắn một viên (không cần phím riêng nên bot cũng chơi được); từ 3/12 đạn **tự bay về boss**: mỗi ô chọn trục còn cách ô gần nhất của boss xa hơn, bay qua tường và thân rắn, 2 ô mỗi tick nhưng xét **từng ô một** để không bay vọt qua boss, nên viên nào cũng trúng (boss đi chậm hơn đạn); mồi đạn do rule quản lý như mồi độc, cổng nên không làm bớt mồi thường và không tính là mồi đặc biệt. **Boss di chuyển kiểu logo DVD:** đi chéo một ô mỗi 0,4 giây (khai bằng giây như đòn); ô kế tiếp đụng cạnh bàn, tường hay thân rắn thì xét riêng từng trục: trục nào bị chặn thì đổi dấu hướng trên trục đó, chỉ vướng đúng ô chéo thì quay ngược cả hai; đổi rồi vẫn kẹt thì đứng yên lượt đó. Mỗi lần bật tăng `Boss.Bounces`, giao diện dùng số này để đổi màu boss. Mồi nằm dưới chỗ boss vừa đi tới bị bỏ, engine và rule tự sinh lại chỗ khác. **Trúng đòn:** nhóm chốt 3/12 là rắn có **đầu** trong ô đang bị đánh thì chết, thân đi qua thì không sao (bỏ ý "mất 3 đốt" ở `Y_TUONG.md`, cho dễ hiểu khi nhìn: đầu vào ô đỏ là chết). Xét ở mọi tick của giai đoạn Tấn công, sau khi đổi giai đoạn, nên tick đòn vừa bắt đầu đã đánh, tick đòn vừa hết thì không; rắn bò vào ô giữa lúc đòn đang đánh cũng chết. Khiên vỡ thay và **che hết đòn đó** (nếu không, rắn đứng trong vùng sẽ chết ngay tick sau, khiên thành vô dụng); bóng ma không che, vì bóng ma là đi xuyên vật cản chứ không phải né đòn. Sự kiện `SnakeHit` cho âm thanh. **Đâm vào boss (4/12):** `BossRule.IsObstacle` trả lời "ô này là boss"; engine xét ở bước 2c, sau tường trong bàn, và báo `CollisionType.RuleObstacle` cho hiệu ứng rồi rule như mọi va chạm, không ai nhận thì rắn chết. Khiên đỡ (rắn đứng lại một tick); **bóng ma không đi xuyên boss** (trả về false cho kiểu va chạm này), vì đi xuyên thì đầu rắn nằm trong boss, đạn và đường đi của boss đều phải xử lý thêm. `FoodSpawner.GetEmptyCells` bỏ ô vật cản của rule, nên mồi, tường Mọc tường, cổng không sinh vào ô boss. Boss hết máu thì không chặn nữa. **Nổi giận (4/12):** `Boss.IsEnraged` khi máu dưới một nửa (đúng một nửa thì chưa); mọi khoảng chờ (báo trước, nghỉ, đi một ô) qua một hàm `Faster` chia cho `EnragedSpeedup` = 1,5, riêng thời gian đánh giữ nguyên để không khó né hơn; sự kiện `BossEnraged` phát một lần, ngay sau `BossDamaged`. → [BossRule.cs](../game/SnakeGame/Core/Bosses/BossRule.cs)
 - **Làm nhóm:** chốt interface trước (10/11) rồi chia việc; nhánh riêng + Pull Request + review; mỗi Form chỉ một người sửa `.Designer.cs`.
+- **Sự kiện rắn chết (7/12):** mọi cách chết (tường, thân, đâm đầu, boss, trúng đòn) đều đi qua **một hàm** `GameEngine.KillSnake`, nên chỉ cần phát `SnakeDied` ở đó là giao diện biết hết, không phải sửa từng chỗ va chạm. Rắn đã chết thì không báo lần hai. Event phát giữa tick, trước `GameOver` nếu cái chết làm hết ván; giao diện chỉ phát âm thanh trong handler, không sửa ván (Core vẫn không gọi âm thanh). → [GameEngine.cs](../game/SnakeGame/Core/GameEngine.cs)
+- **Âm thanh (Đức, #52, 9/12):** `GameAudio` nạp sẵn mỗi file `.wav` vào một `System.Media.SoundPlayer` (có trong .NET, không thêm thư viện) lúc mở game, thiếu file nào thì bỏ âm đó chứ không làm sập game. `GameForm` chỉ **nghe event** rồi gọi `GameAudio.PlaySound`: `FoodEaten` (mồi thường hay đặc biệt), `SnakeDied`, `BossDamaged`, `AttackStarted`, `BossEnraged`, `GameOver`. Core không biết có âm thanh, đúng kiểu Observer như phần vẽ. `SoundPlayer` chỉ phát **một âm mỗi lúc**, âm mới cắt âm cũ, nên âm thua không phát ngay khi hết ván (sẽ cắt tiếng rắn chết cùng tick) mà phát lúc rời bàn chơi sau 2 giây chờ; thắng là hạ được boss hoặc rắn thắng do người điều khiển, bot thắng thì tính là thua. Phím **M** bật/tắt. Nguồn âm: Mixkit, giấy phép Mixkit Sound Effects Free License. → [GameAudio.cs](../game/SnakeGame/UI/GameAudio.cs)
 
 ## 5. Hạn chế hiện tại
 
@@ -419,9 +422,10 @@ Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ 
 - **Hamilton chỉ đi chu trình khi chơi một mình:** có rắn khác, tường trong, mồi độc hoặc cổng thì nhường BFS. Menu chưa có "Xem máy chơi" (chỉ bot, không người), nên muốn quay video Hamilton lấp kín bàn phải thêm lựa chọn này.
 - Đấu với máy mà người chơi chết hết thì ván vẫn chạy tới khi chỉ còn một rắn (hai BFS né nhau trung bình ~850 tick, hơn 2 phút). Nên cho engine kết thúc ván khi không còn rắn nào do người điều khiển.
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
-- **Đầu của mọi rắn vẽ cùng một màu xanh lá** (`BoardControl`), ván 3–4 rắn khó biết đầu nào của rắn nào; tiêu đề cửa sổ ván chơi vẫn là "Snake game". Thấy khi ghép thử giao diện 30/11, đã ghi thành issue #35 (Đức).
+- ~~**Đầu của mọi rắn vẽ cùng một màu xanh lá** (`BoardControl`), ván 3–4 rắn khó biết đầu nào của rắn nào; tiêu đề cửa sổ ván chơi vẫn là "Snake game". Thấy khi ghép thử giao diện 30/11, đã ghi thành issue #35 (Đức).~~ (đã sửa, PR #48)
 - **Bot chưa tránh ô boss:** bot coi `Walls` là vật cản nhưng chưa hỏi `GameEngine.IsRuleObstacle`, nên ở chế độ boss bot hay đâm vào boss. Thuộc #40 (Doanh), chỉ cần thêm điều kiện đó vào chỗ bot kiểm tra ô an toàn.
 - **Khiên vỡ khi đi qua mép bàn ở chế độ Không viền:** engine hỏi hiệu ứng của rắn trước rule, nên khiên nhận va chạm `Wall` (đỡ rồi cho rắn đứng yên) trước khi rule Không viền kịp đưa đầu sang mép bên kia. Thấy 3/12 khi viết test khiên đỡ đòn boss.
+- **Âm thanh chỉ một kênh:** `SoundPlayer` không phát chồng hai âm, âm sau cắt âm trước (ví dụ ăn mồi ngay lúc boss ra đòn thì mất tiếng boss). Đã cắt các file còn dưới 1 giây cho đỡ; muốn phát chồng phải dùng thư viện âm thanh (NAudio) hoặc `MediaPlayer` của WPF, nhóm chọn không thêm.
 - **LAN:** ván bắt đầu ngay khi khách vừa vào, chưa đếm ngược; sảnh chủ phòng ghi "Chờ Khách bấm Chơi lại…" cả ở ván đầu; tạm dừng làm bộ đệm của máy khách tăng một nấc. **Chưa có kết quả thử trên 2 máy thật** (#24). Đã ghi trong review PR #34.
 
 ## 6. Video demo và demo trực tiếp
@@ -520,7 +524,7 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 - *Vì sao tách Core khỏi giao diện?* → Test được không cần form; AI/LAN dùng lại engine; 4 người làm song song.
 - *Thêm một chế độ / một loại mồi mới thì sửa những đâu?* → Chế độ: 1 lớp `IGameRule` + 1 dòng `ModeCatalog`. Mồi: 1 lớp hiệu ứng + 1 nhánh trong `FoodFactory`. Không sửa `GameEngine`.
 - *Interface, kế thừa, đa hình ở đâu?* → `IGameRule`, `IController`, `IFoodEffect`, lớp trừu tượng `TimedEffect` với các `override`; `BoardControl : Panel` override `OnPaint`; `HighScoreEntry : IComparable`.
-- *Event/delegate ở đâu?* → `ScoreChanged`, `FoodEaten`, `GameOver`; `Func<Point,bool>` chặn ô; `Func<IGameRule>` làm factory trong `ModeCatalog`.
+- *Event/delegate ở đâu?* → `ScoreChanged`, `FoodEaten`, `SnakeDied`, `GameOver` (và các event của `BossRule`); `Func<Point,bool>` chặn ô; `Func<IGameRule>` làm factory trong `ModeCatalog`.
 - *Các chức năng liên kết với nhau thế nào?* → Mọi lựa chọn gom vào `GameSettings`; mọi luật đi qua cùng một `Tick()`; hiệu ứng và rule cùng nằm trong một chuỗi trách nhiệm nên khiên đỡ được cả va chạm của chế độ Mọc tường.
 
 **Thuật toán**
@@ -577,3 +581,5 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 3/12/2026 | Trúng đòn boss (#37 phần 2): chốt đứng trong ô bị đánh thì chết (không mất 3 đốt), khiên che hết một đòn, sự kiện `SnakeHit`; phát hiện khiên vỡ khi qua mép bàn ở Không viền | Mục 4 trúng đòn; mục 5 lỗi khiên; mục 8 câu hỏi trúng đòn |
 | 3/12/2026 | Chơi thử bản boss (nhánh thử, có đòn và phần vẽ tạm), nhóm chốt thêm: chỉ đầu rắn tính trúng đòn, đạn tự bay về boss, boss đi chéo bật tường đổi màu kiểu logo DVD | Mục 4 mồi đạn, di chuyển, trúng đòn; mục 8 câu hỏi boss |
 | 4/12/2026 | Hết phần 2 của #37: đâm boss (điểm móc `IsObstacle`, va chạm `RuleObstacle`, khiên đỡ, bóng ma không xuyên), mồi/tường/cổng không sinh vào ô boss, nổi giận dưới nửa máu, snapshot phiên bản 3 có boss | Mục 2.1, 2.3, 2.4 điểm móc thứ 5; bài 2; bài 6 snapshot v3; **bài 7 boss**; mục 4 boss, ghép thử; mục 5 bot chưa tránh boss; mục 8 câu hỏi boss |
+| 7/12/2026 | Sự kiện `GameEngine.SnakeDied` (phát trong `KillSnake`), cho âm thanh rắn chết của Đức (#39); hết ván thì `GameForm`, `LanGameForm` dừng 2 giây (timer một lần, không `Thread.Sleep`) rồi mới hiện màn kết quả | Mục 2.1, 2.3 event; mục 4 sự kiện rắn chết; mục 8 câu event |
+| 9/12/2026 | Merge vẽ boss (#51) và âm thanh (#52) của Đức. Sửa thêm trong #52: copy `boss-enraged.wav` ra thư mục build, bot thắng thì phát âm thua, bấm bỏ qua lúc chờ vẫn có âm thua | Mục 4 âm thanh; mục 5 âm một kênh, gạch lỗi màu đầu rắn |

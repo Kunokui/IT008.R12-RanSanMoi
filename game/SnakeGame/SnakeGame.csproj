@@ -11,8 +11,46 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Audio\boss-attack.wav" />
+    <None Remove="Resources\Audio\boss-enraged.wav" />
+    <None Remove="Resources\Audio\boss-hit.wav" />
+    <None Remove="Resources\Audio\death.wav" />
+    <None Remove="Resources\Audio\eat.wav" />
+    <None Remove="Resources\Audio\lose.wav" />
+    <None Remove="Resources\Audio\special-food.wav" />
+    <None Remove="Resources\Audio\win.wav" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Cho project test dùng được các thành viên internal của Core -->
     <InternalsVisibleTo Include="SnakeGame.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\Audio\boss-attack.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\boss-enraged.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\boss-hit.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\death.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\eat.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\lose.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\special-food.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\win.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

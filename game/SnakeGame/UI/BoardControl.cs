@@ -3,6 +3,7 @@ using SnakeGame.Core;
 using SnakeGame.Core.Foods;
 using SnakeGame.Core.Modes;
 using System.ComponentModel;
+using SnakeGame.Core.Bosses;
 
 namespace SnakeGame.UI;
 
@@ -55,7 +56,6 @@ public sealed class BoardControl : Panel
         // Các brush và pen dùng để vẽ rắn, khiên, mồi và lưới.
         using var gridPen = new Pen(Color.FromArgb(60, 255, 255, 255));
         using var shieldPen = new Pen(Color.Cyan, Math.Max(2f, cellSize * 0.1f));
-        using var headBrush = new SolidBrush(Color.LimeGreen);
         using var normalFoodBrush = new SolidBrush(Color.OrangeRed);
         using var poisonFoodBrush = new SolidBrush(Color.DarkGreen);
         using var wallBrush = new SolidBrush(Color.DimGray);
@@ -66,11 +66,26 @@ public sealed class BoardControl : Panel
         //Màu của rắn. Hiện tại là 4 màu.
         Color[] snakeColors = [Color.SeaGreen, Color.Coral, Color.Teal, Color.SandyBrown];
 
+        // Lấy BossRule
+        var bossRule = _game.Rules.OfType<BossRule>().FirstOrDefault();
+
         // Vẽ sau che vẽ trước
+        // Vẽ các ô đặc biệt trong BossRule
+        if (bossRule is not null)
+            DrawBossRuleCells(e, cellSize, offsetX, offsetY, bossRule);
         DrawWall(e, cellSize, offsetX, offsetY, wallBrush);
         DrawFood(e, cellSize, offsetX, offsetY, poisonFoodBrush, portalColors);
         DrawPlannedPaths(e, cellSize, offsetX, offsetY, snakeColors);
-        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, headBrush, snakeColors);
+        DrawSnake(e, cellSize, offsetX, offsetY, shieldPen, snakeColors);
+
+
+        // Vẽ đạn
+        if (bossRule is not null)
+            DrawBullets(e, cellSize, offsetX, offsetY, bossRule);
+
+        // Vẽ Boss
+        if (bossRule?.Boss is Boss boss)
+            DrawBoss(e, cellSize, offsetX, offsetY, boss);
 
         // Vẽ các đường dọc và ngang
         DrawGrid(e, grid, cellSize, boardWidth, boardHeight, offsetX, offsetY, gridPen);
@@ -79,6 +94,65 @@ public sealed class BoardControl : Panel
         if (_game.State == GameState.Paused)
         {
             DrawPauseTitle(e);
+        }
+    }
+
+    private void DrawBullets(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
+    {
+        using var glowBrush = new SolidBrush(Color.FromArgb(75, Color.DeepSkyBlue));
+        using var coreBrush = new SolidBrush(Color.Gold);
+        using var coreHighlight = new SolidBrush(Color.White);
+        using var outlinePen = new Pen(Color.FromArgb(230, 15, 35, 65), Math.Max(2f, cellSize * 0.09f));
+
+        foreach (Bullet bullet in bossRule.Bullets)
+        {
+            float cx = offsetX + (bullet.Position.X + 0.5f) * cellSize;
+            float cy = offsetY + (bullet.Position.Y + 0.5f) * cellSize;
+
+            float radius = cellSize * 0.36f;
+            var orb = new RectangleF(cx - radius, cy - radius, radius * 2, radius * 2);
+            e.Graphics.FillEllipse(glowBrush,
+                cx - cellSize * 0.48f, cy - cellSize * 0.48f,
+                cellSize * 0.96f, cellSize * 0.96f);
+            e.Graphics.FillEllipse(coreBrush, orb);
+            e.Graphics.DrawEllipse(outlinePen, orb);
+            e.Graphics.FillEllipse(coreHighlight,
+                cx - radius * 0.34f, cy - radius * 0.48f,
+                radius * 0.55f, radius * 0.42f);
+        }
+    }
+
+    /// <summary>
+    /// Vẽ Warning và danger cells
+    /// </summary>
+    /// <remarks> Dùng TickCount làm hiệu ứng nhấp nháy </remarks>
+    /// <param name="e"></param>
+    /// <param name="cellSize"></param>
+    /// <param name="offsetX"></param>
+    /// <param name="offsetY"></param>
+    /// <param name="bossRule"></param>
+    private void DrawBossRuleCells(PaintEventArgs e, float cellSize, float offsetX, float offsetY, BossRule bossRule)
+    {
+        using var warningBrush = new SolidBrush(Color.FromArgb(110, Color.Red));
+        using var dangerBrush = new SolidBrush(Color.FromArgb(175, Color.DarkRed));
+
+        // Hiệu ứng nhấp nháy
+        if ((_game.TickCount / 3) % 2 == 0)
+            DrawCells(bossRule.WarningCells, warningBrush);
+
+        DrawCells(bossRule.DangerCells, dangerBrush);
+
+        void DrawCells(IEnumerable<SnakeGame.Core.Point> cells, SolidBrush brush)
+        {
+            foreach (var point in cells)
+            {
+                e.Graphics.FillRectangle(
+                    brush,
+                    offsetX + point.X * cellSize,
+                    offsetY + point.Y * cellSize,
+                    cellSize,
+                    cellSize);
+            }
         }
     }
 
@@ -122,20 +196,29 @@ public sealed class BoardControl : Panel
     /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;().
     /// </strong>
     /// </remarks>
-    private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, SolidBrush headBrush, Color[] snakeColors)
+    private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, Color[] snakeColors)
     {        
         foreach (Snake snake in _game.Snakes)
         {
-            Color color = snakeColors[snake.Id % snakeColors.Length];
+            // Màu thân
+            Color bodyColor = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
 
-            if (!snake.IsAlive) color = Color.Gray;
+            if (!snake.IsAlive) bodyColor = Color.Gray;
             if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
 
             bool hasShield = snake.HasEffect<ShieldEffect>();
 
-            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, color));
+            using var bodyBrush = new SolidBrush(Color.FromArgb(alpha, bodyColor));
+
+            // Màu đầu
+            Color headColor = Color.FromArgb(
+                alpha,
+                (int)(bodyColor.R * 0.65),
+                (int)(bodyColor.G * 0.65),
+                (int)(bodyColor.B * 0.65));
+            using var headBrush = new SolidBrush(headColor);
 
             for (int i = 0; i < snake.Body.Count; i++)
             {
@@ -160,7 +243,8 @@ public sealed class BoardControl : Panel
     /// </summary>
     /// <remarks>
     /// Mồi độc: darkgreen + lightgreen X
-    /// Mồi cổng: 4 loại + viền trắng\
+    /// Mồi cổng: 4 loại + viền trắng
+    /// Mồi đạn (bossrule): 
     /// Mồi thường: orangeRed
     /// </remarks>
     private void DrawFood(PaintEventArgs e, float cellSize, float offsetX, float offsetY, SolidBrush poisonFoodBrush, Color[] portalColors)
@@ -180,6 +264,53 @@ public sealed class BoardControl : Panel
 
             switch (food.Type)
             {
+                //Mồi đạn (bossrule)
+                case FoodType.Bullet:
+                    {
+                        float size = cellSize * 0.84f;
+                        float cx = rect.Left + rect.Width / 2f;
+                        float cy = rect.Top + rect.Height / 2f;
+                        var token = new RectangleF(cx - size / 2f, cy - size / 2f, size, size);
+
+                        using var glow = new SolidBrush(Color.FromArgb(90, Color.DeepSkyBlue));
+                        using var gold = new SolidBrush(Color.DarkOrange);
+                        using var navy = new SolidBrush(Color.FromArgb(20, 35, 65));
+                        using var white = new SolidBrush(Color.White);
+                        using var outline = new Pen(Color.LightCyan, Math.Max(1.5f, cellSize * 0.07f));
+
+                        e.Graphics.FillEllipse(glow, token);
+
+                        PointF[] hexagon =
+                        [
+                            new(cx, token.Top),
+                            new(token.Right, token.Top + size * 0.25f),
+                            new(token.Right, token.Top + size * 0.75f),
+                            new(cx, token.Bottom),
+                            new(token.Left, token.Top + size * 0.75f),
+                            new(token.Left, token.Top + size * 0.25f),
+                        ];
+                        e.Graphics.FillPolygon(gold, hexagon);
+                        e.Graphics.DrawPolygon(outline, hexagon);
+
+                        float iconWidth = size * 0.28f;
+                        float iconHeight = size * 0.58f;
+                        float iconTop = cy - iconHeight / 2f;
+                        float iconLeft = cx - iconWidth / 2f;
+
+                        e.Graphics.FillEllipse(navy, cx - size * 0.3f, cy - size * 0.3f, size * 0.6f, size * 0.6f);
+
+                        PointF[] cartridge =
+                        [
+                            new(cx, iconTop),
+                            new(iconLeft + iconWidth, iconTop + iconHeight * 0.25f),
+                            new(iconLeft + iconWidth, iconTop + iconHeight),
+                            new(iconLeft, iconTop + iconHeight),
+                            new(iconLeft, iconTop + iconHeight * 0.25f),
+                        ];
+                        e.Graphics.FillPolygon(white, cartridge);
+                        break;
+                    }
+
                 // Mồi độc: màu xanh đậm thêm dấu X màu xanh nhạt
                 case FoodType.Poison:
                     using (var pen = new Pen(Color.LightGreen, Math.Max(1f, cellSize * 0.08f)))
@@ -363,5 +494,44 @@ public sealed class BoardControl : Panel
                     pathCellSize);
             }
         }
+    }
+
+    /// <summary>
+    /// Vẽ boss (màu tím)
+    /// </summary>
+    /// <remarks>Sử dụng màu đỏ đậm cho enraged.</remarks>
+    /// <param name="e"></param>
+    /// <param name="cellSize"></param>
+    /// <param name="offsetX"></param>
+    /// <param name="offsetY"></param>
+    /// <param name="boss"></param>
+    private void DrawBoss(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Boss boss)
+    {
+        float x = offsetX + boss.Position.X * cellSize;
+        float y = offsetY + boss.Position.Y * cellSize;
+        float inset = cellSize * 0.08f;
+        var body = new RectangleF(
+            x + inset, y + inset,
+            Boss.Size * cellSize - 2 * inset,
+            Boss.Size * cellSize - 2 * inset);
+
+        using var fillBrush = new SolidBrush(boss.IsEnraged ? Color.DarkRed : Color.MediumPurple);
+        using var outlinePen = new Pen(Color.Gold, Math.Max(2f, cellSize * 0.08f));
+        using var whiteBrush = new SolidBrush(Color.White);
+        using var pupilBrush = new SolidBrush(Color.Black);
+
+        e.Graphics.FillEllipse(fillBrush, body);
+        e.Graphics.DrawEllipse(outlinePen, body);
+
+        float eyeWidth = cellSize * 0.38f;
+        float eyeHeight = cellSize * 0.46f;
+        float eyeY = y + cellSize * 0.48f;
+        float leftEyeX = x + cellSize * 0.38f;
+        float rightEyeX = x + cellSize * 1.24f;
+
+        e.Graphics.FillEllipse(whiteBrush, leftEyeX, eyeY, eyeWidth, eyeHeight);
+        e.Graphics.FillEllipse(whiteBrush, rightEyeX, eyeY, eyeWidth, eyeHeight);
+        e.Graphics.FillEllipse(pupilBrush, leftEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
+        e.Graphics.FillEllipse(pupilBrush, rightEyeX + eyeWidth * 0.4f, eyeY + eyeHeight * 0.3f, eyeWidth * 0.35f, eyeHeight * 0.4f);
     }
 }

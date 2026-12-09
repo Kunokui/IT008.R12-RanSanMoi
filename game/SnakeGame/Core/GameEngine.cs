@@ -31,6 +31,13 @@ public partial class GameEngine
     /// <summary>Một rắn vừa ăn mồi.</summary>
     public event EventHandler<FoodEatenEventArgs>? FoodEaten;
 
+    /// <summary>
+    /// Một rắn vừa chết, vì bất kỳ lý do gì (đụng tường, cắn thân, đâm rắn khác, đâm boss, trúng đòn boss…): mọi cách chết
+    /// đều đi qua <see cref="KillSnake"/>. Mỗi rắn chỉ báo một lần. Phát giữa tick, trước <see cref="GameOver"/> nếu
+    /// cái chết làm hết ván; giao diện chỉ nên phát âm thanh, hiệu ứng, không sửa ván trong handler.
+    /// </summary>
+    public event EventHandler<SnakeDiedEventArgs>? SnakeDied;
+
     /// <summary>Ván kết thúc. Sau sự kiện này <see cref="Tick"/> không làm gì nữa.</summary>
     public event EventHandler<GameOverEventArgs>? GameOver;
 
@@ -337,12 +344,21 @@ public partial class GameEngine
         OnScoreChanged(new ScoreChangedEventArgs(snake, snake.Score));
     }
 
-    /// <summary>Cho rắn chết. Rắn chết không di chuyển và không còn là chướng ngại trên bàn.</summary>
+    /// <summary>
+    /// Cho rắn chết rồi phát <see cref="SnakeDied"/>. Rắn chết không di chuyển và không còn là chướng ngại trên bàn.
+    /// Rắn đã chết thì không làm gì (không báo lần hai).
+    /// </summary>
     public void KillSnake(Snake snake)
     {
         ArgumentNullException.ThrowIfNull(snake);
+        if (!snake.IsAlive)
+        {
+            return;
+        }
+
         snake.IsAlive = false;
         RecalculateInterval(); // Hiệu ứng của rắn chết không còn làm nhanh/chậm ván.
+        OnSnakeDied(new SnakeDiedEventArgs(snake));
     }
 
     /// <summary>Kết thúc ván ngay (rule có thể gọi, ví dụ khi thắng boss).</summary>
@@ -360,6 +376,8 @@ public partial class GameEngine
     protected virtual void OnScoreChanged(ScoreChangedEventArgs e) => ScoreChanged?.Invoke(this, e);
 
     protected virtual void OnFoodEaten(FoodEatenEventArgs e) => FoodEaten?.Invoke(this, e);
+
+    protected virtual void OnSnakeDied(SnakeDiedEventArgs e) => SnakeDied?.Invoke(this, e);
 
     protected virtual void OnGameOver(GameOverEventArgs e) => GameOver?.Invoke(this, e);
 
