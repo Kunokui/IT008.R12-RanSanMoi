@@ -166,11 +166,15 @@ namespace SnakeGame.UI
             // Nhắc nhở chọn cỡ Lớn khi chơi chế độ Boss
             if (selectedModes.Contains(GameMode.Boss) && (MapSize)cboMapSize.SelectedIndex != MapSize.Large)
             {
-                var result = MessageBox.Show(
-                    "Chế độ Boss được khuyến nghị chơi ở cỡ bản đồ Lớn. Đổi sang Lớn không?",
+                string current = cboMapSize.Text;
+                var result = RetroMessageBox.Ask(
+                    this,
                     "Khuyến nghị cỡ bản đồ",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Information);
+                    "Đánh boss",
+                    "Chế độ Đánh boss nên chơi ở cỡ bản đồ Lớn:\nboss to, đòn đánh rộng, bàn nhỏ rất khó né.\nĐổi sang cỡ Lớn?",
+                    "Đổi sang Lớn",
+                    "Giữ cỡ " + current,
+                    RetroTheme.Yellow);
 
                 if (result == DialogResult.Yes)
                     cboMapSize.SelectedIndex = (int)MapSize.Large;
