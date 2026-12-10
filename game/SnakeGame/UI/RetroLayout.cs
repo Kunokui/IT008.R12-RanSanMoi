@@ -26,6 +26,12 @@ internal static class RetroLayout
         [typeof(HelpForm)] = new(1072, 576),
     };
 
+    /// <summary>
+    /// Form có bố cục cố định (tính theo cỡ trong Designer): toàn màn hình thì phải phóng cả khối
+    /// (<see cref="RetroFullScreen"/>); các form khác tự giãn theo Dock.
+    /// </summary>
+    public static bool HasFixedLayout(Form form) => DesignSizes.ContainsKey(form.GetType());
+
     /// <summary>Bước 1, trước khi tô: cỡ chữ, chữ hiển thị, control phụ.</summary>
     public static void Prepare(RetroForm form)
     {
@@ -170,7 +176,7 @@ internal static class RetroLayout
         }
 
         var settings = d.R(471, 176, 260, 270);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => settings, Header = "[ CÀI ĐẶT NHANH ]", BlinkDot = true, Color = Color.FromArgb(140, RetroTheme.Green) });
+        form.Boxes.Insert(0, new RetroBox { Bounds = f => f.MapDesign(settings), Header = "[ CÀI ĐẶT NHANH ]", BlinkDot = true, Color = Color.FromArgb(140, RetroTheme.Green) });
         int gy = 224;
         foreach (var (label, combo) in (ReadOnlySpan<(string, string)>)[("lbPlayers", "cboPlayers"), ("lbBotNumber", "cboBotNumber"), ("lbBotLevel", "cboBotLevel")])
         {
@@ -218,7 +224,13 @@ internal static class RetroLayout
             Row("lbFoodCount", "cboFoodCount", 428, 64);
             form.Boxes.Insert(0, new RetroBox
             {
-                Bounds = f => Rectangle.Inflate(new Rectangle(f.ToForm(bar).Left + left, f.ToForm(bar).Top + d.H(9), d.W(gridWidth), d.H(52)), 0, 0),
+                // Khung bám theo thanh; khoảng cách trong thanh nhân Zoom khi toàn màn hình.
+                Bounds = f =>
+                {
+                    Rectangle b = f.ToForm(bar);
+                    int Z(int v) => (int)MathF.Round(v * f.Zoom);
+                    return new Rectangle(b.Left + Z(left), b.Top + Z(d.H(9)), Z(d.W(gridWidth)), Z(d.H(52)));
+                },
                 Color = Color.FromArgb(110, RetroTheme.Green),
             });
         }
@@ -256,7 +268,7 @@ internal static class RetroLayout
             Place(title, d.R(30, 22, 740, 84));
 
         var box = d.R(180, 112, 440, 210);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = ResultColor(form), Glow = true });
+        form.Boxes.Insert(0, new RetroBox { Bounds = f => f.MapDesign(box), Color = ResultColor(form), Glow = true });
 
         if (Find<Label>(form, "lbScore") is { } caption)
         {
@@ -302,7 +314,7 @@ internal static class RetroLayout
             Place(title, d.R(20, 24, 600, 70));
 
         var box = d.R(110, 102, 420, 150);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = ResultColor(form), Glow = true });
+        form.Boxes.Insert(0, new RetroBox { Bounds = f => f.MapDesign(box), Color = ResultColor(form), Glow = true });
 
         void Center(string name, Rectangle r, Color color)
         {
@@ -329,7 +341,7 @@ internal static class RetroLayout
     {
         var d = new Design(form);
         var box = d.R(110, 76, 580, 300);
-        form.Boxes.Insert(0, new RetroBox { Bounds = _ => box, Color = RetroTheme.Red, Glow = true, CornerSquares = true });
+        form.Boxes.Insert(0, new RetroBox { Bounds = f => f.MapDesign(box), Color = RetroTheme.Red, Glow = true, CornerSquares = true });
 
         if (Find<Label>(form, "lbExit") is { } question)
         {
@@ -459,7 +471,7 @@ internal static class RetroLayout
             Dock = DockStyle.Bottom,
             Height = form.Px(34),
             TextAlign = ContentAlignment.BottomCenter,
-            Text = "MŨI TÊN / WASD: DI CHUYỂN      P: TẠM DỪNG      ESC: MENU",
+            Text = "MŨI TÊN / WASD: DI CHUYỂN      P: TẠM DỪNG      F11: TOÀN MÀN HÌNH      ESC: MENU",
             Font = RetroFonts.Create(9.5f, FontStyle.Bold),
             ForeColor = RetroTheme.GreenDark,
             BackColor = Color.Transparent,

@@ -20,11 +20,34 @@ public sealed class BoardControl : Panel
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool ShowPlannedPath { get; set; }
 
+    /// <summary>
+    /// Chữ lớn phủ lên bàn khi ván chưa bắt đầu (ví dụ "NHẤN SPACE ĐỂ BẮT ĐẦU"); null thì không vẽ.
+    /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? StartTitle { get; set; }
+
+    /// <summary>Dòng nhỏ dưới <see cref="StartTitle"/>, ví dụ người chơi nào đã sẵn sàng.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? StartDetail { get; set; }
+
+    /// <summary>Rắn chết nhấp nháy trong bấy nhiêu ms rồi biến mất khỏi bàn.</summary>
+    public const int DeathBlinkMs = 2000;
+
+    // Một nhịp nhấp nháy của rắn chết (ms): nửa nhịp hiện, nửa nhịp mờ.
+    private const int DeathBlinkStepMs = 150;
+
+    // Lúc (Environment.TickCount64) thấy từng rắn chết, theo Id: rắn ở LAN được tạo lại từ snapshot mỗi lần nhận.
+    private readonly Dictionary<int, long> _deathTimes = new();
+
+    // Vẽ lại đều trong lúc còn rắn đang nhấp nháy, kể cả khi ván đã dừng tick.
+    private readonly System.Windows.Forms.Timer _deathTimer = new() { Interval = 50 };
+
     public BoardControl(GameEngine game)
     {
         ArgumentNullException.ThrowIfNull(game);
         _game = game;
         ShowPlannedPath = false;
+        _deathTimer.Tick += (_, _) => Invalidate();
 
         // Bật để không bị nhấp nháy
         DoubleBuffered = true;
@@ -115,6 +138,28 @@ public sealed class BoardControl : Panel
         if (_game.State == GameState.Paused)
         {
             DrawPauseTitle(e);
+        }
+        else if (StartTitle is not null)
+        {
+            DrawStartPrompt(e, StartTitle, StartDetail);
+        }
+    }
+
+    // Màn chờ đầu ván: phủ tối bàn, chữ phát sáng ở giữa, dòng phụ bên dưới.
+    private void DrawStartPrompt(PaintEventArgs e, string title, string? detail)
+    {
+        using var shade = new SolidBrush(Color.FromArgb(150, BoardPalette.Background));
+        e.Graphics.FillRectangle(shade, ClientRectangle);
+
+        Font titleFont = RetroFonts.Get(24, FontStyle.Bold);
+        float titleHeight = titleFont.GetHeight(e.Graphics) * 1.6f;
+        float detailHeight = detail is null ? 0 : RetroFonts.Get(12).GetHeight(e.Graphics) * 1.8f;
+        float top = (ClientSize.Height - titleHeight - detailHeight) / 2f;
+
+        BoardPalette.GlowText(e.Graphics, title, titleFont, new RectangleF(0, top, ClientSize.Width, titleHeight), RetroTheme.Green);
+        if (detail is not null)
+        {
+            BoardPalette.GlowText(e.Graphics, detail, RetroFonts.Get(12), new RectangleF(0, top + titleHeight, ClientSize.Width, detailHeight), RetroTheme.Yellow);
         }
     }
 
@@ -210,20 +255,72 @@ public sealed class BoardControl : Panel
     /// Rắn BÓNG ma vẽ nhạt. (Giảm alpha).
     /// <strong>
     /// Khiên: viền xanh (shieldPen), đọc bằng snake.HasEffect&lt;ShieldEffect&gt;().
-    /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;().
+    /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;(). Bất tử (vừa vỡ khiên): nhấp nháy.
     /// </strong>
     /// </remarks>
+    // Số ms từ lúc bàn thấy rắn chết lần đầu. Còn rắn đang nhấp nháy thì bật timer vẽ lại, hết thì tắt.
+    private long DeathElapsedMs(Snake snake)
+    {
+        long now = Environment.TickCount64;
+        if (!_deathTimes.TryGetValue(snake.Id, out long diedAt))
+        {
+            diedAt = now;
+            _deathTimes[snake.Id] = now;
+        }
+
+        long elapsed = now - diedAt;
+        if (elapsed < DeathBlinkMs)
+            _deathTimer.Start();
+        return elapsed;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _deathTimer.Dispose();
+        base.Dispose(disposing);
+    }
+
     private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, Color[] snakeColors)
-    {        
+    {
+        bool anyBlinking = false;
+        foreach (Snake snake in _game.Snakes)
+        {
+            if (!snake.IsAlive && (!_deathTimes.TryGetValue(snake.Id, out long t) || Environment.TickCount64 - t < DeathBlinkMs))
+                anyBlinking = true;
+        }
+
+        if (!anyBlinking)
+            _deathTimer.Stop();
+
         foreach (Snake snake in _game.Snakes)
         {
             // Màu thân
             Color bodyColor = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
 
-            if (!snake.IsAlive) bodyColor = BoardPalette.Dead;
+            if (!snake.IsAlive)
+            {
+                // Rắn chết: nhấp nháy màu xám trong DeathBlinkMs rồi không vẽ nữa.
+                long elapsed = DeathElapsedMs(snake);
+                if (elapsed >= DeathBlinkMs)
+                    continue;
+
+                bodyColor = BoardPalette.Dead;
+                if ((elapsed / DeathBlinkStepMs) % 2 == 1)
+                    alpha = 40;
+            }
+            else
+            {
+                _deathTimes.Remove(snake.Id);
+            }
+
             if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
+
+            // Bất tử sau khi vỡ khiên: rắn nhấp nháy, mỗi tick đổi giữa rõ và mờ.
+            if (snake.IsAlive && snake.HasEffect<InvincibleEffect>() && _game.TickCount % 2 == 0)
+                alpha = 60;
 
             bool hasShield = snake.HasEffect<ShieldEffect>();
 

@@ -73,13 +73,17 @@ public static class RetroTheme
     /// </summary>
     public static int Px(Control control, float logical) => (int)MathF.Round(logical * ScaleOf(control));
 
-    /// <summary>Tỉ lệ co giãn của form chứa <paramref name="control"/> so với 96 DPI.</summary>
+    /// <summary>
+    /// Tỉ lệ co giãn của form chứa <paramref name="control"/> so với 96 DPI, nhân thêm <see cref="RetroForm.Zoom"/>
+    /// khi form đang toàn màn hình.
+    /// </summary>
     public static float ScaleOf(Control control)
     {
         Form? form = control as Form ?? control.FindForm();
+        float zoom = form is RetroForm retro ? retro.Zoom : 1f;
         if (form is { AutoScaleMode: AutoScaleMode.Font })
-            return form.CurrentAutoScaleDimensions.Height / 20f;
-        return (form ?? control).DeviceDpi / 96f;
+            return form.CurrentAutoScaleDimensions.Height / 20f * zoom;
+        return (form ?? control).DeviceDpi / 96f * zoom;
     }
 
     /// <summary>Viết hoa theo kiểu bản thiết kế (chữ tiếng Việt có dấu viết hoa bình thường).</summary>

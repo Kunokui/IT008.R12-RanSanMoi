@@ -129,6 +129,7 @@ public partial class GameEngine
             nameof(FrozenEffect) => new FrozenEffect(e.DurationTicks),
             nameof(GhostEffect) => new GhostEffect(e.DurationTicks),
             nameof(ShieldEffect) => new ShieldEffect(),
+            nameof(InvincibleEffect) => new InvincibleEffect(e.DurationTicks),
             _ => throw new ArgumentException($"Snapshot có hiệu ứng lạ: {e.Type}.", nameof(e)),
         };
         effect.DurationTicks = e.DurationTicks;

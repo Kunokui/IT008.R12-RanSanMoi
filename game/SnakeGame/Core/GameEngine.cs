@@ -72,6 +72,19 @@ public partial class GameEngine
     public long TickCount { get; private set; }
 
     /// <summary>
+    /// Hoãn hết ván bấy nhiêu ms sau khi điều kiện hết ván xảy ra (rắn cuối cùng chết…): trong lúc đó ván vẫn chạy
+    /// (boss đi, đạn bay, rắn còn sống vẫn đi) để giao diện kịp cho rắn chết nhấp nháy rồi biến mất. Người thắng chốt
+    /// ngay lúc điều kiện xảy ra. Mặc định 0: hết ván ngay. Rule tự gọi <see cref="EndGame"/> (hạ boss) thì không hoãn.
+    /// </summary>
+    public int GameOverDelayMs { get; set; }
+
+    /// <summary>Đang trong thời gian hoãn hết ván (<see cref="GameOverDelayMs"/>): kết quả đã chốt, chờ hết giờ.</summary>
+    public bool IsEnding => _endAtTick is not null;
+
+    private long? _endAtTick;
+    private Snake? _pendingWinner;
+
+    /// <summary>
     /// Khoảng cách hiện tại giữa hai tick (ms). Bắt đầu bằng <see cref="GameSettings.Interval"/> rồi giảm dần khi ăn mồi
     /// (xem <see cref="GameSettings.GetInterval"/>). <c>GameForm</c> gán giá trị này cho <c>Timer.Interval</c> sau mỗi tick.
     /// </summary>
@@ -538,10 +551,21 @@ public partial class GameEngine
         {
             return;
         }
+
+        if (_endAtTick is long endAt)
+        {
+            if (TickCount >= endAt)
+            {
+                EndGame(_pendingWinner);
+            }
+
+            return;
+        }
+
         var alive = _snakes.FindAll(s => s.IsAlive);
         if (alive.Count == 0)
         {
-            EndGame();
+            Finish(null);
         }
         else if (IsCooperative)
         {
@@ -549,18 +573,31 @@ public partial class GameEngine
             // không ai thắng. Thắng chỉ khi rule tự gọi EndGame (hạ được boss).
             if (AllHumansDead())
             {
-                EndGame();
+                Finish(null);
             }
         }
         else if (_snakes.Count > 1 && alive.Count == 1)
         {
-            EndGame(alive[0]);
+            Finish(alive[0]);
         }
         else if (AllHumansDead())
         {
             Snake? winner = alive.OrderByDescending(s => s.Score).FirstOrDefault();
-            EndGame(winner);
+            Finish(winner);
         }
+    }
+
+    // Điều kiện hết ván đã xảy ra: hết ván ngay, hoặc chốt người thắng rồi chờ GameOverDelayMs (ít nhất một tick).
+    private void Finish(Snake? winner)
+    {
+        if (GameOverDelayMs <= 0)
+        {
+            EndGame(winner);
+            return;
+        }
+
+        _pendingWinner = winner;
+        _endAtTick = TickCount + Math.Max(1, (long)Math.Ceiling(GameOverDelayMs / (double)Interval));
     }
 
     private bool AllHumansDead()

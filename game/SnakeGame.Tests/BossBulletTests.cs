@@ -47,7 +47,7 @@ public class BossBulletTests
         game.Start();
 
         Assert.Equal(3, game.Foods.Count(f => !FoodSpawner.IsRuleManaged(f.Type)));
-        Assert.Equal(3, game.Foods.Count(f => f.Type == FoodType.Bullet)); // chọn 3 mồi thì cũng 3 mồi đạn
+        Assert.Equal(2, game.Foods.Count(f => f.Type == FoodType.Bullet)); // chọn 3 mồi thì 2 mồi đạn (nửa, làm tròn lên)
     }
 
     [Fact]

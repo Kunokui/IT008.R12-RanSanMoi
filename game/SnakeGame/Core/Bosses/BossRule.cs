@@ -28,8 +28,8 @@ public enum BossPhase
 /// <para>Giao diện lấy rule này bằng <c>game.Rules.OfType&lt;BossRule&gt;().FirstOrDefault()</c>; không có thì ván
 /// không phải chế độ boss. Đọc <see cref="Boss"/>, <see cref="WarningCells"/>, <see cref="DangerCells"/> để vẽ,
 /// nghe <see cref="AttackWarning"/>, <see cref="BossDamaged"/>… để phát âm thanh.</para>
-/// <para><b>Mồi đạn:</b> trên bàn luôn có <see cref="BulletFoodCount"/> mồi đạn (<see cref="FoodType.Bullet"/>, không đè
-/// lên boss; mặc định bằng số mồi người chơi chọn, ít nhất 1). Rắn ăn vào
+/// <para><b>Mồi đạn:</b> trên bàn luôn có <see cref="BulletFoodTarget"/> mồi đạn (<see cref="FoodType.Bullet"/>, không đè
+/// lên boss; mặc định nửa số mồi người chơi chọn, từ 1 tới <see cref="MaxBulletFood"/>). Rắn ăn vào
 /// thì dài thêm 1 đốt, +1 điểm như mồi thường, và đầu rắn tự bắn một viên đạn (<see cref="Bullets"/>) theo hướng
 /// đang đi, không cần phím riêng nên bot cũng chơi được. Đạn tự bay về phía boss nên viên nào cũng trúng.</para>
 /// <para><b>Di chuyển:</b> boss đi chéo, mỗi <see cref="MoveSeconds"/> giây một ô; sắp đụng cạnh bàn, tường hay thân
@@ -76,8 +76,11 @@ public sealed class BossRule : IGameRule
     /// <summary>Mọi rắn cùng đánh boss: rắn chết thì đồng đội chơi tiếp, không phân thắng thua giữa các rắn.</summary>
     public bool IsCooperative => true;
 
-    /// <summary>Máu của boss lúc đầu ván. Mặc định 20 (10 thì trận quá ngắn, xem bài 7 trong ghi chú báo cáo).</summary>
-    public int MaxHealth { get; init; } = 20;
+    /// <summary>
+    /// Máu của boss lúc đầu ván. Mặc định 50: 10 thì trận quá ngắn (bài 7 trong ghi chú báo cáo); 20, 30 vẫn hết nhanh
+    /// khi đạn mạnh lên theo độ dài rắn (<see cref="DamageFor"/>).
+    /// </summary>
+    public int MaxHealth { get; init; } = 50;
 
     /// <summary>Thời gian chờ trước đòn đầu tiên. Mặc định 3 giây.</summary>
     public double StartDelaySeconds { get; init; } = 3;
@@ -92,13 +95,42 @@ public sealed class BossRule : IGameRule
     public int BulletSpeed { get; init; } = 2;
 
     /// <summary>
-    /// Số mồi đạn luôn có trên bàn. Mặc định <c>null</c>: bằng <see cref="GameSettings.FoodCount"/> (số mồi người chơi
-    /// chọn ở màn chọn chế độ), ít nhất 1. Chọn nhiều mồi thì cũng nhiều mồi đạn, bắn boss nhanh hơn.
+    /// Số mồi đạn luôn có trên bàn, ghi đè cách tính mặc định. Mặc định <c>null</c>: xem <see cref="BulletFoodTarget"/>.
     /// </summary>
     public int? BulletFoodCount { get; init; }
 
-    /// <summary>Số máu boss mất khi trúng một viên đạn. Mặc định 1.</summary>
+    /// <summary>
+    /// Số mồi đạn nhiều nhất khi tính theo số mồi đã chọn. Mặc định 3: chọn 10 mồi không thành 10 mồi đạn phủ kín bàn
+    /// (đạn giờ còn mạnh lên theo độ dài rắn, nhiều mồi đạn quá thì boss chết quá nhanh).
+    /// </summary>
+    public int MaxBulletFood { get; init; } = 3;
+
+    /// <summary>
+    /// Số mồi đạn trên bàn của ván này: <see cref="BulletFoodCount"/> nếu có, không thì nửa số mồi đã chọn (làm tròn lên),
+    /// ít nhất 1, nhiều nhất <see cref="MaxBulletFood"/>. Chọn 1, 3, 5, 7, 10 mồi thì có 1, 2, 3, 3, 3 mồi đạn.
+    /// </summary>
+    public int BulletFoodTarget(GameSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return BulletFoodCount ?? Math.Clamp((settings.FoodCount + 1) / 2, 1, Math.Max(1, MaxBulletFood));
+    }
+
+    /// <summary>Sát thương gốc của một viên đạn, nhân với bậc độ dài (<see cref="DamageFor"/>). Mặc định 1.</summary>
     public int BulletDamage { get; init; } = 1;
+
+    /// <summary>
+    /// Cứ mỗi bấy nhiêu đốt rắn thì đạn mạnh thêm một bậc. Mặc định 3: rắn dài 3–5 bắn 1 sát thương, 6–8 bắn 2,
+    /// 9–11 bắn 3… Rắn càng dài càng khó né đòn, nên bù lại bằng đạn mạnh hơn. 0 thì đạn luôn bằng <see cref="BulletDamage"/>.
+    /// </summary>
+    public int LengthPerDamage { get; init; } = 3;
+
+    /// <summary>Sát thương của viên đạn <paramref name="snake"/> bắn ra lúc này: <c>BulletDamage × max(1, độ dài / LengthPerDamage)</c>.</summary>
+    public int DamageFor(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        int level = LengthPerDamage > 0 ? Math.Max(1, snake.Length / LengthPerDamage) : 1;
+        return BulletDamage * level;
+    }
 
     /// <summary>Mỗi bao nhiêu giây boss đi một ô (chéo). Mặc định 0,4 giây; 0 thì boss đứng yên.</summary>
     public double MoveSeconds { get; init; } = 0.4;
@@ -198,7 +230,7 @@ public sealed class BossRule : IGameRule
         }
 
         // Đạn ra từ đầu rắn (ô vừa ăn mồi); cuối tick này đã bay BulletSpeed ô, nên luôn đi trước đầu rắn.
-        var bullet = new Bullet(snake.Head, snake.Direction, snake);
+        var bullet = new Bullet(snake.Head, snake.Direction, snake) { Damage = DamageFor(snake) };
         _bullets.Add(bullet);
         BulletFired?.Invoke(this, new BulletFiredEventArgs(bullet));
     }
@@ -364,7 +396,7 @@ public sealed class BossRule : IGameRule
                 if (Boss!.Contains(bullet.Position))
                 {
                     _bullets.Remove(bullet);
-                    DamageBoss(game, BulletDamage, bullet.Owner);
+                    DamageBoss(game, bullet.Damage, bullet.Owner);
                     break;
                 }
 
@@ -398,7 +430,8 @@ public sealed class BossRule : IGameRule
         return dy > 0 ? Direction.Down : Direction.Up;
     }
 
-    // Rắn còn sống có đầu trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn.
+    // Rắn còn sống có đầu trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn;
+    // đang bất tử (vừa vỡ khiên) thì không sao.
     private void HitSnakesInDanger(GameEngine game)
     {
         if (_dangerCells.Count == 0)
@@ -408,7 +441,8 @@ public sealed class BossRule : IGameRule
 
         foreach (var snake in game.Snakes.Where(s => s.IsAlive).ToList())
         {
-            if (_shieldedThisAttack.Contains(snake) || !_dangerCells.Contains(snake.Head))
+            if (_shieldedThisAttack.Contains(snake) || !_dangerCells.Contains(snake.Head)
+                || snake.Effects.OfType<InvincibleEffect>().Any())
             {
                 continue;
             }
@@ -416,7 +450,7 @@ public sealed class BossRule : IGameRule
             var shield = snake.Effects.OfType<ShieldEffect>().FirstOrDefault();
             if (shield is not null)
             {
-                game.RemoveEffect(snake, shield);
+                ShieldEffect.Break(game, snake, shield);
                 _shieldedThisAttack.Add(snake);
             }
             else
@@ -431,7 +465,7 @@ public sealed class BossRule : IGameRule
     // Trên bàn luôn đủ số mồi đạn, không đè lên boss. Bàn kín hết thì thôi.
     private void EnsureBulletFood(GameEngine game)
     {
-        int target = BulletFoodCount ?? Math.Max(1, game.Settings.FoodCount);
+        int target = BulletFoodTarget(game.Settings);
         int missing = target - game.Foods.Count(f => f.Type == FoodType.Bullet);
         if (missing <= 0)
         {
