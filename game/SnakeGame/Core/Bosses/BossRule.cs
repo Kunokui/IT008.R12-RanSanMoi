@@ -28,7 +28,8 @@ public enum BossPhase
 /// <para>Giao diện lấy rule này bằng <c>game.Rules.OfType&lt;BossRule&gt;().FirstOrDefault()</c>; không có thì ván
 /// không phải chế độ boss. Đọc <see cref="Boss"/>, <see cref="WarningCells"/>, <see cref="DangerCells"/> để vẽ,
 /// nghe <see cref="AttackWarning"/>, <see cref="BossDamaged"/>… để phát âm thanh.</para>
-/// <para><b>Mồi đạn:</b> trên bàn luôn có một mồi đạn (<see cref="FoodType.Bullet"/>, không đè lên boss). Rắn ăn vào
+/// <para><b>Mồi đạn:</b> trên bàn luôn có <see cref="BulletFoodCount"/> mồi đạn (<see cref="FoodType.Bullet"/>, không đè
+/// lên boss; mặc định bằng số mồi người chơi chọn, ít nhất 1). Rắn ăn vào
 /// thì dài thêm 1 đốt, +1 điểm như mồi thường, và đầu rắn tự bắn một viên đạn (<see cref="Bullets"/>) theo hướng
 /// đang đi, không cần phím riêng nên bot cũng chơi được. Đạn tự bay về phía boss nên viên nào cũng trúng.</para>
 /// <para><b>Di chuyển:</b> boss đi chéo, mỗi <see cref="MoveSeconds"/> giây một ô; sắp đụng cạnh bàn, tường hay thân
@@ -89,6 +90,12 @@ public sealed class BossRule : IGameRule
 
     /// <summary>Số ô đạn bay mỗi tick. Mặc định 2, nhanh hơn rắn nên rắn không đuổi kịp đạn của mình.</summary>
     public int BulletSpeed { get; init; } = 2;
+
+    /// <summary>
+    /// Số mồi đạn luôn có trên bàn. Mặc định <c>null</c>: bằng <see cref="GameSettings.FoodCount"/> (số mồi người chơi
+    /// chọn ở màn chọn chế độ), ít nhất 1. Chọn nhiều mồi thì cũng nhiều mồi đạn, bắn boss nhanh hơn.
+    /// </summary>
+    public int? BulletFoodCount { get; init; }
 
     /// <summary>Số máu boss mất khi trúng một viên đạn. Mặc định 1.</summary>
     public int BulletDamage { get; init; } = 1;
@@ -421,18 +428,22 @@ public sealed class BossRule : IGameRule
         }
     }
 
-    // Trên bàn luôn có một mồi đạn, không đè lên boss. Bàn kín hết thì thôi.
+    // Trên bàn luôn đủ số mồi đạn, không đè lên boss. Bàn kín hết thì thôi.
     private void EnsureBulletFood(GameEngine game)
     {
-        if (game.Foods.Any(f => f.Type == FoodType.Bullet))
+        int target = BulletFoodCount ?? Math.Max(1, game.Settings.FoodCount);
+        int missing = target - game.Foods.Count(f => f.Type == FoodType.Bullet);
+        if (missing <= 0)
         {
             return;
         }
 
         var cells = FoodSpawner.GetEmptyCells(game);
-        if (cells.Count > 0)
+        for (int i = 0; i < missing && cells.Count > 0; i++)
         {
-            game.Foods.Add(CreateBulletFood(cells[game.Random.Next(cells.Count)]));
+            int k = game.Random.Next(cells.Count);
+            game.Foods.Add(CreateBulletFood(cells[k]));
+            cells.RemoveAt(k);
         }
     }
 

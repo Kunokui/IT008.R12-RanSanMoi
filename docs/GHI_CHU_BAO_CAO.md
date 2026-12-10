@@ -438,6 +438,15 @@ Boss là chế độ thứ 7, làm thành **một `IGameRule`**. Bài này nói 
 - So với nổi giận lần trước (máu 10): bot biết né từ 88–90% xuống còn khoảng một nửa; bot không né gần như không bao giờ thắng.
 - Sàn 6 tick: thử trước khi có sàn, ván Chậm chỉ thắng 12% vì 0,8 giây chỉ đủ 4 bước. Có sàn thì tỉ lệ chết mỗi đòn ở ván Chậm (3,3%) ngang ván Thường (3,1%); ván Chậm vẫn khó hơn chỉ vì trận dài hơn (rắn chậm thì ăn mồi đạn chậm, phải sống qua nhiều đòn hơn).
 - Bot đi đường tối ưu, không bao giờ bấm nhầm, nên người chơi thật sẽ thấy khó hơn các số này.
+- **Số mồi chọn ở màn chọn chế độ cũng là số mồi đạn** (`BossRule.BulletFoodCount`, mặc định theo `GameSettings.FoodCount`, ít nhất 1). Nhiều mồi đạn thì bắn boss nhanh hơn, trận ngắn hơn, nên số mồi thành nút chỉnh độ khó cho chế độ boss. Cỡ Lớn, tốc độ Thường, 200 ván:
+
+| Số mồi | Biết né (0,6 giây): thắng | Không né: thắng | Thời gian hạ boss (biết né) |
+|---|---|---|---|
+| 1 | 47% | 0% | 66 giây |
+| 3 | 60% | 2% | 42 giây |
+| 5 | 74% | 6% | 31 giây |
+| 7 | 71% | 11% | 26 giây |
+| 10 | 78% | 12% | 23 giây |
 - Còn thiếu: chơi tay 10 ván trước khi quay video để xác nhận cảm giác. Mô phỏng chỉ đo được độ nguy hiểm và độ công bằng của đòn, không đo được người chơi bị rối khi vừa né vừa săn mồi.
 
 - **Bằng chứng:** `BossRuleTests` (máy trạng thái, đổi giây ra tick), `BossDamageTests` (đầu trong ô đỏ thì chết, khiên che một đòn), `BossAttackTests` (đòn công bằng, Rơi đá nhắm trước và dừng ở mép bàn, nổi giận thì đòn to hơn, chặn trước mặt, tối đa 1/3 bàn), `BossEnrageTests` (nổi giận: nghỉ chia 2, đi nhanh đúng 1,7 lần cả ở ván 150 ms), `BossCoopTests` (một người chết đồng đội chơi tiếp, cả đội chết thì không ai thắng, hạ boss thì người bắn thắng, bot không được tính thắng), `BossMoveTests` (bật tường, không đè rắn, 4 seed), `BossBulletTests` (đạn tự bay, bay qua tường), `BossObstacleTests` (đâm boss thì chết, khiên đỡ, bóng ma không xuyên, mồi và tường không sinh vào ô boss), `BossEnrageTests` (đúng nửa máu chưa nổi giận, số tick ngắn lại), `BossSnapshotTests` (máy khách dựng lại boss, đạn, ô); ghép thử 52 cách trộn (mục 4) kiểm thêm rắn, tường, mồi không bao giờ nằm trong boss.
@@ -671,3 +680,4 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 9/12/2026 | Chỉnh độ khó boss (#53): chương trình mô phỏng ván boss bằng bot (200 ván mỗi cấu hình); Rơi đá nhắm trước `Lead` = 0,7; các thông số khác giữ nguyên, có số liệu | Bài 7 hàng 7 và bảng mô phỏng; mục 8 câu chọn thông số |
 | 9/12/2026 | Boss nổi giận mạnh hơn: đi nhanh 1,7 lần (cộng dồn thời gian), nghỉ chia 2, Rơi đá 5 khối 3 × 3 có khối chặn trước mặt, Quét hai hàng và đường cắt trước mặt; đòn nổi giận tối đa 1/3 bàn; mô phỏng phản xạ bằng "mắt chậm" | Bài 7 hàng 5 và bảng nổi giận; mục 8 hai câu boss |
 | 9/12/2026 | Boss máu 20, nghỉ 1,5 giây; nổi giận nghỉ 0,6 giây, báo trước 0,8 giây với sàn 6 tick (`MinWarningTicks`). Màn chọn chế độ thêm ô **Số mồi** 1/3/5/7/10 (`GameSettings.AllowedFoodCounts`, ô chọn tạo bằng code trong `ModeSelectForm.cs`) | Bài 7 hàng 5, bảng máu 20; mục 8 hai câu boss |
+| 10/12/2026 | Số mồi đạn theo số mồi đã chọn (`BossRule.BulletFoodCount`): chọn 10 mồi thì có 10 mồi đạn; mô phỏng cho thấy số mồi thành nút chỉnh độ khó của chế độ boss | Bài 7, bảng số mồi |

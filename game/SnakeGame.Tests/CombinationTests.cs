@@ -127,7 +127,8 @@ public class CombinationTests
         var boss = game.Rules.OfType<BossRule>().FirstOrDefault();
         if (boss?.Boss is { IsDefeated: false } b)
         {
-            Assert.True(game.Foods.Count(f => f.Type == FoodType.Bullet) <= 1, $"{where}: hơn một mồi đạn");
+            int maxBullets = Math.Max(1, game.Settings.FoodCount); // số mồi đạn theo số mồi đã chọn
+            Assert.True(game.Foods.Count(f => f.Type == FoodType.Bullet) <= maxBullets, $"{where}: hơn {maxBullets} mồi đạn");
             Assert.False(game.Foods.Any(f => f.Type == FoodType.Bullet && b.Contains(f.Position)), $"{where}: mồi đạn nằm trên boss");
             Assert.True(boss.Bullets.All(x => grid.Contains(x.Position) && !b.Contains(x.Position)), $"{where}: đạn ngoài bàn hoặc trong boss");
             Assert.False(game.Snakes.Any(s => s.IsAlive && s.Body.Any(b.Contains)), $"{where}: rắn nằm trong boss");
