@@ -19,8 +19,11 @@ namespace SnakeGame.UI
         private readonly BoardControl _board;
         private readonly System.Windows.Forms.Timer _timer;
 
-        // Hết ván thì dừng một lúc cho người chơi thấy rắn chết (màu xám) rồi mới đóng form để hiện màn kết quả.
-        private const int GameOverDelayMs = 2000;
+        // Rắn cuối cùng chết thì ván vẫn chạy thêm BoardControl.DeathBlinkMs (rắn chết nhấp nháy rồi biến mất, xem
+        // GameEngine.GameOverDelayMs), hết ván thì chờ thêm chút cho thấy bàn trống rồi mới hiện màn kết quả.
+        // Hạ được boss thì hết ván ngay, nên dừng lâu hơn cho thấy boss đổ.
+        private const int GameOverDelayMs = 500;
+        private const int BossDefeatedDelayMs = 2000;
         private System.Windows.Forms.Timer? _closeTimer;
 
         // Người chơi thắng ván vừa xong: hạ được boss, hoặc rắn thắng là rắn người điều khiển.
@@ -51,7 +54,7 @@ namespace SnakeGame.UI
             ArgumentNullException.ThrowIfNull(settings);
             InitializeComponent();
 
-            _engine = new GameEngine(settings, new Random());
+            _engine = new GameEngine(settings, new Random()) { GameOverDelayMs = BoardControl.DeathBlinkMs };
             _engine.SnakeDied += OnSnakeDied;
             _engine.FoodEaten += OnFoodEaten;
             _engine.GameOver += OnGameOver;
@@ -483,7 +486,7 @@ namespace SnakeGame.UI
             UpdateScoreDisplay();
             _board.Invalidate();
 
-            _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
+            _closeTimer = new System.Windows.Forms.Timer { Interval = BossDefeated ? BossDefeatedDelayMs : GameOverDelayMs };
             _closeTimer.Tick += (_, _) => CloseWithResult();
             _closeTimer.Start();
         }

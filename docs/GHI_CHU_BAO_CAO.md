@@ -597,6 +597,7 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 
 **Cấu trúc**
 - *Vì sao rắn không chạy ngay khi mở ván?* → Đầu ván `GameForm` gọi `_engine.Start()` để sinh mồi và boss nhưng chưa bật timer; chờ mọi người chơi bàn phím bấm phím của mình (một người thì Space cũng được) rồi mới `_timer.Start()`. Engine không cần biết gì: chưa tick thì bàn đứng yên.
+- *Rắn chết rồi sao ván không dừng ngay?* → Engine có `GameOverDelayMs`: điều kiện hết ván xảy ra thì chốt người thắng, ván chạy thêm 2 giây rồi mới phát `GameOver`, để bàn chơi kịp cho rắn chết nhấp nháy rồi biến mất. Mặc định 0 nên test và LAN không đổi; chỉ `GameForm` bật 2000 ms.
 - *Khiên vỡ rồi mà người chơi vẫn đâm tường thì sao?* → Khiên vỡ thì gắn `InvincibleEffect` 2 giây; hiệu ứng này cũng trả `true` ở `OnCollision` (chuỗi trách nhiệm, bài 2) nên rắn đứng yên thay vì chết, và `BossRule` bỏ qua rắn đang bất tử. Hết 2 giây mà vẫn đâm thì chết.
 - *Sát thương đạn tính thế nào?* → `BulletDamage × max(1, độ dài / 3)`, tính **lúc bắn** và lưu trong viên đạn, nên rắn ăn thêm trong lúc đạn bay không đổi sát thương viên đó.
 - *Vì sao tách Core khỏi giao diện?* → Test được không cần form; AI/LAN dùng lại engine; 4 người làm song song.
@@ -690,3 +691,4 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 10/12/2026 | Đầu ván chờ sẵn sàng: bàn chơi, mồi, boss hiện sẵn nhưng chưa chạy; một người nhấn Space hoặc phím di chuyển, hai người chung máy mỗi người nhấn phím di chuyển của mình, bàn hiện "SẴN SÀNG 1/2", đủ 2/2 mới chạy. Xem bot thì chạy luôn. LAN giữ nút Sẵn sàng ở sảnh và đếm ngược 3 giây như cũ | Mục giao diện, câu hỏi vấn đáp |
 | 10/12/2026 | Khiên vỡ (đâm tường, thân, boss, trúng đòn boss) thì rắn được `InvincibleEffect` 2 giây, vẽ nhấp nháy: tránh cảnh khiên vừa vỡ mà tick sau vẫn đâm tiếp và chết | Bảng hiệu ứng mồi |
 | 10/12/2026 | Sát thương đạn theo độ dài rắn: cứ 3 đốt thêm 1 (dài 3–5 bắn 1, 6–8 bắn 2, 9–11 bắn 3…), tính lúc bắn (`BossRule.DamageFor`, `LengthPerDamage`) | Bài 7 |
+| 10/12/2026 | Rắn chết không làm bàn đứng hình nữa: rắn chết nhấp nháy xám 2 giây rồi biến mất (`BoardControl.DeathBlinkMs`); rắn cuối chết thì ván vẫn chạy thêm 2 giây (`GameEngine.GameOverDelayMs`, người thắng chốt ngay lúc đó) rồi mới hiện màn kết quả. Hai người: một rắn chết thì rắn đó nhấp nháy rồi biến mất, người kia chơi tiếp | Câu hỏi vấn đáp |

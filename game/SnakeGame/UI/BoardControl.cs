@@ -30,11 +30,24 @@ public sealed class BoardControl : Panel
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? StartDetail { get; set; }
 
+    /// <summary>Rắn chết nhấp nháy trong bấy nhiêu ms rồi biến mất khỏi bàn.</summary>
+    public const int DeathBlinkMs = 2000;
+
+    // Một nhịp nhấp nháy của rắn chết (ms): nửa nhịp hiện, nửa nhịp mờ.
+    private const int DeathBlinkStepMs = 150;
+
+    // Lúc (Environment.TickCount64) thấy từng rắn chết, theo Id: rắn ở LAN được tạo lại từ snapshot mỗi lần nhận.
+    private readonly Dictionary<int, long> _deathTimes = new();
+
+    // Vẽ lại đều trong lúc còn rắn đang nhấp nháy, kể cả khi ván đã dừng tick.
+    private readonly System.Windows.Forms.Timer _deathTimer = new() { Interval = 50 };
+
     public BoardControl(GameEngine game)
     {
         ArgumentNullException.ThrowIfNull(game);
         _game = game;
         ShowPlannedPath = false;
+        _deathTimer.Tick += (_, _) => Invalidate();
 
         // Bật để không bị nhấp nháy
         DoubleBuffered = true;
@@ -245,15 +258,63 @@ public sealed class BoardControl : Panel
     /// Bóng ma: snake.HasEffect&lt;GhostEffect&gt;(). Bất tử (vừa vỡ khiên): nhấp nháy.
     /// </strong>
     /// </remarks>
+    // Số ms từ lúc bàn thấy rắn chết lần đầu. Còn rắn đang nhấp nháy thì bật timer vẽ lại, hết thì tắt.
+    private long DeathElapsedMs(Snake snake)
+    {
+        long now = Environment.TickCount64;
+        if (!_deathTimes.TryGetValue(snake.Id, out long diedAt))
+        {
+            diedAt = now;
+            _deathTimes[snake.Id] = now;
+        }
+
+        long elapsed = now - diedAt;
+        if (elapsed < DeathBlinkMs)
+            _deathTimer.Start();
+        return elapsed;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _deathTimer.Dispose();
+        base.Dispose(disposing);
+    }
+
     private void DrawSnake(PaintEventArgs e, float cellSize, float offsetX, float offsetY, Pen shieldPen, Color[] snakeColors)
-    {        
+    {
+        bool anyBlinking = false;
+        foreach (Snake snake in _game.Snakes)
+        {
+            if (!snake.IsAlive && (!_deathTimes.TryGetValue(snake.Id, out long t) || Environment.TickCount64 - t < DeathBlinkMs))
+                anyBlinking = true;
+        }
+
+        if (!anyBlinking)
+            _deathTimer.Stop();
+
         foreach (Snake snake in _game.Snakes)
         {
             // Màu thân
             Color bodyColor = snakeColors[snake.Id % snakeColors.Length];
             int alpha = 255;
 
-            if (!snake.IsAlive) bodyColor = BoardPalette.Dead;
+            if (!snake.IsAlive)
+            {
+                // Rắn chết: nhấp nháy màu xám trong DeathBlinkMs rồi không vẽ nữa.
+                long elapsed = DeathElapsedMs(snake);
+                if (elapsed >= DeathBlinkMs)
+                    continue;
+
+                bodyColor = BoardPalette.Dead;
+                if ((elapsed / DeathBlinkStepMs) % 2 == 1)
+                    alpha = 40;
+            }
+            else
+            {
+                _deathTimes.Remove(snake.Id);
+            }
+
             if (snake.HasEffect<GhostEffect>())
                 alpha = 100;
 
