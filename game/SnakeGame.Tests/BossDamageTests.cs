@@ -193,4 +193,59 @@ public class BossDamageTests
         Assert.Equal(GameState.Playing, game.State);
         Assert.Null(over);
     }
+
+    [Fact]
+    public void Khien_VoViDonBoss_ThiDuocBatTu()
+    {
+        var (game, _, snake) = Create(1, Row(0, 100), width: 100);
+        game.AddEffect(snake, new ShieldEffect());
+
+        TickUntil(game, AttackTick);
+
+        Assert.True(snake.HasEffect<InvincibleEffect>());
+    }
+
+    [Fact]
+    public void BatTu_DauTrongODo_KhongChet_KhongBaoTrungDon()
+    {
+        var (game, rule, snake) = Create(1, Row(0, 100), width: 100);
+        game.AddEffect(snake, new InvincibleEffect(1000));
+        int hits = 0;
+        rule.SnakeHit += (_, _) => hits++;
+
+        TickUntil(game, EndAttackTick);
+
+        Assert.True(snake.IsAlive);
+        Assert.Equal(0, hits);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(3, 1)]
+    [InlineData(5, 1)]
+    [InlineData(6, 2)]
+    [InlineData(8, 2)]
+    [InlineData(9, 3)]
+    [InlineData(15, 5)]
+    public void SatThuongDan_MoiBaDotThemMot(int length, int damage)
+    {
+        var rule = new BossRule();
+        var body = Enumerable.Range(0, length).Select(i => new Point(length - i, 0)).ToArray();
+
+        Assert.Equal(damage, rule.DamageFor(new Snake(0, body, Direction.Right)));
+        Assert.Equal(1, new BossRule { LengthPerDamage = 0 }.DamageFor(new Snake(0, body, Direction.Right)));
+    }
+
+    [Fact]
+    public void AnMoiDan_RanDai6_DanTru2Mau()
+    {
+        var (game, rule, snake) = Create(6, Row(9));
+        var bullet = Assert.Single(game.Foods, f => f.Type == FoodType.Bullet);
+        bullet.Position = snake.Head.Move(Direction.Right);
+        int before = rule.Boss!.Health;
+
+        game.Tick(10); // đạn tự bay tới boss
+
+        Assert.Equal(before - 2, rule.Boss.Health);
+    }
 }

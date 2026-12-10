@@ -22,6 +22,9 @@ public sealed class Bullet
 
     /// <summary>Rắn đã bắn viên này (được tính là người hạ boss nếu đây là viên cuối).</summary>
     public Snake? Owner { get; }
+
+    /// <summary>Số máu boss mất khi trúng viên này, tính lúc bắn theo độ dài rắn (<see cref="BossRule.DamageFor"/>).</summary>
+    public int Damage { get; init; } = 1;
 }
 
 /// <summary>Dữ liệu của sự kiện <see cref="BossRule.BulletFired"/>.</summary>

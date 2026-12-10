@@ -40,6 +40,12 @@ namespace SnakeGame.UI
         private readonly double[] _speedLevels = { 0.5, 1.0, 2.0, 4.0, 8.0, 16.0 };
         private int _speedLevelIndex = 1;
 
+        // Đầu ván chờ người chơi sẵn sàng rồi mới chạy, để không bị bất ngờ ngay tick đầu.
+        // Người chơi bàn phím nhấn phím di chuyển của mình (một người thì Space cũng được); đủ hết thì ván bắt đầu.
+        // Xem bot chơi thì không chờ.
+        private readonly HashSet<PlayerKind> _readyPlayers = new();
+        private bool _waitingToStart;
+
         public GameForm(GameSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
@@ -81,6 +87,9 @@ namespace SnakeGame.UI
                 _isWatchMode = _controllers.Count == 0;
             }
 
+            // Sinh mồi, boss… ngay từ đầu để lúc chờ sẵn sàng người chơi đã thấy bàn chơi.
+            _engine.Start();
+
             _board = new BoardControl(_engine);
             Controls.Add(_board);
 
@@ -109,7 +118,11 @@ namespace SnakeGame.UI
             };
             ApplyTimerInterval();
             _timer.Tick += OnTimerTick;
-            _timer.Start();
+            _waitingToStart = !_isWatchMode;
+            if (_waitingToStart)
+                UpdateStartPrompt();
+            else
+                _timer.Start();
 
             // Dùng TableLayoutPanel chứa FlowLayoutPanel để căn giữa BossHP
             if (_bossRule != null )
@@ -162,6 +175,9 @@ namespace SnakeGame.UI
                 bossHud.Controls.Add(bossFlowPanel, 1, 0);
 
                 Controls.Add(bossHud);
+
+                // Boss đã có từ _engine.Start(): hiện đủ máu ngay lúc chờ sẵn sàng.
+                UpdateScoreDisplay();
             }
         }
 
@@ -232,6 +248,11 @@ namespace SnakeGame.UI
                     CloseWithResult();
                 }
 
+                return true;
+            }
+
+            if (_waitingToStart && HandleStartKey(keyData & Keys.KeyCode))
+            {
                 return true;
             }
 
@@ -321,6 +342,69 @@ namespace SnakeGame.UI
                 return true;
 
             return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        /// <summary>
+        /// Phím bấm lúc đang chờ bắt đầu. Phím di chuyển đánh dấu người chơi đó sẵn sàng rồi đi tiếp xuống xử lí bình
+        /// thường (để hướng vừa bấm thành hướng đi đầu tiên). Trả về true nếu phím đã được xử lí xong ở đây.
+        /// </summary>
+        private bool HandleStartKey(Keys key)
+        {
+            PlayerKind? owner = key switch
+            {
+                Keys.Up or Keys.Down or Keys.Left or Keys.Right => PlayerKind.Arrows,
+                Keys.W or Keys.A or Keys.S or Keys.D => PlayerKind.Wasd,
+                _ => null,
+            };
+
+            if (key == Keys.Space && _controllers.Count == 1)
+            {
+                _readyPlayers.UnionWith(_controllers.Keys);
+            }
+            else if (owner is PlayerKind kind && _controllers.ContainsKey(kind))
+            {
+                _readyPlayers.Add(kind);
+            }
+            else if (owner is not null && _controllers.Count == 1)
+            {
+                // Một người chơi mà bấm nhầm bộ phím kia: vẫn tính là sẵn sàng.
+                _readyPlayers.UnionWith(_controllers.Keys);
+            }
+            else
+            {
+                // Chưa bắt đầu thì chưa tạm dừng được; các phím khác (M, V, Esc) vẫn chạy như thường.
+                return key == Keys.P || key == Keys.Space;
+            }
+
+            if (_readyPlayers.Count >= _controllers.Count)
+            {
+                _waitingToStart = false;
+                _board.StartTitle = null;
+                _board.StartDetail = null;
+                _timer.Start();
+            }
+            else
+            {
+                UpdateStartPrompt();
+            }
+
+            _board.Invalidate();
+            return false;
+        }
+
+        // Chữ trên bàn lúc chờ: một người thì "Nhấn Space", nhiều người thì đếm số người đã sẵn sàng.
+        private void UpdateStartPrompt()
+        {
+            if (_controllers.Count <= 1)
+            {
+                _board.StartTitle = "NHẤN SPACE ĐỂ BẮT ĐẦU";
+                _board.StartDetail = "hoặc nhấn phím di chuyển";
+                return;
+            }
+
+            _board.StartTitle = $"SẴN SÀNG {_readyPlayers.Count}/{_controllers.Count}";
+            _board.StartDetail = string.Join("   ", _controllers.Keys.Select(kind =>
+                (kind == PlayerKind.Wasd ? "WASD" : "Mũi tên") + (_readyPlayers.Contains(kind) ? ": sẵn sàng" : ": nhấn phím di chuyển")));
         }
 
         private void OnScoreChanged(object? sender, ScoreChangedEventArgs e)

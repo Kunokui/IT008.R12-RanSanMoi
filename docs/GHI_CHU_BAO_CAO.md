@@ -142,7 +142,7 @@ flowchart TB
 | `IController` | Ai điều khiển rắn | `KeyboardController` (mũi tên, WASD), `AiController` (bot), `NetworkController` (người ở máy khách LAN) |
 | `IBotStrategy` | Cách bot chọn hướng (mẫu Strategy) | `GreedyBot`, `BfsBot`, `HamiltonBot` |
 | `IFoodEffect` | Tác dụng khi ăn mồi đặc biệt | `GrantEffect` (gắn một hiệu ứng: Tia chớp, Khiên, Bóng ma), `IceFoodEffect`. Mồi Vàng chỉ là dữ liệu (điểm, thời gian tồn tại), không cần lớp |
-| `TimedEffect` (lớp trừu tượng) | Hiệu ứng có thời hạn gắn trên rắn | Tia chớp, Băng, Đóng băng, Khiên, Bóng ma |
+| `TimedEffect` (lớp trừu tượng) | Hiệu ứng có thời hạn gắn trên rắn | Tia chớp, Băng, Đóng băng, Khiên, Bóng ma, Bất tử |
 | `IBossAttack` | Một đòn của boss: chỉ chọn ô sẽ bị đánh, `BossRule` lo báo trước và gây sát thương | Các đòn của Phước (#38) |
 
 - **`GameSettings`** là thứ duy nhất đi từ màn hình chọn xuống engine: cỡ bàn, tốc độ, số mồi, người chơi, danh sách rule.
@@ -312,7 +312,8 @@ Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ng�
 | Vàng | +5 điểm; không ai ăn thì tự biến mất | Mồi tồn tại 5 giây |
 | Tia chớp | Ván nhanh hơn (mỗi tick còn 0,6 lần) và điểm x2 | 5 giây |
 | Băng | Chơi một mình: ván chậm lại 1,5 lần. Nhiều người: **đóng băng các đối thủ** (đứng yên, bỏ qua phím, vẫn là chướng ngại) | 5 giây / 2 giây |
-| Khiên | Đỡ đúng một lần va chạm: rắn đứng yên ở tick đó thay vì chết | Tới khi dùng |
+| Khiên | Đỡ đúng một lần va chạm: rắn đứng yên ở tick đó thay vì chết, rồi được **bất tử 2 giây** (nhấp nháy) để kịp đổi hướng | Tới khi dùng |
+| Bất tử *(sau khi vỡ khiên)* | Không chết vì va chạm (đụng thì đứng yên) và không chết vì đòn boss | 2 giây, đổi ra tick theo tốc độ ván |
 | Bóng ma | Đi xuyên thân mình, thân rắn khác, tường trong bàn; ra khỏi cạnh thì sang cạnh đối diện | 5 giây |
 
 - **Cách ngây thơ:** dùng đồng hồ thật (`DateTime`, `Stopwatch`) để đếm 5 giây, và `if (snake.HasShield)`, `if (snake.IsGhost)`… rải trong engine. Sai khi tạm dừng (hiệu ứng vẫn trôi), khi chơi LAN (hai máy lệch đồng hồ), không test được, và mỗi mồi mới lại phải sửa engine.
@@ -595,6 +596,9 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 - Câu không biết thì nói thật là chưa làm hoặc chưa tìm hiểu, kèm hướng sẽ làm; đừng đoán.
 
 **Cấu trúc**
+- *Vì sao rắn không chạy ngay khi mở ván?* → Đầu ván `GameForm` gọi `_engine.Start()` để sinh mồi và boss nhưng chưa bật timer; chờ mọi người chơi bàn phím bấm phím của mình (một người thì Space cũng được) rồi mới `_timer.Start()`. Engine không cần biết gì: chưa tick thì bàn đứng yên.
+- *Khiên vỡ rồi mà người chơi vẫn đâm tường thì sao?* → Khiên vỡ thì gắn `InvincibleEffect` 2 giây; hiệu ứng này cũng trả `true` ở `OnCollision` (chuỗi trách nhiệm, bài 2) nên rắn đứng yên thay vì chết, và `BossRule` bỏ qua rắn đang bất tử. Hết 2 giây mà vẫn đâm thì chết.
+- *Sát thương đạn tính thế nào?* → `BulletDamage × max(1, độ dài / 3)`, tính **lúc bắn** và lưu trong viên đạn, nên rắn ăn thêm trong lúc đạn bay không đổi sát thương viên đó.
 - *Vì sao tách Core khỏi giao diện?* → Test được không cần form; AI/LAN dùng lại engine; 4 người làm song song.
 - *Thêm một chế độ / một loại mồi mới thì sửa những đâu?* → Chế độ: 1 lớp `IGameRule` + 1 dòng `ModeCatalog`. Mồi: 1 lớp hiệu ứng + 1 nhánh trong `FoodFactory`. Không sửa `GameEngine`.
 - *Interface, kế thừa, đa hình ở đâu?* → `IGameRule`, `IController`, `IFoodEffect`, lớp trừu tượng `TimedEffect` với các `override`; `BoardControl : Panel` override `OnPaint`; `HighScoreEntry : IComparable`.
@@ -683,3 +687,6 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 9/12/2026 | Boss máu 20, nghỉ 1,5 giây; nổi giận nghỉ 0,6 giây, báo trước 0,8 giây với sàn 6 tick (`MinWarningTicks`). Màn chọn chế độ thêm ô **Số mồi** 1/3/5/7/10 (`GameSettings.AllowedFoodCounts`, ô chọn tạo bằng code trong `ModeSelectForm.cs`) | Bài 7 hàng 5, bảng máu 20; mục 8 hai câu boss |
 | 10/12/2026 | Số mồi đạn theo số mồi đã chọn (`BossRule.BulletFoodCount`): chọn 10 mồi thì có 10 mồi đạn; mô phỏng cho thấy số mồi thành nút chỉnh độ khó của chế độ boss | Bài 7, bảng số mồi |
 | 10/12/2026 | Hộp khuyến nghị cỡ bản đồ (chọn Đánh boss mà không phải cỡ Lớn) đổi từ `MessageBox` của Windows sang `RetroMessageBox`: hộp thoại retro dùng chung, tạo bằng code, khung neon vàng, tiêu đề phát sáng, nút "Giữ cỡ …" / "Đổi sang Lớn" (Enter đổi, Esc giữ) | Mục giao diện retro |
+| 10/12/2026 | Đầu ván chờ sẵn sàng: bàn chơi, mồi, boss hiện sẵn nhưng chưa chạy; một người nhấn Space hoặc phím di chuyển, hai người chung máy mỗi người nhấn phím di chuyển của mình, bàn hiện "SẴN SÀNG 1/2", đủ 2/2 mới chạy. Xem bot thì chạy luôn. LAN giữ nút Sẵn sàng ở sảnh và đếm ngược 3 giây như cũ | Mục giao diện, câu hỏi vấn đáp |
+| 10/12/2026 | Khiên vỡ (đâm tường, thân, boss, trúng đòn boss) thì rắn được `InvincibleEffect` 2 giây, vẽ nhấp nháy: tránh cảnh khiên vừa vỡ mà tick sau vẫn đâm tiếp và chết | Bảng hiệu ứng mồi |
+| 10/12/2026 | Sát thương đạn theo độ dài rắn: cứ 3 đốt thêm 1 (dài 3–5 bắn 1, 6–8 bắn 2, 9–11 bắn 3…), tính lúc bắn (`BossRule.DamageFor`, `LengthPerDamage`) | Bài 7 |

@@ -97,8 +97,22 @@ public sealed class BossRule : IGameRule
     /// </summary>
     public int? BulletFoodCount { get; init; }
 
-    /// <summary>Số máu boss mất khi trúng một viên đạn. Mặc định 1.</summary>
+    /// <summary>Sát thương gốc của một viên đạn, nhân với bậc độ dài (<see cref="DamageFor"/>). Mặc định 1.</summary>
     public int BulletDamage { get; init; } = 1;
+
+    /// <summary>
+    /// Cứ mỗi bấy nhiêu đốt rắn thì đạn mạnh thêm một bậc. Mặc định 3: rắn dài 3–5 bắn 1 sát thương, 6–8 bắn 2,
+    /// 9–11 bắn 3… Rắn càng dài càng khó né đòn, nên bù lại bằng đạn mạnh hơn. 0 thì đạn luôn bằng <see cref="BulletDamage"/>.
+    /// </summary>
+    public int LengthPerDamage { get; init; } = 3;
+
+    /// <summary>Sát thương của viên đạn <paramref name="snake"/> bắn ra lúc này: <c>BulletDamage × max(1, độ dài / LengthPerDamage)</c>.</summary>
+    public int DamageFor(Snake snake)
+    {
+        ArgumentNullException.ThrowIfNull(snake);
+        int level = LengthPerDamage > 0 ? Math.Max(1, snake.Length / LengthPerDamage) : 1;
+        return BulletDamage * level;
+    }
 
     /// <summary>Mỗi bao nhiêu giây boss đi một ô (chéo). Mặc định 0,4 giây; 0 thì boss đứng yên.</summary>
     public double MoveSeconds { get; init; } = 0.4;
@@ -198,7 +212,7 @@ public sealed class BossRule : IGameRule
         }
 
         // Đạn ra từ đầu rắn (ô vừa ăn mồi); cuối tick này đã bay BulletSpeed ô, nên luôn đi trước đầu rắn.
-        var bullet = new Bullet(snake.Head, snake.Direction, snake);
+        var bullet = new Bullet(snake.Head, snake.Direction, snake) { Damage = DamageFor(snake) };
         _bullets.Add(bullet);
         BulletFired?.Invoke(this, new BulletFiredEventArgs(bullet));
     }
@@ -364,7 +378,7 @@ public sealed class BossRule : IGameRule
                 if (Boss!.Contains(bullet.Position))
                 {
                     _bullets.Remove(bullet);
-                    DamageBoss(game, BulletDamage, bullet.Owner);
+                    DamageBoss(game, bullet.Damage, bullet.Owner);
                     break;
                 }
 
@@ -398,7 +412,8 @@ public sealed class BossRule : IGameRule
         return dy > 0 ? Direction.Down : Direction.Up;
     }
 
-    // Rắn còn sống có đầu trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn.
+    // Rắn còn sống có đầu trong ô nguy hiểm thì chết; có khiên thì khiên vỡ thay và rắn được che tới hết đòn;
+    // đang bất tử (vừa vỡ khiên) thì không sao.
     private void HitSnakesInDanger(GameEngine game)
     {
         if (_dangerCells.Count == 0)
@@ -408,7 +423,8 @@ public sealed class BossRule : IGameRule
 
         foreach (var snake in game.Snakes.Where(s => s.IsAlive).ToList())
         {
-            if (_shieldedThisAttack.Contains(snake) || !_dangerCells.Contains(snake.Head))
+            if (_shieldedThisAttack.Contains(snake) || !_dangerCells.Contains(snake.Head)
+                || snake.Effects.OfType<InvincibleEffect>().Any())
             {
                 continue;
             }
@@ -416,7 +432,7 @@ public sealed class BossRule : IGameRule
             var shield = snake.Effects.OfType<ShieldEffect>().FirstOrDefault();
             if (shield is not null)
             {
-                game.RemoveEffect(snake, shield);
+                ShieldEffect.Break(game, snake, shield);
                 _shieldedThisAttack.Add(snake);
             }
             else

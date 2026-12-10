@@ -58,15 +58,49 @@ public class ShieldFoodTests
     }
 
     [Fact]
-    public void Tick_SauKhiKhienVo_KhongDoiHuongThiChet()
+    public void Tick_KhienVo_BatTu2Giay_DungYenChoDoiHuong()
+    {
+        // Interval 150 ms: 2 giây = ceil(13,3) = 14 tick bất tử.
+        var game = TestHelpers.CreateEngine(5, 5, new ClassicRule());
+        var snake = game.AddSnake(0, Direction.Right, null, new(4, 2), new(3, 2));
+        game.AddEffect(snake, new ShieldEffect());
+
+        game.Tick();
+        var invincible = Assert.Single(snake.Effects.OfType<InvincibleEffect>());
+        Assert.Equal(14, invincible.DurationTicks);
+
+        // Cứ đâm tường mãi trong lúc bất tử: không chết, đứng yên tại chỗ.
+        game.Tick(10);
+        Assert.True(snake.IsAlive);
+        Assert.Equal(new Point(4, 2), snake.Head);
+        Assert.True(snake.HasEffect<InvincibleEffect>());
+    }
+
+    [Fact]
+    public void Tick_HetBatTuMaVanKhongDoiHuongThiChet()
     {
         var game = TestHelpers.CreateEngine(5, 5, new ClassicRule());
         var snake = game.AddSnake(0, Direction.Right, null, new(4, 2), new(3, 2));
         game.AddEffect(snake, new ShieldEffect());
 
-        game.Tick(2);
+        game.Tick(20);
 
         Assert.False(snake.IsAlive);
+        Assert.False(snake.HasEffect<InvincibleEffect>());
+    }
+
+    [Fact]
+    public void Tick_DangBatTu_DoiHuongThiDiTiepBinhThuong()
+    {
+        var game = TestHelpers.CreateEngine(5, 5, new ClassicRule());
+        var controller = new ScriptedController(null, null, null, Direction.Down, null);
+        var snake = game.AddSnake(0, Direction.Right, controller, new(4, 2), new(3, 2));
+        game.AddEffect(snake, new ShieldEffect());
+
+        game.Tick(5);
+
+        Assert.True(snake.IsAlive);
+        Assert.Equal(new Point(4, 4), snake.Head);
     }
 
     [Fact]

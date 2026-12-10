@@ -59,7 +59,7 @@ public class BossObstacleTests
     }
 
     [Fact]
-    public void Khien_DoMotLan_RanDungLai_DamTiepThiChet()
+    public void Khien_DoMotLan_RanDungLai_BatTu2Giay_HetBatTuDamTiepThiChet()
     {
         var (game, _, snake, _) = Create();
         game.AddEffect(snake, new ShieldEffect());
@@ -68,10 +68,15 @@ public class BossObstacleTests
 
         Assert.True(snake.IsAlive);
         Assert.False(snake.HasEffect<ShieldEffect>());
+        Assert.True(snake.HasEffect<InvincibleEffect>());
         Assert.Equal(new Point(3, 4), snake.Head);
 
-        game.Tick();
+        // Interval 100 ms: bất tử 20 tick, cứ đâm boss thì đứng yên; hết bất tử mà vẫn đâm thì chết.
+        game.Tick(10);
+        Assert.True(snake.IsAlive);
+        Assert.Equal(new Point(3, 4), snake.Head);
 
+        game.Tick(15);
         Assert.False(snake.IsAlive);
     }
 
