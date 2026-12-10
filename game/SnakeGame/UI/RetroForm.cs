@@ -117,6 +117,33 @@ public class RetroForm : Form
     /// <summary>Các khung phụ vẽ trên nền form.</summary>
     public List<RetroBox> Boxes { get; } = [];
 
+    /// <summary>
+    /// Tỉ lệ phóng to khi toàn màn hình (<see cref="RetroFullScreen"/>); 1 khi là cửa sổ thường.
+    /// <see cref="Px"/> đã nhân sẵn tỉ lệ này nên khung, viền, quầng sáng to theo.
+    /// </summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public float Zoom { get; internal set; } = 1f;
+
+    /// <summary>Khoảng dời nội dung vào giữa màn hình khi toàn màn hình (cùng với <see cref="Zoom"/>).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Point ContentOffset { get; internal set; }
+
+    /// <summary>Đang toàn màn hình thì giữ trạng thái cũ để trả lại; null là cửa sổ thường.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal RetroFullScreen.State? FullScreenState { get; set; }
+
+    /// <summary>
+    /// Đổi một khung tính sẵn theo cỡ cửa sổ thường (toạ độ cố định, không bám theo control nào) sang cỡ hiện tại:
+    /// toàn màn hình thì nhân <see cref="Zoom"/> và dời <see cref="ContentOffset"/>.
+    /// </summary>
+    public Rectangle MapDesign(Rectangle r) => Zoom == 1f && ContentOffset.IsEmpty
+        ? r
+        : new Rectangle(
+            (int)MathF.Round(r.X * Zoom) + ContentOffset.X,
+            (int)MathF.Round(r.Y * Zoom) + ContentOffset.Y,
+            (int)MathF.Round(r.Width * Zoom),
+            (int)MathF.Round(r.Height * Zoom));
+
     /// <summary>Đổi kích thước thiết kế (96 DPI) ra điểm ảnh thật của form này.</summary>
     public int Px(float logical) => RetroTheme.Px(this, logical);
 
@@ -154,8 +181,28 @@ public class RetroForm : Form
             RetroLayout.Arrange(this);
             if (Boxes.Any(b => b.BlinkDot))
                 _blink.Start();
+            RetroFullScreen.Sync(this); // người chơi đã bật toàn màn hình ở màn trước
         }
         base.OnLoad(e);
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        // Quay lại màn này sau khi bật/tắt toàn màn hình ở màn khác: theo lựa chọn mới.
+        if (!DesignMode && IsHandleCreated)
+            RetroFullScreen.Sync(this);
+    }
+
+    /// <summary>F11 bật/tắt toàn màn hình ở mọi màn chính.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.F11 && !DesignMode && RetroFullScreen.CanUse(this))
+        {
+            RetroFullScreen.Toggle(this);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     /// <summary>Đổi màu thanh tiêu đề và viền cửa sổ ngay khi Windows tạo cửa sổ.</summary>
@@ -306,7 +353,7 @@ public class RetroForm : Form
         }
 
         x += Px(10);
-        Font font = RetroFonts.Get(9.5f, FontStyle.Bold);
+        Font font = RetroFonts.Get(9.5f * Zoom, FontStyle.Bold);
         int spacing = Px(4);
         foreach (char ch in HeaderText!)
         {
@@ -357,7 +404,7 @@ public class RetroForm : Form
 
         if (box.Header is not null)
         {
-            Font font = RetroFonts.Get(10f, FontStyle.Bold);
+            Font font = RetroFonts.Get(10f * Zoom, FontStyle.Bold);
             int pad = Px(14);
             Size size = TextRenderer.MeasureText(g, box.Header, font, Size.Empty, TextFormatFlags.NoPadding);
             TextRenderer.DrawText(g, box.Header, font, new Point(r.Left + pad, r.Top + pad), box.Color, KeepTransform);
@@ -386,7 +433,7 @@ public class RetroForm : Form
         if (box.Bounds(this) is not { } r)
             return null;
         int d = Px(10), pad = Px(14);
-        int textHeight = RetroFonts.Get(10f, FontStyle.Bold).Height;
+        int textHeight = RetroFonts.Get(10f * Zoom, FontStyle.Bold).Height;
         return new Rectangle(r.Right - pad - d, r.Top + pad + (textHeight - d) / 2, d, d);
     }
 
