@@ -388,10 +388,68 @@ Boss là chế độ thứ 7, làm thành **một `IGameRule`**. Bài này nói 
 | 2 | Thêm boss mà không rải `if (boss)` khắp engine | Viết thẳng vào `GameEngine.Tick`: đâm boss, khiên đỡ boss, mồi không sinh vào boss, tường không mọc lên boss… mỗi chỗ một nhánh riêng, trộn chế độ rối | `BossRule` lo hết qua các điểm móc sẵn có. Engine chỉ thêm **một điểm móc chung** `IsObstacle` (ô nào rule chặn): đầu đi vào thì engine báo va chạm `RuleObstacle` qua **đúng đường va chạm cũ** (hỏi hiệu ứng trước, rule sau), nên khiên tự đỡ được mà không viết thêm dòng nào; mồi, tường của Mọc tường, cổng đều chọn chỗ từ `GetEmptyCells` nên một chỗ sửa là cả ba tránh ô boss |
 | 3 | Boss di chuyển mà không đè rắn, không kẹt | Đi ngẫu nhiên: đè lên rắn, kẹt ở góc, người chơi không đoán được | Kiểu **logo DVD**: đi chéo; ô kế tiếp bị chặn thì xét riêng từng trục, trục nào bị chặn thì đổi dấu trục đó; vẫn kẹt thì đứng yên một lượt. Trong một tick rắn đi trước boss, nên boss luôn thấy thân rắn mới mà né |
 | 4 | Bắn trúng boss đang chạy | Đạn bay thẳng theo hướng rắn: boss đi chéo nên rất khó trúng. Bay 2 ô một lần: vọt qua boss | Đạn **tự bay về ô gần nhất của boss**, đi từng ô một; boss đè lên đạn cũng tính trúng. Người chơi chỉ cần lo ăn mồi đạn và né đòn |
-| 5 | Càng về cuối càng phải khó hơn | Tăng sát thương hay đánh không báo trước: chết oan, mất công bằng ở mục 1 | Dưới một nửa máu boss **nổi giận**: thời gian báo trước, nghỉ giữa hai đòn và đi một ô chia 1,5; thời gian đòn gây sát thương giữ nguyên. Đòn mặc định báo trước 1,5 giây vẫn còn 1 giây |
+| 5 | Càng về cuối càng phải khó hơn | Tăng sát thương hay đánh không báo trước: chết oan, mất công bằng ở mục 1 | Dưới một nửa máu boss **nổi giận** (9/12, theo yêu cầu "còn dễ quá"): đi nhanh **đúng 1,7 lần** (tính tốc độ bằng thời gian cộng dồn, không đếm tick làm tròn), nghỉ giữa hai đòn chia 2,5 (1,5 giây còn 0,6 giây), đòn **to hơn và chặn trước mặt**: Rơi đá 5 khối 3 × 3, khối đầu tiên rơi đúng chỗ đầu rắn sẽ tới lúc đá xuống; Quét đánh cả hai hàng (cột) của boss và thêm một đường cắt ngang trước mặt mỗi rắn. Báo trước chia 1,875 (1,5 giây còn 0,8 giây) nhưng **không dưới 6 tick**: né cần cả thời gian nhìn (giây) lẫn số bước rắn đi được (tick), ván Chậm 200 ms thì 0,8 giây chỉ có 4 bước. Rắn sắp đụng mép bàn thì không chặn trước mặt (đằng nào cũng phải rẽ, chặn ở chân tường thành bẫy). Một đòn nổi giận được đánh tới 1/3 bàn thay vì 1/5 |
 | 6 | Nhiều người đánh boss mà một người chết là hết ván | Luật cũ: nhiều rắn thì còn một con sống là con đó thắng, ván hết. Thêm `if (có boss)` vào `CheckGameOver` | Thêm điểm móc **`IsCooperative`** (mặc định `false`, `BossRule` trả `true`). Ván chơi chung: còn người sống thì chơi tiếp; mọi người chơi chết thì cả đội thua, không ai thắng; hạ được boss thì người bắn phát cuối được ghi tên. Engine hỏi "có rule nào chơi chung không", không biết gì về boss |
+| 7 | Đòn phải thực sự đe dọa, không chỉ để trang trí | Rơi đá nhắm đúng chỗ đầu rắn lúc báo trước ("đứng yên là trúng"). Nhưng rắn không đứng yên được: 1,5 giây sau đầu rắn đã cách đó cả chục ô. Mô phỏng: rắn **không hề né** vẫn chỉ bị mỗi đòn trúng khoảng 2,6% số lần | **Nhắm trước** (`RockFallAttack.Lead` = 0,7): đá rơi quanh chỗ đầu rắn sẽ tới nếu cứ đi thẳng trong 0,7 × thời gian báo trước, dừng ở mép bàn hoặc tường. Người chơi phải rẽ để né. Số 0,7 chọn bằng mô phỏng (bảng dưới): đòn trúng rắn không né gấp khoảng 2,5 lần, mà bot né với phản xạ 0,6 giây vẫn thắng 98–100% |
 
-- **Bằng chứng:** `BossRuleTests` (máy trạng thái, đổi giây ra tick), `BossDamageTests` (đầu trong ô đỏ thì chết, khiên che một đòn), `BossCoopTests` (một người chết đồng đội chơi tiếp, cả đội chết thì không ai thắng, hạ boss thì người bắn thắng, bot không được tính thắng), `BossMoveTests` (bật tường, không đè rắn, 4 seed), `BossBulletTests` (đạn tự bay, bay qua tường), `BossObstacleTests` (đâm boss thì chết, khiên đỡ, bóng ma không xuyên, mồi và tường không sinh vào ô boss), `BossEnrageTests` (đúng nửa máu chưa nổi giận, số tick ngắn lại), `BossSnapshotTests` (máy khách dựng lại boss, đạn, ô); ghép thử 52 cách trộn (mục 4) kiểm thêm rắn, tường, mồi không bao giờ nằm trong boss.
+
+**Chỉnh độ khó bằng mô phỏng (9/12).** Chơi tay 10 ván thì ít và mỗi người chơi một khác, nên nhóm viết chương trình chạy ván Đánh boss bằng bot, không giao diện, 200 ván mỗi cấu hình (seed 0–199), cỡ Vừa, tốc độ Thường, máu 10 trừ khi ghi khác. Hai kiểu bot:
+- **Không né:** bot Dễ (`GreedyBot`) chỉ chạy tới mồi, không biết có boss. Đo xem đòn nguy hiểm tới đâu.
+- **Biết né, phản xạ 0,6 giây:** bot Trung bình (`BfsBot`) coi ô báo trước như tường. Bot thấy ô ngay lập tức, nên rút thời gian báo trước đi 0,6 giây để giống người phải nhìn rồi mới bấm. Đo xem đòn có còn né được không.
+
+| Cỡ bàn | Nhắm trước | Không né: thắng | Không né: mỗi đòn trúng | Biết né: thắng | Biết né: thời gian hạ boss |
+|---|---|---|---|---|---|
+| Nhỏ 15 × 10 | 0 (cũ) | 41% | 6,6% | 96% | 15,5 giây |
+| Nhỏ 15 × 10 | 0,7 | 33% | 7,6% | 98% | 15,4 giây |
+| Vừa 26 × 17 | 0 (cũ) | 58% | 2,6% | 99% | 24,7 giây |
+| Vừa 26 × 17 | 0,7 | 41% | 6,7% | 98% | 25,5 giây |
+| Lớn 35 × 24 | 0 (cũ) | 55% | 2,7% | 100% | 33,5 giây |
+| Lớn 35 × 24 | 0,7 | 33% | 5,9% | 99% | 33,7 giây |
+
+"Mỗi đòn trúng" = số lần chết vì đòn chia tổng số đòn. Lượt thử 100 ván trên cỡ Vừa: rắn không né thắng 54% với Lead 0,2, 43% với 0,5, **37% với 0,7**, 43% với 1 và 47% với 2, nên chọn 0,7. Nhắm xa quá thì rắn đã rẽ theo mồi trước khi tới chỗ đá rơi. Các thông số khác **giữ nguyên** vì mô phỏng cho thấy chúng gần như không đổi tỉ lệ thắng của bot biết né:
+- Nghỉ giữa hai đòn 1–3 giây, đi một ô 0,25–0,6 giây, nổi giận chia 1–2: bot biết né vẫn thắng 99–100%. Tức là chỉ nhanh hơn thì chưa đủ khó: phải đổi **chỗ** đòn đánh (xem bảng nổi giận dưới).
+- Máu chỉ đổi độ dài trận. Bot biết né hạ boss trong 15,8 giây với máu 6, 20,5 giây với máu 8, 25 giây với máu 10, 29 giây với máu 12. Lúc đầu giữ máu 10; sau khi chơi thử thấy trận quá ngắn và quá dễ thì tăng lên 20 (bảng cuối).
+
+**Nổi giận mạnh hơn (9/12, chơi thử thấy "còn dễ quá").** Đổi cách mô phỏng phản xạ cho đúng hơn: không rút ngắn thời gian báo trước nữa (rút ngắn thì đòn đánh xuống sớm hơn chỗ nó nhắm), mà trong 0,6 giây đầu của mỗi lần báo trước bot **chưa nhìn thấy** ô cảnh báo. 200 ván mỗi dòng, tốc độ Thường.
+
+| Cỡ bàn | Nổi giận | Biết né: thắng | Biết né: chết vì đòn | Không né: thắng | Thời gian hạ boss (biết né) |
+|---|---|---|---|---|---|
+| Nhỏ | cũ (chia 1,5) | 98% | 2 | 34% | 14,6 giây |
+| Nhỏ | mới | 88% | 23 | 20% | 14,8 giây |
+| Vừa | cũ | 100% | 0 | 45% | 24,1 giây |
+| Vừa | mới | 88% | 23 | 17% | 25,2 giây |
+| Lớn | cũ | 99% | 0 | 36% | 33,1 giây |
+| Lớn | mới | 90% | 20 | 8% | 35,1 giây |
+
+- Gần như mọi lần chết của bot biết né đều rơi vào lúc boss nổi giận (24/24 ở cỡ Vừa): nửa sau trận đúng là khó hơn hẳn nửa đầu.
+- Phản xạ càng chậm càng dễ thua (cỡ Vừa, nổi giận mới): 0,4 giây thắng 96%, 0,6 giây thắng 88%, 0,8 giây thắng 79%. Kiểu cũ thì cả ba mức đều thắng 100%.
+- Tốc độ Nhanh: boss chết trong khoảng 16 giây, nổi giận chỉ khoảng 6 giây nên vẫn thắng 99%. Chơi Nhanh thì khó nằm ở điều khiển rắn chứ không ở boss.
+
+**Máu 20 và khó hơn nữa (9/12, chơi thử vẫn thấy "còn dễ quá").** Đổi mặc định: máu 10 → **20**, nghỉ giữa hai đòn 2 → **1,5 giây**, nổi giận thì nghỉ chia **2,5** (còn 0,6 giây) và báo trước chia **1,875** (còn 0,8 giây), báo trước không dưới **6 tick**. Cùng cách đo "mắt chậm", 200 ván mỗi dòng:
+
+| Cỡ bàn, tốc độ | Biết né, phản xạ 0,4 giây | Biết né, phản xạ 0,6 giây | Không né | Thời gian hạ boss (0,6 giây) |
+|---|---|---|---|---|
+| Nhỏ, Thường | 37% | 43% | 1% | 31 giây |
+| Vừa, Thường | 54% | 48% | 1% | 50 giây |
+| Lớn, Thường | 61% | 47% | 0% | 66 giây |
+| Vừa, Chậm | | 27% | | 71 giây |
+| Vừa, Nhanh | | 81% | | 28 giây |
+
+- So với nổi giận lần trước (máu 10): bot biết né từ 88–90% xuống còn khoảng một nửa; bot không né gần như không bao giờ thắng.
+- Sàn 6 tick: thử trước khi có sàn, ván Chậm chỉ thắng 12% vì 0,8 giây chỉ đủ 4 bước. Có sàn thì tỉ lệ chết mỗi đòn ở ván Chậm (3,3%) ngang ván Thường (3,1%); ván Chậm vẫn khó hơn chỉ vì trận dài hơn (rắn chậm thì ăn mồi đạn chậm, phải sống qua nhiều đòn hơn).
+- Bot đi đường tối ưu, không bao giờ bấm nhầm, nên người chơi thật sẽ thấy khó hơn các số này.
+- **Số mồi chọn ở màn chọn chế độ cũng là số mồi đạn** (`BossRule.BulletFoodCount`, mặc định theo `GameSettings.FoodCount`, ít nhất 1). Nhiều mồi đạn thì bắn boss nhanh hơn, trận ngắn hơn, nên số mồi thành nút chỉnh độ khó cho chế độ boss. Cỡ Lớn, tốc độ Thường, 200 ván:
+
+| Số mồi | Biết né (0,6 giây): thắng | Không né: thắng | Thời gian hạ boss (biết né) |
+|---|---|---|---|
+| 1 | 47% | 0% | 66 giây |
+| 3 | 60% | 2% | 42 giây |
+| 5 | 74% | 6% | 31 giây |
+| 7 | 71% | 11% | 26 giây |
+| 10 | 78% | 12% | 23 giây |
+- Còn thiếu: chơi tay 10 ván trước khi quay video để xác nhận cảm giác. Mô phỏng chỉ đo được độ nguy hiểm và độ công bằng của đòn, không đo được người chơi bị rối khi vừa né vừa săn mồi.
+
+- **Bằng chứng:** `BossRuleTests` (máy trạng thái, đổi giây ra tick), `BossDamageTests` (đầu trong ô đỏ thì chết, khiên che một đòn), `BossAttackTests` (đòn công bằng, Rơi đá nhắm trước và dừng ở mép bàn, nổi giận thì đòn to hơn, chặn trước mặt, tối đa 1/3 bàn), `BossEnrageTests` (nổi giận: nghỉ chia 2, đi nhanh đúng 1,7 lần cả ở ván 150 ms), `BossCoopTests` (một người chết đồng đội chơi tiếp, cả đội chết thì không ai thắng, hạ boss thì người bắn thắng, bot không được tính thắng), `BossMoveTests` (bật tường, không đè rắn, 4 seed), `BossBulletTests` (đạn tự bay, bay qua tường), `BossObstacleTests` (đâm boss thì chết, khiên đỡ, bóng ma không xuyên, mồi và tường không sinh vào ô boss), `BossEnrageTests` (đúng nửa máu chưa nổi giận, số tick ngắn lại), `BossSnapshotTests` (máy khách dựng lại boss, đạn, ô); ghép thử 52 cách trộn (mục 4) kiểm thêm rắn, tường, mồi không bao giờ nằm trong boss.
 - **Ý tập nói (1 phút):** "Boss là một rule mới. Mỗi đòn đi qua bốn giai đoạn, ô đỏ nhấp nháy trước rồi mới đánh, thời gian tính bằng giây nên ván nhanh vẫn kịp né. Engine chỉ thêm một câu hỏi chung: ô này có bị rule chặn không. Nhờ vậy đâm boss đi đúng đường va chạm cũ, khiên tự đỡ được, mồi và tường tự tránh boss. Boss đi chéo bật tường như logo DVD, dưới nửa máu thì ra đòn nhanh hơn."
 
 ## 4. Các kỹ thuật khác (trả lời khi được hỏi)
@@ -414,6 +472,7 @@ Boss là chế độ thứ 7, làm thành **một `IGameRule`**. Bài này nói 
   - **Nền và khung:** `OnPaintBackground` của form vẽ lưới 24 điểm ảnh, khung pixel (viền 3 điểm ảnh cách nội dung 4 điểm ảnh, quầng sáng, ô vuông ở hai góc), khung phụ (`RetroBox`: khung "[ CÀI ĐẶT NHANH ]" có chấm nhấp nháy, khung đỏ màn thua/màn thoát, viền phát sáng quanh bàn chơi), quầng sáng quanh nút, cuối cùng vạch quét ngang mờ mỗi 4 điểm ảnh như màn CRT. Nhãn, panel nền trong suốt tự vẽ lại phần nền đó nên thấy trang trí phía sau. Viền ô nhập cũng vẽ trên nền form (ô nhập bỏ viền Windows).
   - **Chỗ Windows tự vẽ:** ô chọn tự vẽ từng dòng (`DrawMode.OwnerDrawFixed`) và một `NativeWindow` nghe `WM_PAINT` để vẽ đè viền xanh, nút mũi tên; thanh cuộn tối bằng `SetWindowTheme("DarkMode_Explorer")`; thanh tiêu đề cửa sổ tối, viền xanh bằng `DwmSetWindowAttribute` (P/Invoke, có sẵn trong Windows, không cần NuGet).
   - **DPI:** form co giãn theo cỡ font chứ không theo DPI màn hình, nên kích thước trang trí đổi theo `CurrentAutoScaleDimensions` (`RetroTheme.Px`), toạ độ bố cục viết theo hệ toạ độ Designer của từng form rồi nhân tỉ lệ cỡ thật / cỡ thiết kế.
+  - **Hộp thoại retro (10/12):** `RetroMessageBox` thay `MessageBox` của Windows (đang dùng cho khuyến nghị cỡ bản đồ khi đánh boss). Form tạo hoàn toàn bằng code, `AutoScaleMode.Dpi`; khung neon tính theo tỉ lệ cỡ thật / cỡ thiết kế như `RetroLayout`, nên khớp ở mọi DPI. → [RetroMessageBox.cs](../game/SnakeGame/UI/RetroMessageBox.cs)
   - **Bàn chơi neon (8/12):** màu bàn chơi gom vào `BoardPalette` (một chỗ, `BoardControl` chỉ gọi tên màu). Nền trong bàn sáng hơn nền ngoài (ghi đè `OnPaintBackground`), lưới xanh rất mờ. Rắn vẽ hai lượt: lượt 1 quầng sáng cả con, lượt 2 từng đốt thụt vào một chút, mép trên sáng mép dưới tối như nút; vẽ từ đuôi lên để đầu nằm trên. Đầu pha thân với trắng nên sáng hơn thân. Bốn rắn bốn màu khác hẳn nhau (xanh lá, xanh lơ, hồng, vàng); rắn chết xám, không sáng. Mồi có quầng sáng theo loại; mồi độc tím (không xanh cho khỏi lẫn với rắn), cổng không dùng tím. "Tạm dừng" phủ tối cả bàn rồi vẽ chữ phát sáng. GDI+ không có bộ lọc làm mờ nên quầng sáng giả bằng 3 lớp trong suốt to dần, mờ dần. Chỉ đổi những dòng màu, không đụng chỗ Đức thêm vẽ boss (#51) nên gộp không xung đột (đã thử `git merge-tree`). Sau khi #51 merge: boss thành quái vật pixel tím neon (khối vát góc, mắt vuông, hàm răng cưa), nổi giận thì đỏ, quầng sáng đập theo tick, lông mày xếch; ô cảnh báo viền đỏ nhấp nháy, ô đang đánh đỏ đặc có quầng; đạn và mồi đạn xanh lơ. Màn kết quả "Hạ được Boss!" chữ vàng, khung vàng.
   - **Thanh máu boss tự vẽ (`RetroBar`):** `ProgressBar` do Windows vẽ, không có sự kiện `Paint`. Gắn một `NativeWindow` vào cửa sổ của thanh, tự xử lý `WM_PAINT` (`BeginPaint`, vẽ các khối đỏ, `EndPaint`), bỏ qua `WM_ERASEBKGND` cho khỏi nháy, xử lý thêm `WM_PRINTCLIENT` để chụp màn hình cũng ra đúng. Code của Đức vẫn đặt `Value` như cũ.
   - **Sảnh LAN hai cột (8/12):** sảnh của Phước dựng bằng code, control không có tên, nên `RetroLayout` tìm theo ô trong bảng gốc (`GetControlFromPosition`) rồi chuyển sang bảng hai cột: trái Tạo phòng, phải Vào phòng, tiêu đề "KẾT NỐI MẠNG LAN" ở trên, nút Về menu ở giữa. Chỉ chuyển chỗ control, không tạo lại, nên sự kiện và luồng mạng của sảnh giữ nguyên.
@@ -562,8 +621,11 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 **Boss (nếu làm xong)**
 - *Thêm boss có phải sửa engine không?* → Gần như không. Boss là một `IGameRule` mới: `OnStart` đặt boss, `OnTick` di chuyển và ra đòn, `OnFoodEaten` bắn đạn. Engine chỉ thêm một điểm móc chung `IsObstacle` ("ô này có bị rule chặn không"); đâm boss đi qua đúng đường va chạm cũ nên khiên tự đỡ được, còn mồi, tường, cổng tự tránh ô boss. Đây là ví dụ điểm mở rộng ở mục 2.1 (bài 7).
 - *Hai người đánh boss, một người chết thì sao?* → Người kia chơi tiếp. `BossRule` bật điểm móc `IsCooperative`, nên `CheckGameOver` bỏ luật "còn một con sống là thắng": hết ván khi mọi người chơi đều chết (cả đội thua) hoặc khi hạ được boss. Điểm móc có cài đặt mặc định trong interface (`bool IsCooperative => false;`) nên 6 rule cũ không phải sửa.
+- *Thông số boss chọn thế nào?* → Bằng mô phỏng chứ không đoán. Chạy 200 ván bằng bot cho mỗi cấu hình. Bot không né cho biết đòn có đáng sợ không; bot biết né (cộng 0,6 giây phản xạ) cho biết đòn có công bằng không. Mô phỏng tìm ra Rơi đá cũ gần như vô hại, vì đá rơi đúng chỗ đầu rắn lúc báo trước mà rắn thì không đứng yên. Sửa thành nhắm trước 0,7: đòn trúng rắn không né gấp khoảng 2,5 lần, bot biết né vẫn thắng 98–100% (bài 7, hàng 7).
 - *Bóng ma có đi xuyên boss không?* → Không. Bóng ma xuyên thân và tường, nhưng xuyên boss thì đầu rắn nằm trong boss, đạn và đường đi của boss phải xử lý thêm nhiều trường hợp; nhóm chọn luật đơn giản: boss không đi qua được, chỉ khiên đỡ được.
-- *Boss mạnh lên thế nào?* → Dưới một nửa máu thì nổi giận: báo trước, nghỉ, đi một ô nhanh gấp 1,5 lần, nhưng thời gian đánh giữ nguyên và vẫn luôn báo trước, nên khó hơn mà không chết oan.
+- *Boss mạnh lên thế nào?* → Dưới một nửa máu (boss có 20 máu) thì nổi giận: đi nhanh gấp 1,7 lần, nghỉ giữa hai đòn còn 0,6 giây, báo trước còn 0,8 giây, đá to và nhiều hơn, và đòn **chặn ngay trước mặt** (tính chỗ đầu rắn sẽ tới đúng lúc đòn đánh xuống). Nhưng vẫn luôn báo trước ít nhất 6 bước rắn và luôn chừa lối né, nên khó mà không chết oan. Mô phỏng: bot né với phản xạ 0,6 giây chỉ thắng khoảng một nửa, bot không né gần như luôn thua.
+- *Sao báo trước có sàn 6 tick?* → Né cần hai thứ: thời gian để mắt thấy (tính bằng giây) và số bước để rắn đi ra khỏi vùng (tính bằng tick). Ván Chậm 200 ms thì 0,8 giây chỉ có 4 bước, chưa thoát được khối đá 3 × 3; mô phỏng cho thấy ván Chậm lại khó nhất (thắng 12%). Lấy số lớn hơn trong hai cách tính thì tỉ lệ chết mỗi đòn ở mọi tốc độ ngang nhau.
+- *Sao boss "nhanh 1,7 lần" mà không đếm tick?* → Ván 150 ms một tick: 0,4 giây làm tròn lên là 3 tick, chia 1,5 hay 1,7 đều thành 2 tick, tức 1,7 lần trên giấy nhưng thực tế chỉ 1,5. Nên boss cộng dồn thời gian đã trôi (nổi giận thì cộng 1,7 lần), đủ 0,4 giây thì đi một ô: trung bình đúng 1,7 lần (test `NoiGian_DiNhanhDung17Lan_KeCaKhiVan150ms`).
 - *Trúng đòn thì sao?* → Đầu rắn ở ô đang bị đánh thì chết, khiên đỡ được một đòn. Ban đầu định mất 3 đốt (độ dài là máu), nhóm đổi thành chết cho người chơi nhìn là hiểu: đưa đầu ra khỏi ô đỏ. Chỉ tính đầu vì rắn dài không kịp kéo cả thân ra trong 1,5 giây báo trước.
 - *Boss di chuyển thế nào?* → Như logo DVD: đi chéo, đụng cạnh hay tường thì đổi dấu hướng trên trục bị chặn, mỗi lần bật đổi màu. Đạn tự bay về boss nên người chơi chỉ cần lo ăn mồi đạn và né đòn.
 - *Làm sao để boss công bằng?* → Đòn luôn báo trước (ô nhấp nháy) và luôn chừa lối né. Thời gian báo trước khai bằng giây và đổi ra tick theo tốc độ hiện tại của ván, nên ván nhanh lên thì người chơi vẫn có đủ thời gian thật để né.
@@ -616,3 +678,8 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 9/12/2026 | Gộp main vào giao diện retro (#57): menu thêm nút "Xem máy chơi" của Doanh vào cột nút retro, ô Số người chơi lên trên ô Số lượng bot như #49, cỡ thiết kế menu 902 × 550 theo Designer mới; tiếng bíp tắt theo phím M (`GameAudio.Enabled`) | Mục 5 bỏ ý tiếng bíp chưa theo phím M |
 | 9/12/2026 | Sửa lỗi "Parameter is not valid" khi mở ván thứ hai: form đóng ván huỷ font chung của giao diện retro; thêm `RetroFonts.Create` (font riêng cho control) | Mục 8 câu font riêng |
 | 9/12/2026 | Boss chơi chung (#53 phần 4): điểm móc thứ 6 `IGameRule.IsCooperative`, `CheckGameOver` không hết ván khi còn đồng đội sống; màn kết quả nhiều người báo "Boss thắng, cả đội thua" / "Đội thắng, Người X hạ boss"; màn Xem máy chơi cũng báo hạ boss | Mục 2.1 bảng, bài 2 điểm móc; bài 7 hàng 6, bằng chứng; mục 8 câu boss chơi chung |
+| 9/12/2026 | Chỉnh độ khó boss (#53): chương trình mô phỏng ván boss bằng bot (200 ván mỗi cấu hình); Rơi đá nhắm trước `Lead` = 0,7; các thông số khác giữ nguyên, có số liệu | Bài 7 hàng 7 và bảng mô phỏng; mục 8 câu chọn thông số |
+| 9/12/2026 | Boss nổi giận mạnh hơn: đi nhanh 1,7 lần (cộng dồn thời gian), nghỉ chia 2, Rơi đá 5 khối 3 × 3 có khối chặn trước mặt, Quét hai hàng và đường cắt trước mặt; đòn nổi giận tối đa 1/3 bàn; mô phỏng phản xạ bằng "mắt chậm" | Bài 7 hàng 5 và bảng nổi giận; mục 8 hai câu boss |
+| 9/12/2026 | Boss máu 20, nghỉ 1,5 giây; nổi giận nghỉ 0,6 giây, báo trước 0,8 giây với sàn 6 tick (`MinWarningTicks`). Màn chọn chế độ thêm ô **Số mồi** 1/3/5/7/10 (`GameSettings.AllowedFoodCounts`, ô chọn tạo bằng code trong `ModeSelectForm.cs`) | Bài 7 hàng 5, bảng máu 20; mục 8 hai câu boss |
+| 10/12/2026 | Số mồi đạn theo số mồi đã chọn (`BossRule.BulletFoodCount`): chọn 10 mồi thì có 10 mồi đạn; mô phỏng cho thấy số mồi thành nút chỉnh độ khó của chế độ boss | Bài 7, bảng số mồi |
+| 10/12/2026 | Hộp khuyến nghị cỡ bản đồ (chọn Đánh boss mà không phải cỡ Lớn) đổi từ `MessageBox` của Windows sang `RetroMessageBox`: hộp thoại retro dùng chung, tạo bằng code, khung neon vàng, tiêu đề phát sáng, nút "Giữ cỡ …" / "Đổi sang Lớn" (Enter đổi, Esc giữ) | Mục giao diện retro |

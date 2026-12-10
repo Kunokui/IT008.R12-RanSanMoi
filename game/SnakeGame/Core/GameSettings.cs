@@ -35,7 +35,7 @@ public enum GameSpeed
 public sealed class GameSettings
 {
     /// <summary>Các số mồi cùng lúc được phép chọn.</summary>
-    public static readonly IReadOnlyList<int> AllowedFoodCounts = new[] { 1, 3, 5 };
+    public static readonly IReadOnlyList<int> AllowedFoodCounts = new[] { 1, 3, 5, 7, 10 };
 
     /// <summary>Số rắn tối đa trong một ván (engine có sẵn 4 vị trí xuất phát).</summary>
     public const int MaxPlayers = 4;

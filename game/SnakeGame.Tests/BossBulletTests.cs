@@ -37,7 +37,7 @@ public class BossBulletTests
     }
 
     [Fact]
-    public void MoiDan_KhongTinhVaoSoMoiThuong()
+    public void MoiDan_KhongTinhVaoSoMoiThuong_SoMoiDanTheoSoMoiDaChon()
     {
         var settings = GameSettings.Create(MapSize.Small, GameSpeed.Normal, foodCount: 3);
         ModeCatalog.Apply(settings, new[] { GameMode.Boss });
@@ -47,7 +47,7 @@ public class BossBulletTests
         game.Start();
 
         Assert.Equal(3, game.Foods.Count(f => !FoodSpawner.IsRuleManaged(f.Type)));
-        Assert.Single(game.Foods, f => f.Type == FoodType.Bullet);
+        Assert.Equal(3, game.Foods.Count(f => f.Type == FoodType.Bullet)); // chọn 3 mồi thì cũng 3 mồi đạn
     }
 
     [Fact]

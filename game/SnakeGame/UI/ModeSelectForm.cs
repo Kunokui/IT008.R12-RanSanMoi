@@ -27,9 +27,34 @@ namespace SnakeGame.UI
         /// </summary>
         private HashSet<GameMode> _blockedModes = new();
         public GameSettings? Settings { get; private set; }
+
+        /// <summary>Chọn số mồi cùng lúc trên bàn (<see cref="GameSettings.AllowedFoodCounts"/>). Tạo bằng code, không qua Designer.</summary>
+        private readonly ComboBox cboFoodCount = new()
+        {
+            Name = "cboFoodCount",
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Font = new Font("Segoe UI", 14F),
+            Size = new Size(120, 39),
+        };
+
+        private readonly Label lbFoodCount = new()
+        {
+            Name = "lbFoodCount",
+            AutoSize = true,
+            Font = new Font("Segoe UI", 12F),
+            Text = "Số mồi",
+        };
+
         public ModeSelectForm()
         {
             InitializeComponent();
+            foreach (int count in GameSettings.AllowedFoodCounts)
+            {
+                cboFoodCount.Items.Add(count);
+            }
+            cboFoodCount.SelectedIndex = 0;
+            panel2.Controls.Add(lbFoodCount);
+            panel2.Controls.Add(cboFoodCount);
             CreateCheckBox();
             // Tùy chọn mặc định combobox khi chơi
             ModeName = ModeCatalog.Describe([GameMode.Classic]);
@@ -141,11 +166,15 @@ namespace SnakeGame.UI
             // Nhắc nhở chọn cỡ Lớn khi chơi chế độ Boss
             if (selectedModes.Contains(GameMode.Boss) && (MapSize)cboMapSize.SelectedIndex != MapSize.Large)
             {
-                var result = MessageBox.Show(
-                    "Chế độ Boss được khuyến nghị chơi ở cỡ bản đồ Lớn. Đổi sang Lớn không?",
+                string current = cboMapSize.Text;
+                var result = RetroMessageBox.Ask(
+                    this,
                     "Khuyến nghị cỡ bản đồ",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Information);
+                    "Đánh boss",
+                    "Chế độ Đánh boss nên chơi ở cỡ bản đồ Lớn:\nboss to, đòn đánh rộng, bàn nhỏ rất khó né.\nĐổi sang cỡ Lớn?",
+                    "Đổi sang Lớn",
+                    "Giữ cỡ " + current,
+                    RetroTheme.Yellow);
 
                 if (result == DialogResult.Yes)
                     cboMapSize.SelectedIndex = (int)MapSize.Large;
@@ -153,7 +182,8 @@ namespace SnakeGame.UI
 
             GameSettings settings = GameSettings.Create(
                 (MapSize)cboMapSize.SelectedIndex,
-                (GameSpeed)cboSpeed.SelectedIndex
+                (GameSpeed)cboSpeed.SelectedIndex,
+                (int)cboFoodCount.SelectedItem!
             );
 
 

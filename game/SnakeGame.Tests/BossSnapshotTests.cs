@@ -12,7 +12,7 @@ public class BossSnapshotTests
     private static (GameEngine Game, BossRule Rule, Snake Snake) CreateBossGame()
     {
         var attack = new FixedAttack("Đòn thử", new Point(0, 9), new Point(1, 9), new Point(2, 9));
-        var rule = new BossRule(new[] { attack }) { StartDelaySeconds = 0.3, MoveSeconds = 0 };
+        var rule = new BossRule(new[] { attack }) { StartDelaySeconds = 0.3, MoveSeconds = 0, MaxHealth = 10, MinWarningTicks = 1 };
         var settings = new GameSettings { Width = 15, Height = 10, FoodCount = 0, Interval = 100 };
         settings.Rules.Add(new BorderlessRule());
         settings.Rules.Add(rule);

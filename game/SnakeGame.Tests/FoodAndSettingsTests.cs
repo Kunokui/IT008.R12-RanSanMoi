@@ -52,9 +52,18 @@ public class GameSettingsTests
     }
 
     [Theory]
+    [InlineData(7)]
+    [InlineData(10)]
+    public void Create_SoMoiNhieu_HopLe(int foodCount)
+    {
+        Assert.Equal(foodCount, GameSettings.Create(MapSize.Small, GameSpeed.Slow, foodCount).FoodCount);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(2)]
     [InlineData(6)]
+    [InlineData(11)]
     public void Create_SoMoiKhongHopLe_BaoLoi(int foodCount)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => GameSettings.Create(MapSize.Small, GameSpeed.Slow, foodCount));

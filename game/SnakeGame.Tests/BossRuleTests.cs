@@ -44,7 +44,8 @@ public class BossRuleTests
     }
 
     private static BossRule Rule(params IBossAttack[] attacks) =>
-        new(attacks) { StartDelaySeconds = 1, CooldownSeconds = 2, MoveSeconds = 0 };
+        // MinWarningTicks = 1: test đòn báo trước rất ngắn để kiểm tra cách đổi giây ra tick, không bị sàn 6 tick che mất.
+        new(attacks) { StartDelaySeconds = 1, CooldownSeconds = 2, MoveSeconds = 0, MaxHealth = 10, MinWarningTicks = 1 };
 
     [Fact]
     public void OnStart_DatBossGiuaBanVaDayMau()
