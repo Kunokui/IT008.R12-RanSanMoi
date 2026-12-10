@@ -36,8 +36,10 @@ public enum BossPhase
 /// Mồi nằm dưới boss bị bỏ, engine và rule tự sinh lại chỗ khác.</para>
 /// <para><b>Đâm vào boss:</b> ô boss là vật cản (<see cref="IsObstacle"/>): đầu rắn đi vào thì chết như đâm tường,
 /// khiên đỡ được (rắn đứng lại một tick), bóng ma không đi xuyên. Mồi, tường của Mọc tường, cổng không sinh vào ô boss.</para>
-/// <para><b>Nổi giận:</b> boss còn dưới một nửa máu (<see cref="Bosses.Boss.IsEnraged"/>) thì thời gian báo trước, nghỉ
-/// giữa hai đòn và đi một ô đều chia cho <see cref="EnragedSpeedup"/>; thời gian đòn gây sát thương giữ nguyên.</para>
+/// <para><b>Nổi giận:</b> boss còn dưới một nửa máu (<see cref="Bosses.Boss.IsEnraged"/>) thì đi nhanh gấp
+/// <see cref="EnragedMoveSpeedup"/> lần, nghỉ giữa hai đòn chia cho <see cref="EnragedCooldownSpeedup"/>, báo trước chia
+/// cho <see cref="EnragedSpeedup"/> (còn 0,8 giây, không dưới <see cref="MinWarningTicks"/> tick); thời gian đòn gây sát thương giữ nguyên. Các đòn tự đọc
+/// <see cref="Bosses.Boss.IsEnraged"/> để đánh to hơn và chặn trước mặt người chơi (xem từng đòn).</para>
 /// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có <b>đầu</b> nằm trong <see cref="DangerCells"/>
 /// thì chết (thân nằm trong vùng thì không sao). Rắn có khiên thì khiên vỡ thay, và được che suốt đòn đó (đứng yên trong vùng cũng không chết ở các tick
 /// sau của cùng đòn). Bóng ma không che được: bóng ma chỉ đi xuyên vật cản, không né được đòn đánh trúng ô.</para>
@@ -53,7 +55,7 @@ public sealed class BossRule : IGameRule
     private HashSet<Point> _warningCells = NoCells;
     private HashSet<Point> _dangerCells = NoCells;
     private int _nextAttack;
-    private int _moveTicksLeft;
+    private double _moveProgressMs;
     private int _dx = 1;
     private int _dy = 1;
 
@@ -73,14 +75,14 @@ public sealed class BossRule : IGameRule
     /// <summary>Mọi rắn cùng đánh boss: rắn chết thì đồng đội chơi tiếp, không phân thắng thua giữa các rắn.</summary>
     public bool IsCooperative => true;
 
-    /// <summary>Máu của boss lúc đầu ván. Mặc định 10.</summary>
-    public int MaxHealth { get; init; } = 10;
+    /// <summary>Máu của boss lúc đầu ván. Mặc định 20 (10 thì trận quá ngắn, xem bài 7 trong ghi chú báo cáo).</summary>
+    public int MaxHealth { get; init; } = 20;
 
     /// <summary>Thời gian chờ trước đòn đầu tiên. Mặc định 3 giây.</summary>
     public double StartDelaySeconds { get; init; } = 3;
 
-    /// <summary>Thời gian nghỉ giữa hai đòn. Mặc định 2 giây.</summary>
-    public double CooldownSeconds { get; init; } = 2;
+    /// <summary>Thời gian nghỉ giữa hai đòn. Mặc định 1,5 giây.</summary>
+    public double CooldownSeconds { get; init; } = 1.5;
 
     /// <summary>Không đặt boss gần đầu rắn hơn ngần này ô (tính cả đường chéo), để rắn không đâm vào ngay. Mặc định 3.</summary>
     public int SafeRadius { get; init; } = 3;
@@ -95,10 +97,23 @@ public sealed class BossRule : IGameRule
     public double MoveSeconds { get; init; } = 0.4;
 
     /// <summary>
-    /// Khi boss nổi giận (dưới một nửa máu), thời gian báo trước, nghỉ giữa hai đòn và đi một ô chia cho số này.
-    /// Mặc định 1,5 (báo trước 1,5 giây còn 1 giây). Thời gian đòn gây sát thương không đổi.
+    /// Khi boss nổi giận (dưới một nửa máu), thời gian báo trước chia cho số này. Mặc định 1,875 (báo trước 1,5 giây
+    /// còn 0,8 giây). Thời gian đòn gây sát thương không đổi. Ván chậm vẫn có ít nhất <see cref="MinWarningTicks"/> tick.
     /// </summary>
-    public double EnragedSpeedup { get; init; } = 1.5;
+    public double EnragedSpeedup { get; init; } = 1.875;
+
+    /// <summary>
+    /// Báo trước ít nhất bao nhiêu tick, dù thời gian báo trước tính ra ít hơn. Mặc định 6. Né cần cả thời gian nhìn
+    /// (tính bằng giây) lẫn số bước rắn đi được (tính bằng tick): ván Chậm 200 ms thì 0,8 giây chỉ có 4 bước, chưa đủ
+    /// thoát khỏi khối đá 3 × 3 rồi rẽ, nên ván chậm lại khó hơn ván nhanh. Sàn 6 tick giữ cho ván Chậm không khó hơn.
+    /// </summary>
+    public int MinWarningTicks { get; init; } = 6;
+
+    /// <summary>Khi boss nổi giận, boss đi nhanh gấp bao nhiêu lần. Mặc định 1,7.</summary>
+    public double EnragedMoveSpeedup { get; init; } = 1.7;
+
+    /// <summary>Khi boss nổi giận, thời gian nghỉ giữa hai đòn chia cho số này. Mặc định 2,5 (nghỉ 1,5 giây còn 0,6 giây).</summary>
+    public double EnragedCooldownSpeedup { get; init; } = 2.5;
 
     /// <summary>Các viên đạn đang bay.</summary>
     public IReadOnlyList<Bullet> Bullets => _bullets;
@@ -162,7 +177,7 @@ public sealed class BossRule : IGameRule
         {
             _dx = game.Random.Next(2) == 0 ? -1 : 1;
             _dy = game.Random.Next(2) == 0 ? -1 : 1;
-            _moveTicksLeft = TicksFor(game, MoveSeconds);
+            _moveProgressMs = 0;
         }
 
         EnsureBulletFood(game);
@@ -264,17 +279,39 @@ public sealed class BossRule : IGameRule
         return Math.Max(1, (int)Math.Ceiling(seconds * 1000 / game.Interval));
     }
 
+    /// <summary>
+    /// Đòn <paramref name="attack"/> báo trước bao nhiêu tick nếu bắt đầu ngay bây giờ (đã tính nổi giận). Đòn dùng số này
+    /// để nhắm chỗ rắn sẽ tới đúng lúc đòn đánh xuống.
+    /// </summary>
+    public int WarningTicksFor(GameEngine game, IBossAttack attack)
+    {
+        ArgumentNullException.ThrowIfNull(attack);
+        return WarningTicks(game, attack);
+    }
+
     // Boss đi chéo một ô mỗi MoveSeconds giây. Trục nào bị chặn (cạnh bàn, tường, thân rắn) thì đổi dấu hướng trên trục
     // đó, như logo DVD; chỉ vướng đúng ô chéo thì quay ngược cả hai trục. Đổi hướng rồi vẫn bị chặn thì đứng yên lượt này.
+    //
+    // Tốc độ đi tính bằng thời gian chứ không đếm tick: mỗi tick cộng thời gian đã trôi (nổi giận thì nhân
+    // EnragedMoveSpeedup), đủ MoveSeconds thì đi một ô. Nhờ vậy nhanh gấp 1,7 lần là đúng 1,7 lần; đếm tick rồi làm tròn
+    // lên thì 0,4 giây ở ván 150 ms là 3 tick, chia 1,5 hay 1,7 đều ra 2 tick.
     private void MoveBoss(GameEngine game)
     {
-        if (MoveSeconds <= 0 || --_moveTicksLeft > 0)
+        if (MoveSeconds <= 0)
         {
             return;
         }
 
-        _moveTicksLeft = TicksFor(game, Faster(MoveSeconds));
         var boss = Boss!;
+        double stepMs = MoveSeconds * 1000;
+        _moveProgressMs += game.Interval * (boss.IsEnraged ? EnragedMoveSpeedup : 1);
+        if (_moveProgressMs < stepMs)
+        {
+            return;
+        }
+
+        // Mỗi tick đi tối đa một ô; phần dư không dồn quá một ô để boss không đi liền mấy ô sau khi ván chậm lại.
+        _moveProgressMs = Math.Min(_moveProgressMs - stepMs, stepMs);
         var blocked = new HashSet<Point>(game.Walls);
         foreach (var snake in game.Snakes.Where(s => s.IsAlive))
         {
@@ -404,7 +441,7 @@ public sealed class BossRule : IGameRule
         if (_attacks.Count == 0)
         {
             Phase = BossPhase.Idle;
-            PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
+            PhaseTicksLeft = TicksFor(game, Cooldown());
             return;
         }
 
@@ -418,14 +455,14 @@ public sealed class BossRule : IGameRule
         {
             // Đòn không chọn được ô nào: bỏ lượt, nghỉ rồi thử đòn kế tiếp.
             Phase = BossPhase.Cooldown;
-            PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
+            PhaseTicksLeft = TicksFor(game, Cooldown());
             return;
         }
 
         CurrentAttack = attack;
         _warningCells = cells;
         Phase = BossPhase.Warning;
-        PhaseTicksLeft = TicksFor(game, Faster(attack.WarningSeconds));
+        PhaseTicksLeft = WarningTicks(game, attack);
         AttackWarning?.Invoke(this, new BossAttackEventArgs(attack, _warningCells));
     }
 
@@ -445,11 +482,18 @@ public sealed class BossRule : IGameRule
         ClearCells();
         CurrentAttack = null;
         Phase = BossPhase.Cooldown;
-        PhaseTicksLeft = TicksFor(game, Faster(CooldownSeconds));
+        PhaseTicksLeft = TicksFor(game, Cooldown());
     }
 
-    // Boss nổi giận thì mọi khoảng chờ ngắn lại.
+    // Số tick báo trước: theo giây (nổi giận thì ngắn lại), nhưng không dưới MinWarningTicks.
+    private int WarningTicks(GameEngine game, IBossAttack attack) =>
+        Math.Max(MinWarningTicks, TicksFor(game, Faster(attack.WarningSeconds)));
+
+    // Boss nổi giận thì báo trước ngắn lại.
     private double Faster(double seconds) => Boss is { IsEnraged: true } ? seconds / EnragedSpeedup : seconds;
+
+    // Boss nổi giận thì nghỉ giữa hai đòn ngắn hơn hẳn: đánh dồn dập hơn.
+    private double Cooldown() => Boss is { IsEnraged: true } ? CooldownSeconds / EnragedCooldownSpeedup : CooldownSeconds;
 
     private void ClearCells()
     {

@@ -26,6 +26,7 @@ public class BossAttackTests
     // Các điều mọi đòn phải giữ, theo yêu cầu trong #38.
     private static void AssertFair(GameEngine game, Boss boss, IReadOnlyCollection<Point> cells)
     {
+        int share = boss.IsEnraged ? BossAttackSafety.EnragedMaxShare : BossAttackSafety.MaxShare;
         Assert.NotEmpty(cells);
         var attacked = cells.ToHashSet();
         foreach (var cell in cells)
@@ -35,7 +36,7 @@ public class BossAttackTests
             Assert.DoesNotContain(cell, game.Walls);
         }
 
-        Assert.True(cells.Count <= game.Grid.Width * game.Grid.Height / 5, $"Đánh {cells.Count} ô, quá 1/5 bàn.");
+        Assert.True(cells.Count <= game.Grid.Width * game.Grid.Height / share, $"Đánh {cells.Count} ô, quá 1/{share} bàn.");
         foreach (var snake in game.Snakes.Where(s => s.IsAlive))
         {
             Assert.Contains(BossAttackSafety.Neighbors(snake.Head), c => BossAttackSafety.IsSafe(game, boss, attacked, c));
@@ -113,9 +114,9 @@ public class BossAttackTests
     }
 
     [Fact]
-    public void RoiDa_KhoiDaNamGanDauRan()
+    public void RoiDa_KhongNhamTruoc_KhoiDaNamGanDauRan()
     {
-        var attack = new RockFallAttack();
+        var attack = new RockFallAttack { Lead = 0 };
         for (int seed = 0; seed < 50; seed++)
         {
             var (game, boss) = Create(26, 17, seed);
@@ -134,6 +135,38 @@ public class BossAttackTests
     }
 
     [Fact]
+    public void RoiDa_NhamTruoc_KhoiDaNamGanChoRanSapToi()
+    {
+        // Interval 100 ms, báo trước 1,5 giây, Lead 0,7: nhắm trước 10,5 ≈ 10 ô (làm tròn số chẵn gần nhất).
+        var attack = new RockFallAttack();
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = Create(26, 17, seed);
+            var right = game.Snakes[0]; // Đầu (2, 1), đi sang phải: nhắm (12, 1).
+            Assert.Equal(new Point(12, 1), attack.AimPoint(game, right));
+            var cells = attack.ChooseCells(game, boss);
+
+            foreach (var cell in cells)
+            {
+                Assert.Contains(game.Snakes, s =>
+                    Math.Abs(cell.X - attack.AimPoint(game, s).X) <= attack.Spread + RockFallAttack.RockSize
+                    && Math.Abs(cell.Y - attack.AimPoint(game, s).Y) <= attack.Spread + RockFallAttack.RockSize);
+            }
+        }
+    }
+
+    [Fact]
+    public void RoiDa_NhamTruoc_DungOMepBan()
+    {
+        var (game, _) = Create(15, 10, 1);
+        var left = game.Snakes[1]; // Đầu (12, 8), đi sang trái. Lead 2: nhắm trước 30 ô, quá mép nên dừng ở (0, 8).
+
+        Assert.Equal(new Point(2, 8), new RockFallAttack().AimPoint(game, left));
+        Assert.Equal(new Point(0, 8), new RockFallAttack { Lead = 2 }.AimPoint(game, left));
+        Assert.Equal(left.Head, new RockFallAttack { Lead = 0 }.AimPoint(game, left));
+    }
+
+    [Fact]
     public void RoiDa_KhongConRan_VanRoiTrongBan()
     {
         var (game, boss) = Create(15, 10, 3);
@@ -146,6 +179,103 @@ public class BossAttackTests
 
         Assert.NotEmpty(cells);
         Assert.All(cells, c => Assert.True(game.Grid.Contains(c)));
+    }
+
+    // ---------------- Boss nổi giận: đòn to hơn, chặn trước mặt ----------------
+
+    // Interval 100 ms, nổi giận: báo trước 1,5 / 1,875 = 0,8 giây = 8 tick, nên "trước mặt" là 8 ô phía trước đầu rắn.
+    private static (GameEngine Game, Boss Boss) CreateEnraged(int width, int height, int seed)
+    {
+        var (game, boss) = Create(width, height, seed);
+        game.Rules.OfType<BossRule>().Single().DamageBoss(game, boss.MaxHealth / 2 + 1);
+        Assert.True(boss.IsEnraged);
+        return (game, boss);
+    }
+
+    [Theory]
+    [MemberData(nameof(Boards))]
+    public void NoiGian_HaiDon_VanOHopLe_LuonConLoiNe(int width, int height)
+    {
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = CreateEnraged(width, height, seed);
+            AssertFair(game, boss, new LineSweepAttack().ChooseCells(game, boss));
+            AssertFair(game, boss, new RockFallAttack().ChooseCells(game, boss));
+        }
+    }
+
+    [Fact]
+    public void NoiGian_TruocMat_LaChoDauRanSeToiLucDonDanh()
+    {
+        var (game, _) = CreateEnraged(26, 17, 1);
+        var right = game.Snakes[0]; // Đầu (2, 1) đi phải.
+        var left = game.Snakes[1]; // Đầu (23, 15) đi trái.
+
+        Assert.Equal(new Point(10, 1), BossAttackSafety.InFront(game, right, new RockFallAttack()));
+        Assert.Equal(new Point(15, 15), BossAttackSafety.InFront(game, left, new RockFallAttack()));
+    }
+
+    [Fact]
+    public void NoiGian_SapDungMepBan_KhongChanTruocMat()
+    {
+        // Bàn 10 ô: rắn đi phải từ x = 2 chỉ đi được 7 ô là tới mép, chưa tới lúc đòn đánh: không chặn ở chân tường.
+        var (game, _) = CreateEnraged(10, 10, 1);
+
+        Assert.Null(BossAttackSafety.InFront(game, game.Snakes[0], new RockFallAttack()));
+    }
+
+    [Fact]
+    public void NoiGian_RoiDa_NamKhoi3x3_CoKhoiNgayTruocMat()
+    {
+        var attack = new RockFallAttack();
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = CreateEnraged(26, 17, seed);
+            var cells = attack.ChooseCells(game, boss);
+
+            Assert.True(cells.Count <= attack.EnragedRocks * attack.EnragedRockSize * attack.EnragedRockSize);
+            Assert.True(cells.Count > attack.Rocks * RockFallAttack.RockSize * RockFallAttack.RockSize);
+            foreach (var snake in game.Snakes)
+            {
+                var front = BossAttackSafety.InFront(game, snake, attack)!.Value;
+                if (!boss.Contains(front))
+                {
+                    Assert.Contains(front, cells);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void NoiGian_QuetHangCot_HaiDuongQuaBoss_VaDuongCatTruocMat()
+    {
+        var attack = new LineSweepAttack();
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var (game, boss) = CreateEnraged(26, 17, seed);
+            var cells = attack.ChooseCells(game, boss).ToHashSet();
+
+            // Hai rắn đều đi ngang, nên đường cắt trước mặt là trọn cột qua ô trước mặt (trừ ô boss).
+            foreach (var snake in game.Snakes)
+            {
+                var front = BossAttackSafety.InFront(game, snake, attack)!.Value;
+                for (int y = 0; y < game.Grid.Height; y++)
+                {
+                    var cell = new Point(front.X, y);
+                    if (!boss.Contains(cell) && !BossAttackSafety.Neighbors(snake.Head).Contains(cell))
+                    {
+                        Assert.Contains(cell, cells);
+                    }
+                }
+            }
+
+            // Cả hai hàng hoặc cả hai cột của boss: ô ngay cạnh boss trên đường đó đều bị đánh.
+            bool bothRows = Enumerable.Range(0, Boss.Size).All(k =>
+                Enumerable.Range(0, game.Grid.Width).Count(x => cells.Contains(new Point(x, boss.Position.Y + k))) >= game.Grid.Width - Boss.Size - 3);
+            bool bothCols = Enumerable.Range(0, Boss.Size).All(k =>
+                Enumerable.Range(0, game.Grid.Height).Count(y => cells.Contains(new Point(boss.Position.X + k, y))) >= game.Grid.Height - Boss.Size - 3);
+            Assert.True(bothRows || bothCols, $"seed {seed}: không thấy hai hàng/cột qua boss.");
+        }
     }
 
     // ---------------- Trong chế độ Đánh boss ----------------

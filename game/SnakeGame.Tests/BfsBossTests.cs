@@ -38,6 +38,7 @@ namespace SnakeGame.Tests
             var bossRule = new BossRule(new[] { attack })
             {
                 MoveSeconds = 0,
+                MinWarningTicks = 1, // Đòn thử báo trước 0,01 giây: đúng 1 tick, không bị sàn 6 tick
                 StartDelaySeconds = 0.01, // Sau 1 tick sẽ chuyển sang giai đoạn Warning
             };
 

@@ -46,8 +46,10 @@ internal static class RetroLayout
                 SetFont(form, "label1", 24);
                 SetText(form, "lbMapSize", "Cỡ bản đồ:", 9.5f);
                 SetText(form, "lbSpeed", "Tốc độ:", 9.5f);
+                SetText(form, "lbFoodCount", "Số mồi:", 9.5f);
                 SetFont(form, "cboMapSize", 11);
                 SetFont(form, "cboSpeed", 11);
+                SetFont(form, "cboFoodCount", 11);
                 SetFont(form, "btnBatDau", 13);
                 if (Find<FlowLayoutPanel>(form, "GameModeFlowPanel") is { } flow)
                     foreach (var card in flow.Controls.OfType<CheckBox>())
@@ -187,7 +189,7 @@ internal static class RetroLayout
         }
     }
 
-    /// <summary>Chọn chế độ: tiêu đề, thanh chọn cỡ bản đồ và tốc độ trong khung, lưới thẻ 3 cột, nút Bắt đầu.</summary>
+    /// <summary>Chọn chế độ: tiêu đề, thanh chọn cỡ bản đồ, tốc độ, số mồi trong khung, lưới thẻ 3 cột, nút Bắt đầu.</summary>
     private static void ModeSelect(RetroForm form)
     {
         var d = new Design(form);
@@ -202,16 +204,18 @@ internal static class RetroLayout
             bar.Height = d.H(70);
             int left = (bar.Width - d.W(gridWidth)) / 2;
             int mid = d.H(35);
-            void Row(string label, string combo, int x)
+            // Ba cột 212 px: nhãn bên trái, ô chọn sát mép phải của cột.
+            void Row(string label, string combo, int x, int comboWidth)
             {
                 if (Find<Label>(form, label) is not { } l || Find<ComboBox>(form, combo) is not { } c)
                     return;
                 l.Location = new Point(left + d.W(x), mid - l.Height / 2);
-                c.Width = d.W(170);
-                c.Location = new Point(left + d.W(x + 290) - c.Width, mid - c.Height / 2);
+                c.Width = d.W(comboWidth);
+                c.Location = new Point(left + d.W(x + 198) - c.Width, mid - c.Height / 2);
             }
-            Row("lbMapSize", "cboMapSize", 16);
-            Row("lbSpeed", "cboSpeed", 330);
+            Row("lbMapSize", "cboMapSize", 12, 90);
+            Row("lbSpeed", "cboSpeed", 226, 106);
+            Row("lbFoodCount", "cboFoodCount", 428, 64);
             form.Boxes.Insert(0, new RetroBox
             {
                 Bounds = f => Rectangle.Inflate(new Rectangle(f.ToForm(bar).Left + left, f.ToForm(bar).Top + d.H(9), d.W(gridWidth), d.H(52)), 0, 0),

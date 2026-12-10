@@ -27,9 +27,34 @@ namespace SnakeGame.UI
         /// </summary>
         private HashSet<GameMode> _blockedModes = new();
         public GameSettings? Settings { get; private set; }
+
+        /// <summary>Chọn số mồi cùng lúc trên bàn (<see cref="GameSettings.AllowedFoodCounts"/>). Tạo bằng code, không qua Designer.</summary>
+        private readonly ComboBox cboFoodCount = new()
+        {
+            Name = "cboFoodCount",
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Font = new Font("Segoe UI", 14F),
+            Size = new Size(120, 39),
+        };
+
+        private readonly Label lbFoodCount = new()
+        {
+            Name = "lbFoodCount",
+            AutoSize = true,
+            Font = new Font("Segoe UI", 12F),
+            Text = "Số mồi",
+        };
+
         public ModeSelectForm()
         {
             InitializeComponent();
+            foreach (int count in GameSettings.AllowedFoodCounts)
+            {
+                cboFoodCount.Items.Add(count);
+            }
+            cboFoodCount.SelectedIndex = 0;
+            panel2.Controls.Add(lbFoodCount);
+            panel2.Controls.Add(cboFoodCount);
             CreateCheckBox();
             // Tùy chọn mặc định combobox khi chơi
             ModeName = ModeCatalog.Describe([GameMode.Classic]);
@@ -153,7 +178,8 @@ namespace SnakeGame.UI
 
             GameSettings settings = GameSettings.Create(
                 (MapSize)cboMapSize.SelectedIndex,
-                (GameSpeed)cboSpeed.SelectedIndex
+                (GameSpeed)cboSpeed.SelectedIndex,
+                (int)cboFoodCount.SelectedItem!
             );
 
 
