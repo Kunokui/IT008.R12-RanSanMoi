@@ -5,7 +5,7 @@ using SnakeGame.Core.Modes;
 
 namespace SnakeGame.Tests;
 
-/// <summary>Số mồi đạn trên bàn theo số mồi người chơi chọn (1, 3, 5, 7, 10), ít nhất 1.</summary>
+/// <summary>Số mồi đạn trên bàn theo số mồi người chơi chọn: nửa số mồi (làm tròn lên), từ 1 tới MaxBulletFood (3).</summary>
 public class BossBulletFoodCountTests
 {
     private static (GameEngine Game, BossRule Rule, Snake Snake) Create(int foodCount, int? bulletFoods = null)
@@ -25,9 +25,11 @@ public class BossBulletFoodCountTests
     [Theory]
     [InlineData(0, 1)] // không mồi thường vẫn có 1 mồi đạn
     [InlineData(1, 1)]
-    [InlineData(5, 5)]
-    [InlineData(10, 10)]
-    public void SoMoiDan_BangSoMoiDaChon(int foodCount, int expected)
+    [InlineData(3, 2)]
+    [InlineData(5, 3)]
+    [InlineData(7, 3)]
+    [InlineData(10, 3)] // nhiều mồi thì mồi đạn vẫn chỉ tới 3
+    public void SoMoiDan_NuaSoMoiDaChon_ToiDa3(int foodCount, int expected)
     {
         var (game, rule, _) = Create(foodCount);
 
@@ -48,7 +50,16 @@ public class BossBulletFoodCountTests
         game.Tick();
 
         Assert.Equal(4, snake.Length);
-        Assert.Equal(5, Bullets(game));
+        Assert.Equal(3, Bullets(game));
+    }
+
+    [Fact]
+    public void MaxBulletFood_DoiDuocGioiHan()
+    {
+        var rule = new BossRule { MaxBulletFood = 5 };
+
+        Assert.Equal(5, rule.BulletFoodTarget(new GameSettings { FoodCount = 10 }));
+        Assert.Equal(1, new BossRule { MaxBulletFood = 0 }.BulletFoodTarget(new GameSettings { FoodCount = 10 }));
     }
 
     [Fact]
