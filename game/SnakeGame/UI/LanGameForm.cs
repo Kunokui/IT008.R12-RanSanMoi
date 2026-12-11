@@ -1,4 +1,5 @@
 using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 using SnakeGame.Network;
 
@@ -63,6 +64,12 @@ public sealed class LanGameForm : RetroForm
         _engine.GameOver += OnHostGameOver;
         _engine.FoodEaten += OnHostFoodEaten;
         _engine.SnakeDied += OnHostSnakeDied;
+        if (HostBossRule is { } bossRule)
+        {
+            bossRule.BossDamaged += OnHostBossDamaged;
+            bossRule.AttackStarted += OnHostBossAttack;
+            bossRule.BossEnraged += OnHostBossEnraged;
+        }
         _engine.Start();
         host.SendState(_engine.CreateSnapshot()); // Khách thấy bàn ngay, không phải chờ tick đầu.
 
@@ -103,6 +110,7 @@ public sealed class LanGameForm : RetroForm
         ClientSize = new Size(900, 640);
         MinimumSize = new Size(480, 400);
         KeyPreview = true;
+        GameAudio.Preload(); // nạp sẵn file âm thanh, tiếng đầu tiên trong ván không làm khựng
     }
 
     /// <summary>Điểm từng rắn khi hết ván, theo thứ tự rắn.</summary>
@@ -110,6 +118,15 @@ public sealed class LanGameForm : RetroForm
 
     /// <summary>Rắn thắng khi hết ván, null là hoà.</summary>
     public int? WinnerId { get; private set; }
+
+    /// <summary>Ván đánh boss: hết ván vì boss hết máu.</summary>
+    public bool BossDefeated { get; private set; }
+
+    /// <summary>Ván chơi chung (đánh boss): hai máy cùng thắng hoặc cùng thua, không tính ai thắng riêng.</summary>
+    public bool IsCooperative => _engine.IsCooperative;
+
+    // Máy chủ: BossRule có từ GameSettings. Máy khách: ApplySnapshot tự thêm khi snapshot có boss.
+    private BossRule? HostBossRule => _engine.Rules.OfType<BossRule>().FirstOrDefault();
 
     protected override void OnShown(EventArgs e)
     {
@@ -210,6 +227,12 @@ public sealed class LanGameForm : RetroForm
 
     private void OnHostSnakeDied(object? sender, SnakeDiedEventArgs e) => GameAudio.PlaySound(GameSound.Death);
 
+    private void OnHostBossDamaged(object? sender, BossDamagedEventArgs e) => GameAudio.PlaySound(GameSound.BossHit);
+
+    private void OnHostBossAttack(object? sender, BossAttackEventArgs e) => GameAudio.PlaySound(GameSound.BossAttack);
+
+    private void OnHostBossEnraged(object? sender, BossDamagedEventArgs e) => GameAudio.PlaySound(GameSound.BossEnraged);
+
     // ---------------- Máy khách ----------------
 
     private void OnClientTick(object? sender, EventArgs e)
@@ -265,7 +288,8 @@ public sealed class LanGameForm : RetroForm
 
     /// <summary>
     /// Tiếng cần phát khi máy khách chuyển từ <paramref name="before"/> sang <paramref name="after"/>: có rắn vừa chết
-    /// thì tiếng chết; có rắn vừa ăn thì tiếng ăn (mồi đặc biệt thì tiếng mồi đặc biệt). Mỗi loại tối đa một lần.
+    /// thì tiếng chết; có rắn vừa ăn thì tiếng ăn (mồi đặc biệt thì tiếng mồi đặc biệt); boss mất máu, bắt đầu đánh,
+    /// vừa nổi giận thì tiếng tương ứng như <c>GameForm</c>. Mỗi loại tối đa một lần.
     /// </summary>
     /// <remarks>
     /// Rắn ăn mồi nào thì xem mồi của <paramref name="before"/> nằm đúng ô đầu rắn trong <paramref name="after"/>.
@@ -311,6 +335,27 @@ public sealed class LanGameForm : RetroForm
         if (ate)
         {
             sounds.Add(special ? GameSound.SpecialFood : GameSound.Eat);
+        }
+
+        if (before.Boss is { } oldBoss && after.Boss is { } boss)
+        {
+            if (boss.Health < oldBoss.Health)
+            {
+                sounds.Add(GameSound.BossHit);
+            }
+
+            // Nổi giận khi còn dưới nửa máu (Boss.IsEnraged).
+            bool wasEnraged = oldBoss.Health > 0 && oldBoss.Health * 2 < oldBoss.MaxHealth;
+            bool isEnraged = boss.Health > 0 && boss.Health * 2 < boss.MaxHealth;
+            if (isEnraged && !wasEnraged)
+            {
+                sounds.Add(GameSound.BossEnraged);
+            }
+
+            if (boss.Phase == BossPhase.Attacking && oldBoss.Phase != BossPhase.Attacking)
+            {
+                sounds.Add(GameSound.BossAttack);
+            }
         }
 
         return sounds;
@@ -395,7 +440,8 @@ public sealed class LanGameForm : RetroForm
             return effects.Count == 0 ? text : $"{text} [{string.Join(", ", effects)}]";
         });
         string buffer = _client is null ? string.Empty : $", đệm {_client.Buffer.Target}";
-        _hud.Text = $"{string.Join("    ", parts)}    |    ping {ping}{buffer}";
+        string boss = HostBossRule?.Boss is { } b ? $"    |    BOSS {Math.Max(0, b.Health)}/{b.MaxHealth}" : string.Empty;
+        _hud.Text = $"{string.Join("    ", parts)}{boss}    |    ping {ping}{buffer}";
     }
 
     // Hết ván: dừng vòng chơi, hiện chữ hết ván, chờ GameOverDelayMs rồi đóng với kết quả OK (máy chủ đã gửi kết
@@ -420,6 +466,22 @@ public sealed class LanGameForm : RetroForm
     // (CloseWith) để không cắt tiếng rắn chết, như GameForm.
     private void ShowEndOverlay()
     {
+        BossDefeated = HostBossRule?.Boss?.IsDefeated ?? false;
+        if (IsCooperative)
+        {
+            // Đánh boss chơi chung: hai máy cùng hạ được boss hoặc cùng thua.
+            _iWon = BossDefeated;
+            _board.OverlayTitle = BossDefeated ? "HẠ ĐƯỢC BOSS!" : "GAME OVER";
+            _board.OverlayColor = BossDefeated ? RetroTheme.Yellow : RetroTheme.Red;
+            _board.OverlayDetail = "Enter để xem kết quả";
+            if (_iWon)
+            {
+                GameAudio.PlaySound(GameSound.Win);
+            }
+
+            return;
+        }
+
         _iWon = WinnerId == _myId;
         if (_iWon)
         {
@@ -467,6 +529,12 @@ public sealed class LanGameForm : RetroForm
             _engine.GameOver -= OnHostGameOver;
             _engine.FoodEaten -= OnHostFoodEaten;
             _engine.SnakeDied -= OnHostSnakeDied;
+            if (HostBossRule is { } bossRule)
+            {
+                bossRule.BossDamaged -= OnHostBossDamaged;
+                bossRule.AttackStarted -= OnHostBossAttack;
+                bossRule.BossEnraged -= OnHostBossEnraged;
+            }
         }
 
         base.OnFormClosed(e);

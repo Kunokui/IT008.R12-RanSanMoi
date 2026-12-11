@@ -28,6 +28,40 @@ namespace SnakeGame.UI
         private HashSet<GameMode> _blockedModes = new();
         public GameSettings? Settings { get; private set; }
 
+        /// <summary>
+        /// Các chế độ đã chọn khi bấm nút xác nhận. Sảnh LAN dùng để tạo <see cref="GameSettings"/> mới cho từng ván
+        /// (rule như <c>BossRule</c> giữ trạng thái nên không dùng lại được giữa hai ván).
+        /// </summary>
+        public IReadOnlyList<GameMode> SelectedModes { get; private set; } = [GameMode.Classic];
+
+        /// <summary>Chữ trên nút xác nhận (mặc định "BẮT ĐẦU"; sảnh LAN đổi thành "CHỌN" vì chưa vào ván ngay).</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string ConfirmText
+        {
+            get => btnBatDau.Text;
+            set => btnBatDau.Text = value;
+        }
+
+        /// <summary>Chọn sẵn chế độ, cỡ bàn, tốc độ, số mồi (mở lại form để đổi lựa chọn trước đó).</summary>
+        public void Preselect(IReadOnlyCollection<GameMode> modes, MapSize map, GameSpeed speed, int foodCount)
+        {
+            foreach (var (mode, checkBox) in _modeCheckBoxes)
+            {
+                checkBox.Checked = modes.Contains(mode);
+            }
+
+            cboMapSize.SelectedIndex = (int)map;
+            cboSpeed.SelectedIndex = (int)speed;
+            int food = cboFoodCount.Items.IndexOf(foodCount);
+            if (food >= 0)
+            {
+                cboFoodCount.SelectedIndex = food;
+            }
+
+            ModeName = ModeCatalog.Describe(modes.ToList());
+            RefreshModeStates();
+        }
+
         /// <summary>Chọn số mồi cùng lúc trên bàn (<see cref="GameSettings.AllowedFoodCounts"/>). Tạo bằng code, không qua Designer.</summary>
         private readonly ComboBox cboFoodCount = new()
         {
@@ -189,6 +223,7 @@ namespace SnakeGame.UI
 
             ModeCatalog.Apply(settings, selectedModes);
             ModeName = ModeCatalog.Describe(selectedModes);
+            SelectedModes = selectedModes;
 
             Settings = settings;
             DialogResult = DialogResult.OK;

@@ -32,22 +32,57 @@ public class SnapshotBufferTests
     }
 
     [Fact]
-    public void GoiToiDon_NhaRaDeuNhip_MoiGoiCachNhauMotInterval()
+    public void GoiToiDon_PhatLienTungGoi_KhongBoGoi_KhongNhanhQuaMucDuoiKip()
     {
         var buffer = new SnapshotBuffer();
-        // Mạng dồn: 3 gói tới cùng lúc ở 0 ms, 3 gói tiếp theo cùng lúc ở 450 ms.
-        // Chạy tới 890 ms: gói 6 nhả ở 750 ms, tới 900 ms mới là lúc cần gói 7 (luồng gói thử đã hết).
-        var shown = Play(buffer, 0, 890, t => t switch
+        // Mạng dồn kiểu điểm phát điện thoại: cứ 450 ms tới 3 gói cùng lúc, suốt 9 giây (60 gói).
+        long tick = 1;
+        var shown = Play(buffer, 0, 9000, t => t % 450 == 0 && t < 9000
+            ? [Snap(tick++), Snap(tick++), Snap(tick++)]
+            : []);
+
+        // Không bỏ gói nào, đúng thứ tự: rắn đi liền ô.
+        Assert.Equal(Enumerable.Range(1, shown.Count).Select(i => (long)i), shown.Select(s => s.Tick));
+        Assert.Equal(0, buffer.Dropped);
+        Assert.True(shown.Count >= 55);
+
+        // Mỗi gói giữ ít nhất mức đuổi kịp (3/4 interval), không phát dồn.
+        var gaps = shown.Zip(shown.Skip(1), (a, b) => b.At - a.At).ToList();
+        Assert.All(gaps, gap => Assert.True(gap >= Interval * SnapshotBuffer.CatchUpPercent / 100 - 10, $"gap {gap}"));
+
+        // Khựng vài lần đầu ván rồi độ đệm tự nâng cho vừa mạng.
+        Assert.InRange(buffer.Underruns, 0, 3);
+    }
+
+    [Fact]
+    public void GoiDonVuaPhai_DuoiKip_KhongBoGoi_TreGiamDan()
+    {
+        var buffer = new SnapshotBuffer();
+        // Đang đều nhịp thì mạng khựng 450 ms: gói của 1050, 1200, 1350 ms tới dồn cùng gói 1500 ms.
+        // Máy khách phát nhanh hơn một chút cho kịp, không bỏ gói, rồi trễ trở lại như trước.
+        long tick = 1;
+        var shown = Play(buffer, 0, 4500, t => t switch
         {
-            0 => [Snap(1), Snap(2), Snap(3)],
-            450 => [Snap(4), Snap(5), Snap(6)],
+            1500 => [Snap(tick++), Snap(tick++), Snap(tick++), Snap(tick++)],
+            >= 1050 and < 1500 => [],
+            _ when t % Interval == 0 => [Snap(tick++)],
             _ => [],
         });
 
-        Assert.Equal(new long[] { 1, 2, 3, 4, 5, 6 }, shown.Select(s => s.Tick));
-        var gaps = shown.Zip(shown.Skip(1), (a, b) => b.At - a.At).ToList();
-        Assert.All(gaps, gap => Assert.InRange(gap, Interval - 10, Interval + 10));
-        Assert.Equal(0, buffer.Underruns);
+        Assert.Equal(0, buffer.Dropped);
+        Assert.Equal(Enumerable.Range(1, shown.Count).Select(i => (long)i), shown.Select(s => s.Tick));
+        Assert.True(buffer.Count <= buffer.Target + 1, $"còn {buffer.Count} gói chờ, độ đệm {buffer.Target}");
+    }
+
+    [Fact]
+    public void BatDau_DoDemNhoNhat_CoGoiLaPhatNgay()
+    {
+        var buffer = new SnapshotBuffer();
+
+        Assert.Equal(SnapshotBuffer.MinTarget, buffer.Target);
+        Assert.Null(buffer.Next(0));
+        buffer.Add(Snap(1));
+        Assert.Equal(1, buffer.Next(10)?.TickCount);
     }
 
     [Fact]
@@ -55,11 +90,13 @@ public class SnapshotBufferTests
     {
         var buffer = new SnapshotBuffer();
         buffer.Add(Snap(1));
+        Play(buffer, 0, 400); // Phát gói 1 rồi hết gói: độ đệm lên 2.
+        Assert.Equal(2, buffer.Target);
 
-        Assert.True(buffer.Target >= 2);
-        Assert.Null(buffer.Next(0));
         buffer.Add(Snap(2));
-        Assert.Equal(1, buffer.Next(10)?.TickCount);
+        Assert.Null(buffer.Next(410));
+        buffer.Add(Snap(3));
+        Assert.Equal(2, buffer.Next(420)?.TickCount);
     }
 
     [Fact]
@@ -100,15 +137,19 @@ public class SnapshotBufferTests
     {
         var buffer = new SnapshotBuffer();
         buffer.Add(Snap(0));
+        Play(buffer, 0, 400); // Hết gói một lần: độ đệm lên 2, giờ mới có chỗ để giảm.
         buffer.Add(Snap(1));
-        buffer.Next(0);
+        buffer.Add(Snap(1));
+        buffer.Next(410);
         int before = buffer.Target;
+        int underruns = buffer.Underruns;
+        Assert.True(before > SnapshotBuffer.MinTarget);
 
         // Mỗi interval tới đúng một gói, suốt 11 giây.
         long tick = 2;
-        Play(buffer, 10, 11_000, t => t % Interval == 0 ? [Snap(tick++)] : []);
+        Play(buffer, 420, 11_000, t => t % Interval == 0 ? [Snap(tick++)] : []);
 
-        Assert.Equal(0, buffer.Underruns);
+        Assert.Equal(underruns, buffer.Underruns);
         Assert.True(buffer.Target < before);
     }
 

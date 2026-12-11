@@ -22,9 +22,17 @@ public sealed class LanLobbyForm : RetroForm
         "Wi-Fi trường thường bị Windows xếp là mạng Public và chặn các máy nối thẳng với nhau, " +
         "nên dùng điểm phát Wi-Fi điện thoại (chọn mạng Private) hoặc Radmin VPN (nhập IP 26.x).";
 
-    private readonly ComboBox _cboMode = NewCombo("Cổ điển", "Không viền");
-    private readonly ComboBox _cboMap = NewCombo("Nhỏ (15 × 10)", "Vừa (26 × 17)", "Lớn (35 × 24)");
-    private readonly ComboBox _cboSpeed = NewCombo("Chậm", "Bình thường", "Nhanh");
+    private static readonly string[] MapNames = ["Nhỏ (15 × 10)", "Vừa (26 × 17)", "Lớn (35 × 24)"];
+    private static readonly string[] SpeedNames = ["Chậm", "Bình thường", "Nhanh"];
+
+    // Lựa chọn của chủ phòng, chọn bằng màn chọn chế độ như chơi đơn (ModeSelectForm). Mỗi ván tạo GameSettings mới.
+    private IReadOnlyList<GameMode> _modes = [GameMode.Classic];
+    private MapSize _map = MapSize.Medium;
+    private GameSpeed _speed = GameSpeed.Normal;
+    private int _foodCount = 1;
+
+    private readonly Label _lblModes = new() { Name = "lanModeSummary", AutoSize = true };
+    private readonly Button _btnModes = new() { Name = "lanModeButton", Text = "Chọn chế độ", AutoSize = true };
     private readonly NumericUpDown _numHostPort = NewPort();
     private readonly Button _btnHost = new() { Text = "Tạo phòng", AutoSize = true };
     private readonly TextBox _txtAddresses = new()
@@ -61,9 +69,7 @@ public sealed class LanLobbyForm : RetroForm
         Font = new Font("Segoe UI", 10F);
         ClientSize = new Size(620, 560);
 
-        _cboMode.SelectedIndex = 0;
-        _cboMap.SelectedIndex = 1;
-        _cboSpeed.SelectedIndex = 1;
+        UpdateModeSummary();
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1 };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -78,6 +84,7 @@ public sealed class LanLobbyForm : RetroForm
         root.Controls.Add(bottom, 0, 3);
         Controls.Add(root);
 
+        _btnModes.Click += OnModesClick;
         _btnHost.Click += OnHostClick;
         _btnJoin.Click += OnJoinClick;
         _btnBack.Click += (_, _) => Close();
@@ -101,9 +108,8 @@ public sealed class LanLobbyForm : RetroForm
         var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        AddRow(table, "Chế độ", _cboMode);
-        AddRow(table, "Bản đồ", _cboMap);
-        AddRow(table, "Tốc độ", _cboSpeed);
+        AddRow(table, "Chế độ", _lblModes);
+        AddRow(table, string.Empty, _btnModes);
         AddRow(table, "Cổng", _numHostPort);
         AddRow(table, string.Empty, _btnHost);
         table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -129,6 +135,27 @@ public sealed class LanLobbyForm : RetroForm
     }
 
     // ---------------- Tạo phòng ----------------
+
+    // Mở màn chọn chế độ của chơi đơn (đủ mọi chế độ, cỡ bàn, tốc độ, số mồi), chọn sẵn lựa chọn hiện tại.
+    private void OnModesClick(object? sender, EventArgs e)
+    {
+        using var form = new ModeSelectForm { ConfirmText = "CHỌN" };
+        form.Preselect(_modes.ToList(), _map, _speed, _foodCount);
+        if (form.ShowDialog(this) != DialogResult.OK || form.Settings is not GameSettings settings)
+        {
+            return;
+        }
+
+        _modes = form.SelectedModes;
+        _map = settings.Map;
+        _speed = settings.Speed;
+        _foodCount = settings.FoodCount;
+        UpdateModeSummary();
+    }
+
+    private void UpdateModeSummary() =>
+        _lblModes.Text = $"{ModeCatalog.Describe(_modes.ToList())}{Environment.NewLine}" +
+            $"Bàn {MapNames[(int)_map]}, {SpeedNames[(int)_speed].ToLowerInvariant()}, {_foodCount} mồi";
 
     private void OnHostClick(object? sender, EventArgs e)
     {
@@ -307,7 +334,7 @@ public sealed class LanLobbyForm : RetroForm
         _roundsPlayed++;
         if (result == DialogResult.OK && host.IsConnected)
         {
-            using var ketqua = new MultiplayerGameOverForm(game.Scores, game.WinnerId);
+            using var ketqua = new MultiplayerGameOverForm(game.Scores, game.WinnerId, game.BossDefeated, game.IsCooperative);
             if (ketqua.ShowDialog(this) == DialogResult.OK && host.IsConnected)
             {
                 _hostWantsRound = true;
@@ -340,7 +367,7 @@ public sealed class LanLobbyForm : RetroForm
                 var result = game.ShowDialog(this);
             if (result == DialogResult.OK && client.IsConnected)
             {
-                using var ketqua = new MultiplayerGameOverForm(game.Scores, game.WinnerId);
+                using var ketqua = new MultiplayerGameOverForm(game.Scores, game.WinnerId, game.BossDefeated, game.IsCooperative);
                 if (ketqua.ShowDialog(this) == DialogResult.OK && client.IsConnected)
                 {
                     client.ClearRound();
@@ -380,9 +407,8 @@ public sealed class LanLobbyForm : RetroForm
 
     private GameSettings CreateSettings()
     {
-        var settings = GameSettings.Create((MapSize)_cboMap.SelectedIndex, (GameSpeed)_cboSpeed.SelectedIndex);
-        var mode = _cboMode.SelectedIndex == 1 ? GameMode.Borderless : GameMode.Classic;
-        ModeCatalog.Apply(settings, new[] { mode });
+        var settings = GameSettings.Create(_map, _speed, _foodCount);
+        ModeCatalog.Apply(settings, _modes.ToList());
 
         // LanGameForm tự tạo 2 rắn; danh sách này chỉ để ván được tính là nhiều người.
         settings.Players = new[] { PlayerKind.Arrows, PlayerKind.Wasd };
@@ -413,9 +439,7 @@ public sealed class LanLobbyForm : RetroForm
 
     private void SetHostOptionsEnabled(bool enabled)
     {
-        _cboMode.Enabled = enabled;
-        _cboMap.Enabled = enabled;
-        _cboSpeed.Enabled = enabled;
+        _btnModes.Enabled = enabled;
         _numHostPort.Enabled = enabled;
     }
 

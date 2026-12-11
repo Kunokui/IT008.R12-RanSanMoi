@@ -71,6 +71,9 @@ namespace SnakeGame.UI
             return players;
         }
 
+        /// <summary>Nạp sẵn các file âm thanh (lần đầu gọi bất kỳ hàm nào của lớp này mới nạp, mất vài chục ms).</summary>
+        public static void Preload() => _ = Players.Count;
+
         public static void PlaySound(GameSound sound)
         {
             if (Enabled && Players.TryGetValue(sound, out var player))

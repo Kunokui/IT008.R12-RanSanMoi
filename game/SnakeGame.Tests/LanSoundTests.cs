@@ -1,4 +1,5 @@
 using SnakeGame.Core;
+using SnakeGame.Core.Bosses;
 using SnakeGame.Core.Foods;
 using SnakeGame.UI;
 
@@ -12,6 +13,12 @@ public class LanSoundTests
 
     private static SnakeSnapshot Snake(int id, Point head, bool alive = true, int score = 0) =>
         new(id, new[] { head, new Point(head.X - 1, head.Y) }, Direction.Right, alive, score, 0);
+
+    private static BossSnapshot Boss(int health, BossPhase phase = BossPhase.Idle) =>
+        new(new Point(7, 5), health, 50, 0, phase, 3, null, [], [], []);
+
+    private static GameSnapshot WithBoss(BossSnapshot boss) =>
+        Snap(new[] { Snake(0, new(1, 1)) }) with { Boss = boss };
 
     private static FoodSnapshot Food(Point at, FoodType type = FoodType.Normal) => new(at, type, 1, 1, null);
 
@@ -58,5 +65,28 @@ public class LanSoundTests
 
         Assert.Equal(new[] { GameSound.Death }, LanGameForm.SoundsBetween(before, after));
         Assert.Empty(LanGameForm.SoundsBetween(after, after));
+    }
+
+    [Fact]
+    public void BossMatMau_TiengTrungDon()
+    {
+        Assert.Equal(new[] { GameSound.BossHit }, LanGameForm.SoundsBetween(WithBoss(Boss(50)), WithBoss(Boss(47))));
+    }
+
+    [Fact]
+    public void BossXuongDuoiNuaMau_ThemTiengNoiGian_ChiMotLan()
+    {
+        var sounds = LanGameForm.SoundsBetween(WithBoss(Boss(26)), WithBoss(Boss(24)));
+        Assert.Equal(new[] { GameSound.BossHit, GameSound.BossEnraged }, sounds);
+
+        Assert.Equal(new[] { GameSound.BossHit }, LanGameForm.SoundsBetween(WithBoss(Boss(24)), WithBoss(Boss(20))));
+    }
+
+    [Fact]
+    public void BossBatDauDanh_TiengDanh()
+    {
+        Assert.Equal(new[] { GameSound.BossAttack },
+            LanGameForm.SoundsBetween(WithBoss(Boss(50, BossPhase.Warning)), WithBoss(Boss(50, BossPhase.Attacking))));
+        Assert.Empty(LanGameForm.SoundsBetween(WithBoss(Boss(50, BossPhase.Attacking)), WithBoss(Boss(50, BossPhase.Attacking))));
     }
 }
