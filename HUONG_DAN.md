@@ -184,6 +184,40 @@ Mở **Visual Studio Installer → Modify**, tick **.NET desktop development**, 
 
 ---
 
-## 6. Tóm tắt một dòng
+## 6. Tạo bản phát hành (chạy trên máy không cài .NET)
+
+Bản phát hành là **một file `SnakeGame.exe` đã gói sẵn .NET bên trong** (self-contained, Windows 64-bit), kèm thư mục `Resources\Audio\` chứa 8 file âm thanh. Máy chơi không cần cài .NET hay Visual Studio.
+
+**Cách nhanh:** mở PowerShell ở thư mục gốc repo, chạy
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\phat-hanh.ps1
+```
+
+Script chạy lệnh dưới đây, kiểm tra đủ 8 file âm thanh rồi nén thành `publish\RanSanMoi-win-x64.zip`.
+
+**Lệnh đầy đủ** (nếu muốn tự chạy):
+
+```powershell
+dotnet publish game\SnakeGame\SnakeGame.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish\RanSanMoi-win-x64
+```
+
+| Tham số | Ý nghĩa |
+|---|---|
+| `-c Release` | Bản tối ưu, không phải bản gỡ lỗi |
+| `-r win-x64 --self-contained true` | Gói luôn .NET cho Windows 64-bit vào bản phát hành |
+| `-p:PublishSingleFile=true`, `IncludeNativeLibrariesForSelfExtract=true` | Gộp hết vào một file exe |
+| `-p:EnableCompressionInSingleFile=true` | Nén exe (khoảng 50 MB thay vì khoảng 115 MB); file zip để gửi khoảng 45 MB |
+| `-p:DebugType=None` | Không kèm file `.pdb` gỡ lỗi |
+
+**Lưu ý:**
+- Lần đầu chạy, `dotnet` tự tải gói runtime .NET cho win-x64 từ nuget.org (khoảng 90 MB, lưu ở bộ nhớ đệm NuGet, các lần sau không tải lại).
+- Gửi **cả thư mục** (hoặc file zip), không gửi riêng file exe: thiếu `Resources\Audio\` thì game vẫn chạy nhưng không có tiếng.
+- Điểm cao (`highscore.json`) và lựa chọn tắt tiếng (`settings.json`) lưu cạnh file exe, nên giải nén vào thư mục ghi được (Desktop, Documents), đừng để trong `C:\Program Files`.
+- Thư mục `publish/` đã nằm trong `.gitignore`, không commit bản phát hành lên repo.
+
+---
+
+## 7. Tóm tắt một dòng
 
 > **Pull `main` → tạo nhánh → code → Commit → Push → tạo Pull Request → Đạt duyệt → Merge.**
