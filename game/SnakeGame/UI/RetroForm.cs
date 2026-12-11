@@ -90,6 +90,11 @@ public class RetroForm : Form
 
     private readonly System.Windows.Forms.Timer _blink = new() { Interval = 80 };
 
+    // Tỉ lệ WinForms đã co giãn form lúc dựng (AutoScaleMode của Designer), nhân dồn qua các lần ScaleControl
+    // trước OnLoad. Xem EvenOutAutoScale.
+    private SizeF _autoScaled = new(1f, 1f);
+    private bool _loaded;
+
     /// <summary>Bật vẽ đệm đôi để nền không nháy khi vẽ lại.</summary>
     public RetroForm()
     {
@@ -171,11 +176,36 @@ public class RetroForm : Form
         }
     }
 
+    protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+    {
+        if (!_loaded)
+            _autoScaled = new SizeF(_autoScaled.Width * factor.Width, _autoScaled.Height * factor.Height);
+        base.ScaleControl(factor, specified);
+    }
+
+    /// <summary>
+    /// Cho hai chiều co giãn cùng một tỉ lệ. Form trong Designer dùng <see cref="AutoScaleMode.Font"/>, tỉ lệ lấy theo
+    /// cỡ chữ Segoe UI 9 đo ở màn hiện tại: ở 125% là 8×20, ở 100% là 7×15, nên mở form thiết kế ở 125% trên màn 100%
+    /// thì ngang co 0,875 mà dọc co 0,75. Form bẹt đi, chữ (vẫn co đúng 0,8 theo DPI) đè lên nhau.
+    /// Giãn chiều co nhiều hơn cho bằng chiều kia; ở 125% hai chiều vốn bằng nhau nên không đổi gì.
+    /// </summary>
+    private void EvenOutAutoScale()
+    {
+        float x = _autoScaled.Width, y = _autoScaled.Height;
+        if (x <= 0 || y <= 0 || MathF.Abs(x - y) < 0.01f)
+            return;
+
+        float even = MathF.Max(x, y);
+        Scale(new SizeF(even / x, even / y));
+    }
+
     /// <summary>Tô giao diện và sắp bố cục cho form và mọi control con trước khi form hiện lần đầu.</summary>
     protected override void OnLoad(EventArgs e)
     {
+        _loaded = true;
         if (!DesignMode)
         {
+            EvenOutAutoScale();
             RetroLayout.Prepare(this);
             RetroTheme.Apply(this);
             RetroLayout.Arrange(this);
