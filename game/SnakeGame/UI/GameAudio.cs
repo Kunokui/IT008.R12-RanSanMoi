@@ -20,7 +20,21 @@ namespace SnakeGame.UI
     /// </summary>
     internal static class GameAudio
     {
-        public static bool Enabled = true;
+        /// <summary>
+        /// Bật/tắt âm thanh (phím M trong ván). Lựa chọn được lưu vào <see cref="UserSettings"/> nên mở lại game vẫn giữ.
+        /// </summary>
+        public static bool Enabled
+        {
+            get => UserSettings.Current.SoundEnabled;
+            set
+            {
+                if (UserSettings.Current.SoundEnabled == value)
+                    return;
+                UserSettings.Current.SoundEnabled = value;
+                UserSettings.Current.Save();
+            }
+        }
+
         private static readonly Dictionary<GameSound, SoundPlayer> Players = LoadPlayers();
         private static Dictionary<GameSound, SoundPlayer> LoadPlayers()
         {
