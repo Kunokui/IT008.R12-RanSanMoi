@@ -21,14 +21,19 @@ public sealed class BoardControl : Panel
     public bool ShowPlannedPath { get; set; }
 
     /// <summary>
-    /// Chữ lớn phủ lên bàn khi ván chưa bắt đầu (ví dụ "NHẤN SPACE ĐỂ BẮT ĐẦU"); null thì không vẽ.
+    /// Chữ lớn phủ lên bàn: lúc chờ bắt đầu ("NHẤN SPACE ĐỂ BẮT ĐẦU") hoặc lúc hết ván ("GAME OVER",
+    /// "HẠ ĐƯỢC BOSS!"); null thì không vẽ.
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string? StartTitle { get; set; }
+    public string? OverlayTitle { get; set; }
 
-    /// <summary>Dòng nhỏ dưới <see cref="StartTitle"/>, ví dụ người chơi nào đã sẵn sàng.</summary>
+    /// <summary>Dòng nhỏ dưới <see cref="OverlayTitle"/>, ví dụ người chơi nào đã sẵn sàng, ai thắng.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string? StartDetail { get; set; }
+    public string? OverlayDetail { get; set; }
+
+    /// <summary>Màu chữ lớn của <see cref="OverlayTitle"/>: xanh lúc chờ, đỏ khi thua, vàng khi hạ boss.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Color OverlayColor { get; set; } = RetroTheme.Green;
 
     /// <summary>Rắn chết nhấp nháy trong bấy nhiêu ms rồi biến mất khỏi bàn.</summary>
     public const int DeathBlinkMs = 2000;
@@ -139,14 +144,14 @@ public sealed class BoardControl : Panel
         {
             DrawPauseTitle(e);
         }
-        else if (StartTitle is not null)
+        else if (OverlayTitle is not null)
         {
-            DrawStartPrompt(e, StartTitle, StartDetail);
+            DrawOverlay(e, OverlayTitle, OverlayDetail, OverlayColor);
         }
     }
 
-    // Màn chờ đầu ván: phủ tối bàn, chữ phát sáng ở giữa, dòng phụ bên dưới.
-    private void DrawStartPrompt(PaintEventArgs e, string title, string? detail)
+    // Chữ phủ bàn (chờ đầu ván, hết ván): phủ tối bàn, chữ phát sáng ở giữa, dòng phụ bên dưới.
+    private void DrawOverlay(PaintEventArgs e, string title, string? detail, Color color)
     {
         using var shade = new SolidBrush(Color.FromArgb(150, BoardPalette.Background));
         e.Graphics.FillRectangle(shade, ClientRectangle);
@@ -156,7 +161,7 @@ public sealed class BoardControl : Panel
         float detailHeight = detail is null ? 0 : RetroFonts.Get(12).GetHeight(e.Graphics) * 1.8f;
         float top = (ClientSize.Height - titleHeight - detailHeight) / 2f;
 
-        BoardPalette.GlowText(e.Graphics, title, titleFont, new RectangleF(0, top, ClientSize.Width, titleHeight), RetroTheme.Green);
+        BoardPalette.GlowText(e.Graphics, title, titleFont, new RectangleF(0, top, ClientSize.Width, titleHeight), color);
         if (detail is not null)
         {
             BoardPalette.GlowText(e.Graphics, detail, RetroFonts.Get(12), new RectangleF(0, top + titleHeight, ClientSize.Width, detailHeight), RetroTheme.Yellow);

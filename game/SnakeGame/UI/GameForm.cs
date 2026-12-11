@@ -20,9 +20,9 @@ namespace SnakeGame.UI
         private readonly System.Windows.Forms.Timer _timer;
 
         // Rắn cuối cùng chết thì ván vẫn chạy thêm BoardControl.DeathBlinkMs (rắn chết nhấp nháy rồi biến mất, xem
-        // GameEngine.GameOverDelayMs), hết ván thì chờ thêm chút cho thấy bàn trống rồi mới hiện màn kết quả.
-        // Hạ được boss thì hết ván ngay, nên dừng lâu hơn cho thấy boss đổ.
-        private const int GameOverDelayMs = 500;
+        // GameEngine.GameOverDelayMs). Hết ván thì hiện chữ "GAME OVER" / "HẠ ĐƯỢC BOSS!" đè lên bàn một lúc rồi mới
+        // hiện màn kết quả. Hạ được boss thì hết ván ngay (không có 2 giây nhấp nháy), nên dừng lâu hơn.
+        private const int GameOverDelayMs = 1500;
         private const int BossDefeatedDelayMs = 2000;
         private System.Windows.Forms.Timer? _closeTimer;
 
@@ -382,8 +382,8 @@ namespace SnakeGame.UI
             if (_readyPlayers.Count >= _controllers.Count)
             {
                 _waitingToStart = false;
-                _board.StartTitle = null;
-                _board.StartDetail = null;
+                _board.OverlayTitle = null;
+                _board.OverlayDetail = null;
                 _timer.Start();
             }
             else
@@ -400,13 +400,13 @@ namespace SnakeGame.UI
         {
             if (_controllers.Count <= 1)
             {
-                _board.StartTitle = "NHẤN SPACE ĐỂ BẮT ĐẦU";
-                _board.StartDetail = "hoặc nhấn phím di chuyển";
+                _board.OverlayTitle = "NHẤN SPACE ĐỂ BẮT ĐẦU";
+                _board.OverlayDetail = "hoặc nhấn phím di chuyển";
                 return;
             }
 
-            _board.StartTitle = $"SẴN SÀNG {_readyPlayers.Count}/{_controllers.Count}";
-            _board.StartDetail = string.Join("   ", _controllers.Keys.Select(kind =>
+            _board.OverlayTitle = $"SẴN SÀNG {_readyPlayers.Count}/{_controllers.Count}";
+            _board.OverlayDetail = string.Join("   ", _controllers.Keys.Select(kind =>
                 (kind == PlayerKind.Wasd ? "WASD" : "Mũi tên") + (_readyPlayers.Contains(kind) ? ": sẵn sàng" : ": nhấn phím di chuyển")));
         }
 
@@ -484,11 +484,32 @@ namespace SnakeGame.UI
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
             _timer.Stop();
             UpdateScoreDisplay();
+            ShowEndOverlay(e.Winner);
             _board.Invalidate();
 
             _closeTimer = new System.Windows.Forms.Timer { Interval = BossDefeated ? BossDefeatedDelayMs : GameOverDelayMs };
             _closeTimer.Tick += (_, _) => CloseWithResult();
             _closeTimer.Start();
+        }
+
+        // Chữ đè lên bàn lúc chờ màn kết quả: hạ boss thì vàng, còn lại "GAME OVER" đỏ; nhiều rắn thì ghi rắn nào thắng.
+        private void ShowEndOverlay(Snake? winner)
+        {
+            if (BossDefeated)
+            {
+                _board.OverlayTitle = "HẠ ĐƯỢC BOSS!";
+                _board.OverlayColor = RetroTheme.Yellow;
+            }
+            else
+            {
+                _board.OverlayTitle = "GAME OVER";
+                _board.OverlayColor = RetroTheme.Red;
+            }
+
+            // Ván chơi chung (đánh boss) không có ai thắng riêng, kể cả người bắn viên cuối.
+            _board.OverlayDetail = winner is not null && _engine.Snakes.Count > 1 && !_engine.IsCooperative
+                ? $"Rắn {winner.Id + 1} thắng      Enter để xem kết quả"
+                : "Enter để xem kết quả";
         }
 
         // Đóng form, báo về menu là ván kết thúc bình thường để hiện màn kết quả.
