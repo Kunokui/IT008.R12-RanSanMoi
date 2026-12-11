@@ -11,8 +11,14 @@ namespace SnakeGame.Network;
 /// nhảy vài ô rồi đứng yên, trông giật cục.
 /// <para>Bộ đệm giữ các gói nhận được và nhả ra <b>mỗi lần một gói, cách nhau đúng <see cref="GameSnapshot.Interval"/></b>,
 /// nên rắn đi đều như ở máy chủ. Đổi lại máy khách thấy chậm hơn máy chủ khoảng <see cref="Target"/> tick.</para>
-/// <para>Độ đệm tự điều chỉnh: hết gói giữa chừng (mạng khựng) thì tăng <see cref="Target"/>, tối đa <see cref="MaxTarget"/>;
-/// chạy êm <see cref="CalmMs"/> thì giảm lại để bớt trễ. Gói dồn quá nhiều thì bỏ bớt gói cũ cho đuổi kịp máy chủ.</para>
+/// <para>Độ đệm tự điều chỉnh: bắt đầu ở <see cref="MinTarget"/> (trễ ít nhất); hết gói giữa chừng (mạng khựng) thì
+/// tăng <see cref="Target"/>, tối đa <see cref="MaxTarget"/>; chạy êm <see cref="CalmMs"/> thì giảm lại để bớt trễ.
+/// Gói chờ nhiều hơn độ đệm (mạng vừa xả một loạt) thì phát nhanh hơn một chút, mỗi gói
+/// <see cref="CatchUpPercent"/>% interval, cho tới khi đuổi kịp: rắn vẫn đi liền ô, không nhảy. Chỉ khi dồn quá
+/// <see cref="MaxTarget"/> + 1 gói mới bỏ gói cũ.</para>
+/// <para>Mỗi nấc đệm là một tick trễ (150 ms ở tốc độ Bình thường), cộng thêm ping: người chơi máy khách thấy rõ.
+/// Vì vậy bắt đầu ở 1 nấc và hạ nhanh (5 giây) thay vì 2 nấc và 10 giây; mạng xấu thì vài lần khựng đầu ván
+/// sẽ tự đẩy độ đệm lên.</para>
 /// Thời gian truyền từ ngoài vào (<c>nowMs</c>) để unit test được.
 /// </remarks>
 public sealed class SnapshotBuffer
@@ -23,8 +29,11 @@ public sealed class SnapshotBuffer
     /// <summary>Độ đệm lớn nhất: trễ thêm tối đa chừng ấy tick.</summary>
     public const int MaxTarget = 4;
 
+    /// <summary>Đang đuổi kịp máy chủ thì mỗi gói chỉ giữ chừng này phần trăm interval.</summary>
+    public const int CatchUpPercent = 75;
+
     /// <summary>Chạy êm chừng này ms liên tục thì giảm độ đệm một nấc.</summary>
-    public const int CalmMs = 10_000;
+    public const int CalmMs = 5_000;
 
     private readonly Queue<GameSnapshot> _queue = new();
     private long _nextAtMs;
@@ -32,7 +41,7 @@ public sealed class SnapshotBuffer
     private bool _buffering = true;
 
     /// <summary>Số gói cần có sẵn trước khi bắt đầu (hoặc tiếp tục) phát.</summary>
-    public int Target { get; private set; } = MinTarget + 1;
+    public int Target { get; private set; } = MinTarget;
 
     /// <summary>Số gói đang chờ.</summary>
     public int Count => _queue.Count;
@@ -95,15 +104,26 @@ public sealed class SnapshotBuffer
             return null;
         }
 
-        // Gói dồn quá nhiều (mạng vừa xả một loạt): bỏ gói cũ, chỉ giữ đủ độ đệm, để không trễ mãi.
-        while (_queue.Count > Target + 1)
+        // Gói dồn quá nhiều (máy khách bị treo một lúc…): bỏ gói cũ, chỉ giữ đủ độ đệm, để không trễ mãi.
+        if (_queue.Count > MaxTarget + 1)
         {
-            _queue.Dequeue();
-            Dropped++;
+            while (_queue.Count > Target + 1)
+            {
+                _queue.Dequeue();
+                Dropped++;
+            }
         }
 
         var snapshot = _queue.Dequeue();
-        _nextAtMs += Math.Max(1, snapshot.Interval);
+
+        // Còn nhiều gói chờ hơn độ đệm: phát gói này ngắn hơn để đuổi kịp máy chủ mà không bỏ gói nào.
+        int hold = Math.Max(1, snapshot.Interval);
+        if (_queue.Count > Target)
+        {
+            hold = Math.Max(1, hold * CatchUpPercent / 100);
+        }
+
+        _nextAtMs += hold;
         if (_nextAtMs < nowMs - snapshot.Interval)
         {
             _nextAtMs = nowMs + snapshot.Interval; // Form bị treo một lúc (kéo cửa sổ…): không phát bù một loạt.

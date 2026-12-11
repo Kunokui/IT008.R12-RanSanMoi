@@ -77,6 +77,8 @@ public class RetroForm : Form
     private const int DwmCaptionColor = 35;
     /// <summary>Thuộc tính DWM: màu chữ thanh tiêu đề (Windows 11).</summary>
     private const int DwmTextColor = 36;
+    /// <summary>Thuộc tính DWM: ẩn cửa sổ khỏi màn hình mà Windows vẫn coi là đang hiện (Windows 8 trở lên).</summary>
+    private const int DwmCloak = 13;
 
     /// <summary>Nền trong khung pixel, sáng hơn nền form một chút như <c>.pixel-box</c>.</summary>
     private static readonly Color FrameFill = Color.FromArgb(11, 19, 11);
@@ -89,6 +91,14 @@ public class RetroForm : Form
         TextFormatFlags.NoPadding | TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping;
 
     private readonly System.Windows.Forms.Timer _blink = new() { Interval = 80 };
+
+    // Tỉ lệ WinForms đã co giãn form lúc dựng (AutoScaleMode của Designer), nhân dồn qua các lần ScaleControl
+    // trước OnLoad. Xem EvenOutAutoScale.
+    private SizeF _autoScaled = new(1f, 1f);
+    private bool _loaded;
+
+    // Đang hiện form: cửa sổ được che (cloak) tới khi vẽ xong lần đầu. Xem SetVisibleCore.
+    private bool _revealing;
 
     /// <summary>Bật vẽ đệm đôi để nền không nháy khi vẽ lại.</summary>
     public RetroForm()
@@ -171,11 +181,36 @@ public class RetroForm : Form
         }
     }
 
+    protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+    {
+        if (!_loaded)
+            _autoScaled = new SizeF(_autoScaled.Width * factor.Width, _autoScaled.Height * factor.Height);
+        base.ScaleControl(factor, specified);
+    }
+
+    /// <summary>
+    /// Cho hai chiều co giãn cùng một tỉ lệ. Form trong Designer dùng <see cref="AutoScaleMode.Font"/>, tỉ lệ lấy theo
+    /// cỡ chữ Segoe UI 9 đo ở màn hiện tại: ở 125% là 8×20, ở 100% là 7×15, nên mở form thiết kế ở 125% trên màn 100%
+    /// thì ngang co 0,875 mà dọc co 0,75. Form bẹt đi, chữ (vẫn co đúng 0,8 theo DPI) đè lên nhau.
+    /// Giãn chiều co nhiều hơn cho bằng chiều kia; ở 125% hai chiều vốn bằng nhau nên không đổi gì.
+    /// </summary>
+    private void EvenOutAutoScale()
+    {
+        float x = _autoScaled.Width, y = _autoScaled.Height;
+        if (x <= 0 || y <= 0 || MathF.Abs(x - y) < 0.01f)
+            return;
+
+        float even = MathF.Max(x, y);
+        Scale(new SizeF(even / x, even / y));
+    }
+
     /// <summary>Tô giao diện và sắp bố cục cho form và mọi control con trước khi form hiện lần đầu.</summary>
     protected override void OnLoad(EventArgs e)
     {
+        _loaded = true;
         if (!DesignMode)
         {
+            EvenOutAutoScale();
             RetroLayout.Prepare(this);
             RetroTheme.Apply(this);
             RetroLayout.Arrange(this);
@@ -213,10 +248,52 @@ public class RetroForm : Form
             return;
 
         // Windows cũ không biết các thuộc tính này thì trả mã lỗi chứ không ném ngoại lệ, nên cứ gọi.
+        if (_revealing)
+            SetWindowAttribute(DwmCloak, 1); // cửa sổ vừa được tạo để hiện lần đầu: che tới khi vẽ xong
         SetWindowAttribute(DwmUseImmersiveDarkMode, 1);
         SetWindowAttribute(DwmCaptionColor, ToColorRef(RetroTheme.Background));
         SetWindowAttribute(DwmBorderColor, ToColorRef(RetroTheme.Green));
         SetWindowAttribute(DwmTextColor, ToColorRef(RetroTheme.Green));
+    }
+
+    /// <summary>
+    /// Hiện form mà không lộ khung trắng. Windows đưa cửa sổ lên màn hình ngay khi hiện, trước khi form kịp vẽ
+    /// (nền, lưới, quầng sáng, hàng chục control), nên mỗi lần chuyển form lại thấy nền trắng loé lên.
+    /// Ở đây che cửa sổ bằng DWM cloak, hiện, ép vẽ xong cả form lẫn control con, rồi mới bỏ che.
+    /// </summary>
+    protected override void SetVisibleCore(bool value)
+    {
+        bool reveal = value && !Visible && !DesignMode;
+        if (!reveal)
+        {
+            base.SetVisibleCore(value);
+            return;
+        }
+
+        _revealing = true;
+        try
+        {
+            if (IsHandleCreated)
+                SetWindowAttribute(DwmCloak, 1); // hiện lại form đã có cửa sổ (menu sau khi đóng màn con)
+            base.SetVisibleCore(true); // chưa có cửa sổ thì tạo ở đây, OnHandleCreated che luôn
+            if (IsHandleCreated)
+                PaintTree(this);
+        }
+        finally
+        {
+            _revealing = false;
+            if (IsHandleCreated)
+                SetWindowAttribute(DwmCloak, 0);
+        }
+    }
+
+    // Vẽ ngay phần đang chờ vẽ của control và mọi control con, không chờ vòng lặp tin nhắn.
+    private static void PaintTree(Control control)
+    {
+        control.Update();
+        foreach (Control child in control.Controls)
+            if (child.Visible)
+                PaintTree(child);
     }
 
     /// <summary>Dừng đồng hồ nhấp nháy khi form đóng.</summary>

@@ -584,6 +584,11 @@ internal static class RetroLayout
             control.Margin = new Padding(form.Px(3), form.Px(5), form.Px(3), form.Px(5));
             switch (control)
             {
+                case Label { Name: "lanModeSummary" } summary:
+                    // Tên chế độ đã chọn: chữ vàng như thanh điểm, xuống dòng khi dài.
+                    summary.ForeColor = RetroTheme.Yellow;
+                    summary.MaximumSize = new Size(form.Px(270), 0);
+                    break;
                 case Label { Text.Length: > 0 } label:
                     label.Text += ":";
                     break;
@@ -597,7 +602,15 @@ internal static class RetroLayout
                     button.Height = form.Px(40);
                     button.Anchor = AnchorStyles.Left | AnchorStyles.Right;
                     button.Margin = new Padding(form.Px(3), form.Px(10), form.Px(3), form.Px(8));
-                    RetroTheme.MarkPrimary(button);
+                    if (button.Name == "lanModeButton")
+                    {
+                        button.Height = form.Px(34); // nút phụ: thấp hơn, viền xanh, không tô kín
+                        button.Margin = new Padding(form.Px(3), form.Px(2), form.Px(3), form.Px(6));
+                    }
+                    else
+                    {
+                        RetroTheme.MarkPrimary(button);
+                    }
                     break;
                 case ComboBox or NumericUpDown:
                     control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
