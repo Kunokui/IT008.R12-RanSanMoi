@@ -9,7 +9,7 @@ public class BossEnrageTests
 {
     // Interval 100 ms: 1 giây = 10 tick. Báo trước 1 giây, đánh 0,5 giây, nghỉ 2 giây, boss máu 10.
     // Nổi giận: báo trước chia 1,875 = ceil(5,33) = 6 tick (cũng là sàn MinWarningTicks), nghỉ chia 2,5 = 8 tick,
-    // đánh vẫn 5 tick, đi nhanh gấp 1,7.
+    // đánh vẫn 5 tick, đi nhanh gấp 2,55.
     // Bàn 30 × 30 Không viền, rắn đi ngang hàng 0, boss ở giữa: trong vài chục tick boss không tới gần rắn.
     private static (GameEngine Game, BossRule Rule) Create(double moveSeconds = 0)
     {
@@ -111,7 +111,7 @@ public class BossEnrageTests
 
     [Theory]
     [InlineData(false, 6)] // 0,4 giây = 4 tick một ô: tick 4, 8, …, 24
-    [InlineData(true, 10)] // nổi giận: mỗi tick tính 170 ms, đủ 400 ms thì đi: 24 × 170 / 400 = 10,2 → 10 ô
+    [InlineData(true, 15)] // nổi giận: mỗi tick tính 255 ms, đủ 400 ms thì đi: 24 × 255 / 400 = 15,3 → 15 ô
     public void NoiGian_BossDiNhanhHon(bool enraged, int expectedMoves)
     {
         var (game, rule) = Create(moveSeconds: 0.4);
@@ -151,10 +151,10 @@ public class BossEnrageTests
     }
 
     [Fact]
-    public void NoiGian_DiNhanhDung17Lan_KeCaKhiVan150ms()
+    public void NoiGian_DiNhanhDung255Lan_KeCaKhiVan150ms()
     {
-        // Ván 150 ms: đếm tick làm tròn lên thì 0,4 giây là 3 tick, chia 1,5 hay 1,7 đều ra 2 tick (chỉ nhanh 1,5 lần).
-        // Tính bằng thời gian thì 60 tick = 9 giây: thường đi 9 / 0,4 = 22 ô, nổi giận 9 × 1,7 / 0,4 = 38 ô.
+        // Ván 150 ms: đếm tick làm tròn lên thì 0,4 giây là 3 tick, chia 2,55 ra 2 tick (chỉ nhanh 1,5 lần).
+        // Tính bằng thời gian thì 60 tick = 9 giây: thường đi 9 / 0,4 = 22 ô, nổi giận 9 × 2,55 / 0,4 = 57 ô.
         int Moves(bool enraged)
         {
             var rule = new BossRule(Array.Empty<IBossAttack>()) { MoveSeconds = 0.4, MaxHealth = 10 };
@@ -182,6 +182,6 @@ public class BossEnrageTests
         }
 
         Assert.Equal(22, Moves(false));
-        Assert.Equal(38, Moves(true));
+        Assert.Equal(57, Moves(true));
     }
 }

@@ -398,8 +398,8 @@ public sealed class LanLobbyForm : RetroForm
     {
         _timer.Stop();
         Show();
-        MessageBox.Show(this, (reason ?? "Mất kết nối.") + "\nQuay về menu chính.", "Chơi LAN",
-            MessageBoxButtons.OK, MessageBoxIcon.Information);
+        RetroMessageBox.Inform(this, "Chơi LAN", "MẤT KẾT NỐI", (reason ?? "Mất kết nối.") + "\nQuay về menu chính.",
+            accent: RetroTheme.Yellow);
         Close();
     }
 

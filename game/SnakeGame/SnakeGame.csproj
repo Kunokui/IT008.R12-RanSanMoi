@@ -22,6 +22,10 @@
     <None Remove="Resources\Audio\lose.wav" />
     <None Remove="Resources\Audio\special-food.wav" />
     <None Remove="Resources\Audio\win.wav" />
+    <None Remove="Resources\Audio\music-boss-enraged.mp3" />
+    <None Remove="Resources\Audio\music-boss.mp3" />
+    <None Remove="Resources\Audio\music-menu.mp3" />
+    <None Remove="Resources\Audio\music-normal.wav" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,6 +56,18 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Resources\Audio\win.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\music-boss-enraged.mp3">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\music-boss.mp3">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\music-menu.mp3">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Audio\music-normal.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

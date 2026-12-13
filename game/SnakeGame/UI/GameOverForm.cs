@@ -39,7 +39,7 @@ namespace SnakeGame.UI
         {
             if (SoLanLuu <= 0)
             {
-                MessageBox.Show("Bạn đã lưu điểm cho ván này rồi!", "Thông báo");
+                RetroMessageBox.Inform(this, "Thông báo", "ĐÃ LƯU RỒI", "Bạn đã lưu điểm cho ván này rồi!", accent: RetroTheme.Yellow);
                 return;
             }
 
@@ -59,10 +59,10 @@ namespace SnakeGame.UI
             if (HighScoreManager.AddScore(name, Score, chedo)) {
                 SoLanLuu--;
 
-                MessageBox.Show("Lưu điểm thành công!", "Thông báo");
+                RetroMessageBox.Inform(this, "Thông báo", "LƯU THÀNH CÔNG", $"Đã lưu {Score} điểm cho {name.Trim()}.");
             }else
             {
-                MessageBox.Show("Lưu điểm thất bại! Thử lại sau", "Thông báo");
+                RetroMessageBox.Inform(this, "Thông báo", "LƯU THẤT BẠI", "Không ghi được bảng điểm cao.\nThử lại sau.", accent: RetroTheme.Red);
             }
         }
 

@@ -186,7 +186,7 @@ Mở **Visual Studio Installer → Modify**, tick **.NET desktop development**, 
 
 ## 6. Tạo bản phát hành (chạy trên máy không cài .NET)
 
-Bản phát hành là **một file `SnakeGame.exe` đã gói sẵn .NET bên trong** (self-contained, Windows 64-bit), kèm thư mục `Resources\Audio\` chứa 8 file âm thanh. Máy chơi không cần cài .NET hay Visual Studio.
+Bản phát hành là **một file `SnakeGame.exe` đã gói sẵn .NET bên trong** (self-contained, Windows 64-bit), kèm thư mục `Resources\Audio\` chứa 8 file tiếng hiệu ứng và 4 bài nhạc nền (`music-*`). Máy chơi không cần cài .NET hay Visual Studio.
 
 **Cách nhanh:** mở PowerShell ở thư mục gốc repo, chạy
 
@@ -194,7 +194,7 @@ Bản phát hành là **một file `SnakeGame.exe` đã gói sẵn .NET bên tro
 powershell -ExecutionPolicy Bypass -File .\phat-hanh.ps1
 ```
 
-Script chạy lệnh dưới đây, kiểm tra đủ 8 file âm thanh rồi nén thành `publish\RanSanMoi-win-x64.zip`.
+Script chạy lệnh dưới đây, kiểm tra đủ 8 file tiếng và 4 bài nhạc rồi nén thành `publish\RanSanMoi-win-x64.zip`.
 
 **Lệnh đầy đủ** (nếu muốn tự chạy):
 
