@@ -121,6 +121,7 @@ namespace SnakeGame.UI
             };
             ApplyTimerInterval();
             _timer.Tick += OnTimerTick;
+            Shown += (_, _) => UpdateMusic(); // Nhạc ván bắt đầu ngay ở màn chờ sẵn sàng.
             _waitingToStart = !_isWatchMode;
             if (_waitingToStart)
                 UpdateStartPrompt();
@@ -222,6 +223,7 @@ namespace SnakeGame.UI
                 return;
             }
             _engine.Tick();
+            UpdateMusic();
             // Gọi UpdateScoreDisplay vì phần hiệu ứng có remainingTick giảm theo thời gian.
             // Không phải chỉ khi OnScoreChanged.
             UpdateScoreDisplay();
@@ -279,6 +281,8 @@ namespace SnakeGame.UI
                             _timer.Stop();
                         else
                             _timer.Start();
+
+                        UpdateMusic();
 
                         _board.Invalidate();
                     }
@@ -483,6 +487,7 @@ namespace SnakeGame.UI
             Scores = _engine.Snakes.Select(s => s.Score).ToList();
             FinalScore = _engine.Snakes.Sum(snake => snake.Score);
             _timer.Stop();
+            UpdateMusic();
             UpdateScoreDisplay();
             ShowEndOverlay(e.Winner);
             _board.Invalidate();
@@ -490,6 +495,14 @@ namespace SnakeGame.UI
             _closeTimer = new System.Windows.Forms.Timer { Interval = BossDefeated ? BossDefeatedDelayMs : GameOverDelayMs };
             _closeTimer.Tick += (_, _) => CloseWithResult();
             _closeTimer.Start();
+        }
+
+        // Nhạc theo ván: tạm dừng thì dừng tại chỗ; rắn chết đã chốt kết quả (đang nhấp nháy) hay hết ván thì tắt.
+        private void UpdateMusic()
+        {
+            var track = GameMusic.ForGame(_engine.State, _engine.IsEnding || _closeTimer is not null,
+                _bossRule is not null, _bossRule?.Boss?.IsEnraged ?? false);
+            GameMusic.Play(track, paused: _engine.State == GameState.Paused);
         }
 
         // Chữ đè lên bàn lúc chờ màn kết quả: hạ boss thì vàng, còn lại "GAME OVER" đỏ; nhiều rắn thì ghi rắn nào thắng.
@@ -533,6 +546,7 @@ namespace SnakeGame.UI
             _timer.Dispose();
             _closeTimer?.Dispose();
             _scoreLabel.Font.Dispose();
+            GameMusic.StopGameMusic();
 
             _engine.ScoreChanged -= OnScoreChanged;
             _engine.FoodEaten -= OnFoodEaten;

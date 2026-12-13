@@ -18,8 +18,11 @@ dotnet publish (Join-Path $root 'game\SnakeGame\SnakeGame.csproj') `
     -o $out
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish lỗi (mã $LASTEXITCODE)." }
 
-$sounds = @(Get-ChildItem (Join-Path $out 'Resources\Audio') -Filter *.wav).Count
-if ($sounds -lt 8) { throw "Thiếu file âm thanh: chỉ có $sounds/8 file trong Resources\Audio." }
+$audio = Join-Path $out 'Resources\Audio'
+$sounds = @(Get-ChildItem $audio -Filter *.wav | Where-Object Name -notlike 'music-*').Count
+if ($sounds -lt 8) { throw "Thiếu file âm thanh: chỉ có $sounds/8 file tiếng trong Resources\Audio." }
+$music = @(Get-ChildItem $audio -Filter 'music-*').Count
+if ($music -lt 4) { throw "Thiếu nhạc nền: chỉ có $music/4 file music-* trong Resources\Audio." }
 
 Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip
 Write-Host "Xong: $out"

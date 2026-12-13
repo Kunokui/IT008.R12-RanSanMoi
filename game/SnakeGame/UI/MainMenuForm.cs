@@ -187,11 +187,13 @@ namespace SnakeGame.UI
                 }
                 else if (kq == DialogResult.OK)
                 {
-                    DialogResult hoi = MessageBox.Show(
-                        $"Bot đạt {game.FinalScore} điểm!\nBạn có muốn xem lại không?",
+                    DialogResult hoi = RetroMessageBox.Ask(
+                        this,
                         "Kết thúc",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Information);
+                        "HẾT VÁN",
+                        $"Bot đạt {game.FinalScore} điểm!\nBạn có muốn xem lại không?",
+                        "Xem lại",
+                        "Về menu");
                     xemLai = (hoi == DialogResult.Yes);
                 }
                 else

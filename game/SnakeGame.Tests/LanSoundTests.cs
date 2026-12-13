@@ -89,4 +89,15 @@ public class LanSoundTests
             LanGameForm.SoundsBetween(WithBoss(Boss(50, BossPhase.Warning)), WithBoss(Boss(50, BossPhase.Attacking))));
         Assert.Empty(LanGameForm.SoundsBetween(WithBoss(Boss(50, BossPhase.Attacking)), WithBoss(Boss(50, BossPhase.Attacking))));
     }
+
+    [Fact]
+    public void BossNoiGian_DanTrungChuaDuMotMau_VanCoTiengTrung()
+    {
+        // Boss nổi giận chỉ nhận nửa sát thương: viên đạn biến mất mà máu chưa giảm vẫn là trúng.
+        var bullet = new BulletSnapshot(new Point(6, 5), Direction.Right, 0);
+        var before = WithBoss(Boss(20) with { Bullets = [bullet] });
+
+        Assert.Equal(new[] { GameSound.BossHit }, LanGameForm.SoundsBetween(before, WithBoss(Boss(20))));
+        Assert.Empty(LanGameForm.SoundsBetween(WithBoss(Boss(20)), before)); // Thêm đạn (vừa bắn) thì không.
+    }
 }

@@ -364,6 +364,7 @@ Mỗi người phụ trách một mảng code riêng. Tuần 3 cả nhóm cùng 
 - Unit test (xUnit).
 - `ProcessCmdKey`/`IsInputKey`: slide không nói về phím mũi tên. Khi form có control khác đang nhận focus, phím mũi tên sẽ không vào `KeyDown`.
 - `UserControl` và truyền dữ liệu giữa các form (qua constructor hoặc thuộc tính public): slide chỉ nhắc qua.
+- Gọi hàm Windows bằng P/Invoke (`[DllImport("winmm.dll")]` cho `mciSendString`) để phát nhạc nền MP3 lặp lại song song với `SoundPlayer`: slide không nói về P/Invoke.
 
 ### 11.3. Code mẫu trong slide không chạy được trên .NET 10
 

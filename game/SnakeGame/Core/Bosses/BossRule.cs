@@ -38,7 +38,7 @@ public enum BossPhase
 /// <para><b>Đâm vào boss:</b> ô boss là vật cản (<see cref="IsObstacle"/>): đầu rắn đi vào thì chết như đâm tường,
 /// khiên đỡ được (rắn đứng lại một tick), bóng ma không đi xuyên. Mồi, tường của Mọc tường, cổng không sinh vào ô boss.</para>
 /// <para><b>Nổi giận:</b> boss còn dưới một nửa máu (<see cref="Bosses.Boss.IsEnraged"/>) thì đi nhanh gấp
-/// <see cref="EnragedMoveSpeedup"/> lần, nghỉ giữa hai đòn chia cho <see cref="EnragedCooldownSpeedup"/>, báo trước chia
+/// <see cref="EnragedMoveSpeedup"/> lần, đạn chỉ còn <see cref="EnragedBulletDamagePercent"/> phần trăm sát thương, nghỉ giữa hai đòn chia cho <see cref="EnragedCooldownSpeedup"/>, báo trước chia
 /// cho <see cref="EnragedSpeedup"/> (còn 0,8 giây, không dưới <see cref="MinWarningTicks"/> tick); thời gian đòn gây sát thương giữ nguyên. Các đòn tự đọc
 /// <see cref="Bosses.Boss.IsEnraged"/> để đánh to hơn và chặn trước mặt người chơi (xem từng đòn).</para>
 /// <para><b>Trúng đòn:</b> suốt giai đoạn Tấn công, rắn còn sống có <b>đầu</b> nằm trong <see cref="DangerCells"/>
@@ -57,6 +57,7 @@ public sealed class BossRule : IGameRule
     private HashSet<Point> _dangerCells = NoCells;
     private int _nextAttack;
     private double _moveProgressMs;
+    private int _damageCarry; // Phần sát thương lẻ (tính theo phần trăm) khi đạn bị giảm lúc nổi giận, chờ đủ 100 thì trừ 1 máu.
     private int _dx = 1;
     private int _dy = 1;
 
@@ -148,8 +149,17 @@ public sealed class BossRule : IGameRule
     /// </summary>
     public int MinWarningTicks { get; init; } = 6;
 
-    /// <summary>Khi boss nổi giận, boss đi nhanh gấp bao nhiêu lần. Mặc định 1,7.</summary>
-    public double EnragedMoveSpeedup { get; init; } = 1.7;
+    /// <summary>
+    /// Khi boss nổi giận, boss đi nhanh gấp bao nhiêu lần. Mặc định 2,55: lúc đầu 1,7, ngày 13/12 tăng thêm 1,5 lần
+    /// (1,7 × 1,5) cho nửa sau trận gấp hơn.
+    /// </summary>
+    public double EnragedMoveSpeedup { get; init; } = 2.55;
+
+    /// <summary>
+    /// Khi boss nổi giận, đạn trúng boss chỉ gây bao nhiêu phần trăm sát thương. Mặc định 50 (một nửa).
+    /// Máu là số nguyên nên phần lẻ được cộng dồn: đạn 1 sát thương thì cứ 2 viên trúng boss mất 1 máu.
+    /// </summary>
+    public int EnragedBulletDamagePercent { get; init; } = 50;
 
     /// <summary>Khi boss nổi giận, thời gian nghỉ giữa hai đòn chia cho số này. Mặc định 2,5 (nghỉ 1,5 giây còn 0,6 giây).</summary>
     public double EnragedCooldownSpeedup { get; init; } = 2.5;
@@ -207,6 +217,7 @@ public sealed class BossRule : IGameRule
         Boss = new Boss(ChoosePosition(game), MaxHealth);
         _nextAttack = 0;
         _bullets.Clear();
+        _damageCarry = 0;
         _shieldedThisAttack.Clear();
         ClearCells();
         CurrentAttack = null;
@@ -275,6 +286,31 @@ public sealed class BossRule : IGameRule
     }
 
     /// <summary>
+    /// Đạn trúng boss. Boss nổi giận thì chỉ tính <see cref="EnragedBulletDamagePercent"/> phần trăm sát thương, phần lẻ
+    /// cộng dồn cho viên sau. Viên chưa đủ trừ 1 máu vẫn báo <see cref="BossDamaged"/> (sát thương 0) để có tiếng trúng.
+    /// </summary>
+    private void HitBoss(GameEngine game, Bullet bullet)
+    {
+        if (Boss is not { IsEnraged: true } boss)
+        {
+            DamageBoss(game, bullet.Damage, bullet.Owner);
+            return;
+        }
+
+        int total = bullet.Damage * EnragedBulletDamagePercent + _damageCarry;
+        int damage = total / 100;
+        _damageCarry = total % 100;
+        if (damage > 0)
+        {
+            DamageBoss(game, damage, bullet.Owner);
+        }
+        else
+        {
+            BossDamaged?.Invoke(this, new BossDamagedEventArgs(0, boss.Health, bullet.Owner));
+        }
+    }
+
+    /// <summary>
     /// Trừ <paramref name="damage"/> máu của boss. Hết máu thì boss thua: xoá ô cảnh báo, ô nguy hiểm và kết thúc ván,
     /// người thắng là <paramref name="attacker"/> (rắn ra đòn cuối). Boss đã hết máu thì không làm gì.
     /// </summary>
@@ -332,7 +368,7 @@ public sealed class BossRule : IGameRule
     // đó, như logo DVD; chỉ vướng đúng ô chéo thì quay ngược cả hai trục. Đổi hướng rồi vẫn bị chặn thì đứng yên lượt này.
     //
     // Tốc độ đi tính bằng thời gian chứ không đếm tick: mỗi tick cộng thời gian đã trôi (nổi giận thì nhân
-    // EnragedMoveSpeedup), đủ MoveSeconds thì đi một ô. Nhờ vậy nhanh gấp 1,7 lần là đúng 1,7 lần; đếm tick rồi làm tròn
+    // EnragedMoveSpeedup), đủ MoveSeconds thì đi một ô. Nhờ vậy nhanh gấp 2,55 lần là đúng 2,55 lần; đếm tick rồi làm tròn
     // lên thì 0,4 giây ở ván 150 ms là 3 tick, chia 1,5 hay 1,7 đều ra 2 tick.
     private void MoveBoss(GameEngine game)
     {
@@ -396,7 +432,7 @@ public sealed class BossRule : IGameRule
                 if (Boss!.Contains(bullet.Position))
                 {
                     _bullets.Remove(bullet);
-                    DamageBoss(game, bullet.Damage, bullet.Owner);
+                    HitBoss(game, bullet);
                     break;
                 }
 

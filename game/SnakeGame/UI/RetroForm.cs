@@ -227,6 +227,10 @@ public class RetroForm : Form
         // Quay lại màn này sau khi bật/tắt toàn màn hình ở màn khác: theo lựa chọn mới.
         if (!DesignMode && IsHandleCreated)
             RetroFullScreen.Sync(this);
+
+        // Các màn chờ phát nhạc menu; đang phát rồi thì phát tiếp. Màn kết quả, hộp thoại giữ nguyên nhạc đang có.
+        if (!DesignMode && this is MainMenuForm or ModeSelectForm or HelpForm or HighScoreForm or LanLobbyForm)
+            GameMusic.Play(MusicTrack.Menu);
     }
 
     /// <summary>F11 bật/tắt toàn màn hình ở mọi màn chính.</summary>

@@ -134,7 +134,20 @@ public sealed class LanGameForm : RetroForm
         _startAtMs = Environment.TickCount64 + CountdownMs;
         UpdateCountdown(Environment.TickCount64);
         UpdateHud();
+        UpdateMusic(); // Nhạc bắt đầu ngay lúc đếm ngược.
         _timer.Start();
+    }
+
+    /// <summary>
+    /// Nhạc theo ván như <c>GameForm</c>, ở cả hai máy: máy khách lấy trạng thái, máu boss từ snapshot đã áp vào engine.
+    /// Rắn của máy này chết (chỉ còn xem đối thủ) hoặc đã chốt kết quả thì tắt; chủ phòng tạm dừng thì hai máy cùng dừng.
+    /// </summary>
+    private void UpdateMusic()
+    {
+        bool myDead = _engine.Snakes.FirstOrDefault(s => s.Id == _myId) is { IsAlive: false };
+        var track = GameMusic.ForGame(_engine.State, myDead || _engine.IsEnding || _closeTimer is not null,
+            HostBossRule is not null, HostBossRule?.Boss?.IsEnraged ?? false);
+        GameMusic.Play(track, paused: _engine.State == GameState.Paused);
     }
 
     /// <summary>Hiện số giây còn lại trước khi vào ván. Trả về true nếu vẫn đang đếm.</summary>
@@ -200,6 +213,7 @@ public sealed class LanGameForm : RetroForm
         }
 
         _engine.Tick(); // Đang tạm dừng thì engine tự bỏ qua.
+        UpdateMusic();
         if (_engine.State != GameState.GameOver)
         {
             // Hết ván thì OnHostGameOver đã gửi gói cuối và kết quả.
@@ -248,6 +262,7 @@ public sealed class LanGameForm : RetroForm
         if (client.Buffer.Next(now) is { } snapshot && client.TryApply(_engine, snapshot))
         {
             PlayClientSounds(snapshot);
+            UpdateMusic();
             UpdateHud();
             _board.Invalidate();
         }
@@ -339,7 +354,9 @@ public sealed class LanGameForm : RetroForm
 
         if (before.Boss is { } oldBoss && after.Boss is { } boss)
         {
-            if (boss.Health < oldBoss.Health)
+            // Đạn chỉ biến mất khi trúng boss. Boss nổi giận thì một viên có thể chưa đủ trừ 1 máu (BossRule cộng dồn
+            // nửa sát thương), nên số đạn giảm cũng tính là trúng.
+            if (boss.Health < oldBoss.Health || (boss.Health > 0 && boss.Bullets.Count < oldBoss.Bullets.Count))
             {
                 sounds.Add(GameSound.BossHit);
             }
@@ -394,6 +411,7 @@ public sealed class LanGameForm : RetroForm
             // Chỉ chủ phòng tạm dừng được; máy khách thấy chữ TẠM DỪNG qua snapshot.
             _engine.TogglePause();
             _host.SendState(_engine.CreateSnapshot());
+            UpdateMusic();
             _board.Invalidate();
             return true;
         }
@@ -458,6 +476,7 @@ public sealed class LanGameForm : RetroForm
         _board.Invalidate();
 
         _closeTimer = new System.Windows.Forms.Timer { Interval = GameOverDelayMs };
+        UpdateMusic();
         _closeTimer.Tick += (_, _) => CloseWith(DialogResult.OK);
         _closeTimer.Start();
     }
@@ -524,6 +543,7 @@ public sealed class LanGameForm : RetroForm
         _timer.Dispose();
         _closeTimer?.Dispose();
         _hud.Font.Dispose();
+        GameMusic.StopGameMusic();
         if (_host is not null)
         {
             _engine.GameOver -= OnHostGameOver;
