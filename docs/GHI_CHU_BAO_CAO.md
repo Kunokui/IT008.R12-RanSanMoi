@@ -138,7 +138,7 @@ flowchart TB
 
 | Điểm mở rộng | Ý nghĩa | Các lớp cài |
 |---|---|---|
-| `IGameRule` | Một chế độ chơi, cắm vào 6 điểm móc của tick (`IsObstacle` thêm 4/12, `IsCooperative` thêm 9/12 cho boss) | 7 chế độ (Đánh boss là chế độ thứ 7, thêm ngày 30/11) |
+| `IGameRule` | Một chế độ chơi, cắm vào 7 điểm móc của tick (`IsObstacle` thêm 4/12, `IsCooperative` thêm 9/12 cho boss, `WrapEdge` thêm 13/12) | 7 chế độ (Đánh boss là chế độ thứ 7, thêm ngày 30/11) |
 | `IController` | Ai điều khiển rắn | `KeyboardController` (mũi tên, WASD), `AiController` (bot), `NetworkController` (người ở máy khách LAN) |
 | `IBotStrategy` | Cách bot chọn hướng (mẫu Strategy) | `GreedyBot`, `BfsBot`, `HamiltonBot` |
 | `IFoodEffect` | Tác dụng khi ăn mồi đặc biệt | `GrantEffect` (gắn một hiệu ứng: Tia chớp, Khiên, Bóng ma), `IceFoodEffect`. Mồi Vàng chỉ là dữ liệu (điểm, thời gian tồn tại), không cần lớp |
@@ -285,7 +285,7 @@ Mỗi bài trình bày theo cùng một khuôn: **vấn đề → cách làm ng�
 - **Vấn đề:** 6 chế độ, mỗi chế độ đổi luật ở một chỗ khác (va chạm tường, ăn mồi, mỗi tick…), người chơi bật nhiều cái cùng lúc.
 - **Cách ngây thơ:** `if (mode == ...)` rải khắp engine. Trộn n chế độ thì số tổ hợp `if` bùng nổ, thêm chế độ phải sửa engine, 4 người sửa cùng một file.
 - **Giải pháp:**
-  - Mỗi chế độ là một lớp cài `IGameRule` với 6 điểm móc (`OnStart`, `OnTick`, `OnFoodEaten`, `OnCollision`, `IsObstacle` thêm 4/12 cho boss: ô nào rule chặn như vật cản, và `IsCooperative` thêm 9/12: ván chơi chung, không phân thắng thua giữa các rắn). Interface có **cài đặt mặc định** nên rule chỉ viết hàm cần dùng. → [IGameRule.cs](../game/SnakeGame/Core/Modes/IGameRule.cs)
+  - Mỗi chế độ là một lớp cài `IGameRule` với 7 điểm móc (`OnStart`, `OnTick`, `OnFoodEaten`, `OnCollision`, `IsObstacle` thêm 4/12 cho boss: ô nào rule chặn như vật cản, `IsCooperative` thêm 9/12: ván chơi chung, không phân thắng thua giữa các rắn, và `WrapEdge` thêm 13/12: đi qua mép bàn sang ô nào, để xuyên cạnh không bị coi là va chạm). Interface có **cài đặt mặc định** nên rule chỉ viết hàm cần dùng. → [IGameRule.cs](../game/SnakeGame/Core/Modes/IGameRule.cs)
   - Va chạm xử lý theo **chuỗi trách nhiệm**: hỏi lần lượt hiệu ứng của rắn (khiên…) rồi các rule; ai trả `true` là đã nhận; không ai nhận thì rắn chết. → [HandleCollision:312](../game/SnakeGame/Core/GameEngine.cs#L312)
   - Trộn chế độ = nhiều rule trong một danh sách. [ModeCatalog](../game/SnakeGame/Core/Modes/ModeCatalog.cs) cố định **thứ tự gọi** (cạnh bàn → Cổng → Mọc tường → Mồi độc) và giữ **bảng cặp xung đột** (Cổ điển/Không viền/Thư giãn loại trừ nhau; Thư giãn ↔ Mồi độc). Giao diện gọi `GetBlocked` để làm mờ chế độ không bật được.
 - **Kết quả:** thêm chế độ mới = 1 lớp + 1 dòng khai báo, không sửa engine (nguyên lý đóng/mở).
@@ -487,7 +487,7 @@ Boss là chế độ thứ 7, làm thành **một `IGameRule`**. Bài này nói 
 
 ## 5. Hạn chế hiện tại
 
-Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ hợp). Sửa xong mục nào thì gạch mục đó.
+Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ hợp) và 13/12 (ngừng thêm tính năng). Sửa xong mục nào thì gạch mục đó.
 
 - ~~Menu chỉ chọn Cổ điển / Không viền; chưa chọn số người chơi (WASD có trong `GameForm` nhưng chưa bật được từ menu).~~ (đã sửa)
 - ~~`BoardControl` chưa vẽ tường; mọi mồi cùng một màu; hai rắn cùng màu.~~ (đã sửa)
@@ -500,10 +500,10 @@ Ghi theo `main` ngày 21/11, cập nhật 30/11 (sau khi ghép thử mọi tổ 
 - Thân rắn dùng `List.Insert(0)` là O(n) mỗi bước; không đáng kể với 840 ô. Nếu bị hỏi: tối ưu bằng hàng đợi hai đầu + `HashSet` ô thân để kiểm tra va chạm O(1).
 - ~~**Đầu của mọi rắn vẽ cùng một màu xanh lá** (`BoardControl`), ván 3–4 rắn khó biết đầu nào của rắn nào; tiêu đề cửa sổ ván chơi vẫn là "Snake game". Thấy khi ghép thử giao diện 30/11, đã ghi thành issue #35 (Đức).~~ (đã sửa, PR #48)
 - ~~**Bot chưa tránh ô boss:** bot coi `Walls` là vật cản nhưng chưa hỏi `GameEngine.IsRuleObstacle`, nên ở chế độ boss bot hay đâm vào boss. Thuộc #40 (Doanh), chỉ cần thêm điều kiện đó vào chỗ bot kiểm tra ô an toàn.~~ (đã sửa, PR #49: BFS coi ô boss, ô cảnh báo, ô đang đánh là ô cấm)
-- **Khiên vỡ khi đi qua mép bàn ở chế độ Không viền:** engine hỏi hiệu ứng của rắn trước rule, nên khiên nhận va chạm `Wall` (đỡ rồi cho rắn đứng yên) trước khi rule Không viền kịp đưa đầu sang mép bên kia. Thấy 3/12 khi viết test khiên đỡ đòn boss.
-- **Giao diện retro còn thiếu (8/12):** chưa có chữ "GAME OVER" / "HẠ ĐƯỢC BOSS!" đè lên bàn trong 2 giây chờ; thanh điểm 4 người dài quá thì bị cắt; bố cục đặt lúc chạy nên mở Designer vẫn thấy bố cục cũ.
+- ~~**Khiên vỡ khi đi qua mép bàn ở chế độ Không viền:** engine hỏi hiệu ứng của rắn trước rule, nên khiên nhận va chạm `Wall` (đỡ rồi cho rắn đứng yên) trước khi rule Không viền kịp đưa đầu sang mép bên kia. Thấy 3/12 khi viết test khiên đỡ đòn boss.~~ (đã sửa 13/12: `IGameRule.WrapEdge`, qua mép ở Không viền / Thư giãn không còn là va chạm; `WrapEdgeTests`)
+- **Giao diện retro còn thiếu (8/12):** ~~chưa có chữ "GAME OVER" / "HẠ ĐƯỢC BOSS!" đè lên bàn trong 2 giây chờ~~ (đã có, PR #62; ván LAN có từ PR #64); ~~ô tốc độ ở màn chọn chế độ cắt "Nhanh" thành "Nha..."~~ (đã sửa 13/12: ô chọn rộng theo chữ dài nhất). Còn lại: thanh điểm 4 rắn kèm hiệu ứng dài quá thì bị cắt (một `Label` trong `GameForm`); bố cục đặt lúc chạy nên mở Designer vẫn thấy bố cục cũ; toàn màn hình (F11) thì chữ trên bàn chơi vẫn nhỏ.
 - **Âm thanh chỉ một kênh:** `SoundPlayer` không phát chồng hai âm, âm sau cắt âm trước (ví dụ ăn mồi ngay lúc boss ra đòn thì mất tiếng boss). Đã cắt các file còn dưới 1 giây cho đỡ; muốn phát chồng phải dùng thư viện âm thanh (NAudio) hoặc `MediaPlayer` của WPF, nhóm chọn không thêm.
-- **LAN:** ván bắt đầu ngay khi khách vừa vào, chưa đếm ngược; sảnh chủ phòng ghi "Chờ Khách bấm Chơi lại…" cả ở ván đầu; tạm dừng làm bộ đệm của máy khách tăng một nấc. **Chưa có kết quả thử trên 2 máy thật** (#24). Đã ghi trong review PR #34.
+- **LAN:** ~~ván bắt đầu ngay khi khách vừa vào, chưa đếm ngược; sảnh chủ phòng ghi "Chờ Khách bấm Chơi lại…" cả ở ván đầu~~ (đã sửa: đếm ngược, ván đầu ghi "Chờ khách sẵn sàng…"). Đạt chơi trên 2 máy thật 11/12: chạy được, nhưng máy khách thấy trễ → PR #64 giảm bộ đệm từ 2 xuống 1 gói và phát nhanh hơn khi gói dồn. **Bản đã sửa trễ chưa thử lại trên 2 máy thật**, và chưa có kết quả ghi trong #55 (Phước). Máy khách vẫn trễ ít nhất ping + 1 nhịp, vì chỉ máy chủ chạy engine (không đoán trước nước đi ở máy khách).
 
 ## 6. Video demo và demo trực tiếp
 
@@ -712,3 +712,5 @@ Thời lượng tổng khoảng 17 phút; nếu thầy cho ít thời gian hơn 
 | 11/12/2026 | Máy khách LAN trễ: bộ đệm snapshot luôn giữ 2 gói (khoảng 0,3 giây ở tốc độ Bình thường) cộng ping. Đổi: bắt đầu 1 gói, êm 5 giây thì hạ (trước 10 giây); gói dồn thì phát nhanh hơn (mỗi gói 3/4 interval) để đuổi kịp thay vì bỏ gói (rắn không nhảy ô), chỉ bỏ khi dồn quá 5 gói. 2 test mới | Mục LAN, câu hỏi vấn đáp |
 | 11/12/2026 | Sảnh LAN chọn chế độ bằng màn chọn chế độ của chơi đơn (mọi chế độ, cỡ bàn, tốc độ, số mồi); ván LAN đánh boss chơi chung: HUD có máu boss, tiếng boss ở hai máy, cùng "HẠ ĐƯỢC BOSS!" hoặc "GAME OVER" | Mục LAN |
 | 11/12/2026 | Chuyển form không còn loé trắng: `RetroForm.SetVisibleCore` che cửa sổ bằng DWM cloak, ép vẽ xong cả cây control rồi mới bỏ che. Đo bằng chụp màn hình ngay khi hiện: trước 92–97% điểm ảnh trắng, sau dưới 4% | Mục giao diện, câu hỏi vấn đáp |
+| 13/12/2026 | Khiên vỡ khi qua mép bàn ở Không viền: chuỗi trách nhiệm hỏi hiệu ứng (khiên) trước rule, mà đi xuyên cạnh vốn không phải va chạm. Thêm điểm móc `IGameRule.WrapEdge`: engine hỏi rule trước khi coi là va chạm tường; rule đầu tiên trả lời quyết định (Cổ điển trả lại ô ngoài bàn = cạnh là tường, nên thứ tự rule vẫn có nghĩa). 3 test `WrapEdgeTests` | Bài 2 (điểm móc thứ 7), câu hỏi vấn đáp |
+| 13/12/2026 | Ô tốc độ ở màn chọn chế độ cắt "Nhanh" thành "Nha...": bề rộng cố định theo thiết kế, font retro đậm rộng hơn. `RetroLayout` đo chữ dài nhất bằng `TextRenderer.MeasureText` cộng nút mũi tên và lề, không lấn sang nhãn. Chụp lại ở 100% và 125% | Mục giao diện |

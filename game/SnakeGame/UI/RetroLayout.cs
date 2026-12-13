@@ -216,7 +216,13 @@ internal static class RetroLayout
                 if (Find<Label>(form, label) is not { } l || Find<ComboBox>(form, combo) is not { } c)
                     return;
                 l.Location = new Point(left + d.W(x), mid - l.Height / 2);
-                c.Width = d.W(comboWidth);
+                // Rộng đủ cho chữ dài nhất (ví dụ "Nhanh" với font retro), nhưng không đè lên nhãn.
+                // Phần chữ = bề rộng ô trừ nút mũi tên (~20 px), viền, và lề 6 px hai bên khi tự vẽ (RetroTheme.StyleCombo).
+                int fit = c.Items.Cast<object>()
+                    .Select(item => TextRenderer.MeasureText(c.GetItemText(item), c.Font).Width)
+                    .DefaultIfEmpty(0).Max() + form.Px(12 + 20 + 8);
+                int room = d.W(198) - (l.Right - (left + d.W(x))) - form.Px(6);
+                c.Width = Math.Min(Math.Max(d.W(comboWidth), fit), Math.Max(d.W(comboWidth), room));
                 c.Location = new Point(left + d.W(x + 198) - c.Width, mid - c.Height / 2);
             }
             Row("lbMapSize", "cboMapSize", 12, 90);
