@@ -60,6 +60,14 @@ Tạo `publish\RanSanMoi-win-x64.zip`: một file `SnakeGame.exe` đã gói sẵ
 | `game/LanTest/` | Chương trình console thử gửi/nhận TCP giữa 2 máy (tuần 4), dùng khi gỡ lỗi mạng |
 | `docs/` | Ý tưởng, lộ trình (`Y_TUONG.md`) và ghi chú cho báo cáo (`GHI_CHU_BAO_CAO.md`) |
 
+## Nguồn âm thanh và nhạc
+
+- **Tiếng hiệu ứng** (8 file `.wav` trong `game/SnakeGame/Resources/Audio/`): Mixkit, giấy phép Mixkit Sound Effects Free License.
+- **Nhạc nền** (OpenGameArt.org):
+  - Menu: [Gravy](https://opengameart.org/content/gravy) – Pro Sensory (Alex McCulloch), CC0.
+  - Ván thường: "Interlude Normal" trong [Chiptune Interlude Pack](https://opengameart.org/content/chiptune-interlude-pack) – 3xBlast, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+  - Boss: [As fast as you can](https://opengameart.org/content/as-fast-as-you-can) – Centurion_of_war, CC0.
+
 ## Thành viên nhóm
 
 | MSSV | Họ tên | Nhiệm vụ |
