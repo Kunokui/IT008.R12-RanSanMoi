@@ -214,6 +214,13 @@ public partial class GameEngine
                 continue;
             }
 
+            // Rule cho đi xuyên cạnh (Không viền, Thư giãn): qua mép không phải va chạm, hiệu ứng như khiên không bị dùng.
+            if (WrapEdge(snake.NextHead) is Point wrapped)
+            {
+                snake.NextHead = wrapped;
+                continue;
+            }
+
             HandleCollision(snake, new Collision(CollisionType.Wall, snake.NextHead));
 
             // Rule nhận xử lý nhưng đầu vẫn ở ngoài bàn thì cũng tính là chết.
@@ -469,6 +476,20 @@ public partial class GameEngine
         }
 
         Foods.RemoveAll(f => f.IsExpired);
+    }
+
+    // Rule đầu tiên trả lời (khác null) quyết định: ô trong bàn thì đi xuyên, ô ngoài bàn thì cạnh là tường.
+    private Point? WrapEdge(Point outside)
+    {
+        foreach (var rule in Rules)
+        {
+            if (rule.WrapEdge(this, outside) is Point answer)
+            {
+                return Grid.Contains(answer) ? answer : null;
+            }
+        }
+
+        return null;
     }
 
     // Hỏi hiệu ứng của rắn trước (khiên, bóng ma…), rồi tới các rule theo thứ tự; không ai nhận xử lý thì rắn chết.

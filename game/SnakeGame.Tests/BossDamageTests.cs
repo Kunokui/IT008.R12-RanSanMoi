@@ -134,7 +134,8 @@ public class BossDamageTests
     [Fact]
     public void Khien_DoThayMotDon_DungYenTrongVungSuotDonVanSong_DonSauThiChet()
     {
-        // Bàn rộng 100 ô để rắn không qua mép trước tick 55: ở chế độ Không viền, khiên hiện vỡ khi rắn qua mép bàn.
+        // Bàn rộng 100 ô để rắn không qua mép trước tick 55 (qua mép ở chế độ Không viền không làm vỡ khiên nữa,
+        // nhưng giữ bàn rộng cho đòn boss dễ đoán).
         var (game, rule, snake) = Create(1, Row(0, 100), width: 100);
         game.AddEffect(snake, new ShieldEffect());
         var hits = new List<SnakeHitEventArgs>();

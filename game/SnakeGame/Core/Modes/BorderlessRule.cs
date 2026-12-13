@@ -22,6 +22,9 @@ public sealed class BorderlessRule : IGameRule
         return true;
     }
 
+    /// <summary>Đi qua mép bàn thì sang cạnh đối diện, không tính là va chạm (khiên không bị vỡ).</summary>
+    public Point? WrapEdge(GameEngine game, Point outside) => Wrap(outside, game.Grid);
+
     /// <summary>Đưa ô ở ngoài bàn về ô tương ứng ở cạnh đối diện.</summary>
     public static Point Wrap(Point point, Grid grid) =>
         new(Mod(point.X, grid.Width), Mod(point.Y, grid.Height));

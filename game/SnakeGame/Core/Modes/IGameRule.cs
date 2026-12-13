@@ -32,6 +32,14 @@ public interface IGameRule
     bool IsCooperative => false;
 
     /// <summary>
+    /// Đầu rắn sắp ra ngoài bàn tại ô <paramref name="outside"/>. Rule cho đi xuyên cạnh (Không viền, Thư giãn) trả về
+    /// ô tương ứng trong bàn; khi đó đi qua mép <b>không phải va chạm</b>: engine không hỏi hiệu ứng (khiên không bị
+    /// vỡ) và không gọi <see cref="OnCollision"/>. Rule trả về chính ô ngoài bàn (như Cổ điển) thì cạnh là tường và
+    /// các rule sau không được hỏi nữa. Mặc định <c>null</c>: để rule sau quyết định; không ai quyết thì là va chạm tường.
+    /// </summary>
+    Point? WrapEdge(GameEngine game, Point outside) => null;
+
+    /// <summary>
     /// Trả về <c>true</c> nếu rule đã tự xử lý va chạm (ví dụ: đi xuyên tường thì sửa <see cref="Snake.NextHead"/>,
     /// hoặc tự gọi <see cref="GameEngine.KillSnake"/>); các rule sau không được gọi nữa.
     /// Nếu không rule nào nhận xử lý thì rắn chết.
