@@ -75,8 +75,10 @@ internal static class RetroLayout
                 SetFont(form, "lbGameOver", 28);
                 SetFont(form, "lbWinner", 14);
                 SetText(form, "lbScore", "Điểm", 9.5f);
-                SetFont(form, "lbSnake1", 16);
-                SetFont(form, "lbSnake2", 16);
+                // Ván 3–4 rắn có thêm nhãn lbSnake3, lbSnake4: chữ nhỏ hơn để vừa lưới 2 × 2.
+                float snakeFont = Find<Label>(form, "lbSnake3") is null ? 16 : 13;
+                foreach (string name in (string[])["lbSnake1", "lbSnake2", "lbSnake3", "lbSnake4"])
+                    SetFont(form, name, snakeFont);
                 SetFont(form, "Menubtt", 12);
                 SetFont(form, "PlayAgainbtt", 12);
                 break;
@@ -333,8 +335,19 @@ internal static class RetroLayout
         }
         Center("lbWinner", d.R(110, 112, 420, 36), RetroTheme.Green);
         Center("lbScore", d.R(110, 152, 420, 22), RetroTheme.Text);
-        Center("lbSnake1", d.R(110, 182, 210, 56), RetroTheme.Yellow);
-        Center("lbSnake2", d.R(320, 182, 210, 56), RetroTheme.Yellow);
+        if (Find<Label>(form, "lbSnake3") is null)
+        {
+            Center("lbSnake1", d.R(110, 182, 210, 56), RetroTheme.Yellow);
+            Center("lbSnake2", d.R(320, 182, 210, 56), RetroTheme.Yellow);
+        }
+        else
+        {
+            // 3–4 rắn: lưới 2 × 2 trong khung.
+            Center("lbSnake1", d.R(110, 178, 210, 34), RetroTheme.Yellow);
+            Center("lbSnake2", d.R(320, 178, 210, 34), RetroTheme.Yellow);
+            Center("lbSnake3", d.R(110, 212, 210, 34), RetroTheme.Yellow);
+            Center("lbSnake4", d.R(320, 212, 210, 34), RetroTheme.Yellow);
+        }
 
         if (Find<Button>(form, "Menubtt") is { } menu)
             Place(menu, d.R(152, 274, 160, 46));

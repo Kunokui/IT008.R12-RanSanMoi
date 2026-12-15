@@ -16,26 +16,44 @@ namespace SnakeGame.UI
         public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID, bool bossDefeated = false, bool cooperative = false)
         { 
             InitializeComponent();
+
+            // Ván 3–4 rắn có bot: gọi là "Rắn N" giống thanh thông tin trong ván, vì không phải rắn nào cũng là người.
+            string ten = scores.Count > 2 ? "Rắn " : "Người ";
             string winnerText = "";
             if (cooperative)
                 // Hạ được boss: người bắn phát cuối là winnerID. Không hạ được: mọi người chơi đã chết.
                 winnerText = !bossDefeated ? "Boss thắng, cả đội thua"
                     : winnerID is null ? "Cả đội thắng!"
-                    : "Đội thắng, Người " + (winnerID + 1) + " hạ boss";
+                    : "Đội thắng, " + ten + (winnerID + 1) + " hạ boss";
             else if (winnerID == null)
                 winnerText = "Hòa";
+            else if (scores.Count > 2)
+                winnerText = ten + (winnerID + 1) + " chiến thắng";
             else
                 winnerText = "Người chiến thắng: Người " + (winnerID + 1);
 
             this.lbWinner.Text = winnerText;
 
-            // Làm tạm 2 người trước.
-            string scoreText1 = "Người 1: " + scores[0].ToString();
-            string scoreText2 = "Người 2: " + scores[1].ToString();
+            // Điểm từng rắn. Designer có sẵn nhãn cho 2 rắn; rắn 3, 4 thì tạo thêm nhãn cùng kiểu,
+            // RetroLayout xếp các nhãn thành lưới 2 × 2.
+            var labels = new List<Label> { lbSnake1, lbSnake2 };
+            for (int i = labels.Count; i < scores.Count; i++)
+            {
+                var label = new Label
+                {
+                    Name = "lbSnake" + (i + 1),
+                    AutoSize = lbSnake1.AutoSize,
+                    Font = lbSnake1.Font,
+                    ForeColor = lbSnake1.ForeColor,
+                    BackColor = lbSnake1.BackColor,
+                };
+                Controls.Add(label);
+                labels.Add(label);
+            }
 
-            this.lbSnake1.Text = scoreText1;
-            this.lbSnake2.Text = scoreText2;
-            
+            for (int i = 0; i < labels.Count; i++)
+                labels[i].Text = i < scores.Count ? ten + (i + 1) + ": " + scores[i] : "";
+
             if (bossDefeated)
             {
 
