@@ -119,20 +119,44 @@
   </resheader>
   <data name="Guidetxt.Text" xml:space="preserve">
     <value>1. MỤC TIÊU TRÒ CHƠI
-- Điều khiển rắn di chuyển trên bàn để ăn mồi, ghi điểm và phát triển chiều dài.
-- Tránh đâm vào thân rắn hoặc các chướng ngại vật trên bàn.
+- Mục tiêu: Điều khiển rắn ăn mồi để ghi điểm và dài thêm. Tránh đâm vào tường, thân mình, rắn khác và chướng ngại vật.
+- Tốc độ: Ăn càng nhiều mồi thì ván càng nhanh.
 2. PHÍM ĐIỀU KHIỂN
-- Người chơi 1: Các phím mũi tên (Lên, Xuống, Trái, Phải)
-- Người chơi 2 (chế độ 2 người): Các phím W, A, S, D
-- Tạm dừng / Tiếp tục ván chơi: Phím P
-- Thoát ván chơi về Menu: Phím Esc
-3. CÁC CHẾ ĐỘ CHƠI
-- Cổ điển: Rắn đụng vào tường hoặc tự cắn vào thân mình sẽ thua cuộc.
-- Không viền: Rắn đi xuyên qua cạnh bàn bên này sẽ xuất hiện ở cạnh đối diện.
-4. CÀI ĐẶT BẢN ĐỒ &amp; TỐC ĐỘ
-- Cỡ bản đồ: Nhỏ (15x10), Vừa (25x17), Lớn (35x24).
+- Người chơi 1: Các phím mũi tên.
+- Người chơi 2: Các phím W, A, S, D.
+- P: Tạm dừng / chơi tiếp.
+- Esc: Thoát ván, về menu.
+- M: Tắt / bật âm thanh và nhạc nền.
+- V: Hiện / ẩn đường đi dự tính của bot.
+- F11: Bật / tắt toàn màn hình.
+- Phím + và -: Tăng / giảm tốc độ khi xem máy chơi.
+3. CHẾ ĐỘ CHƠI (chọn và trộn được nhiều chế độ)
+- Cổ điển: Đụng tường hoặc thân là thua.
+- Không viền: Đi ra khỏi cạnh thì xuất hiện ở cạnh đối diện.
+- Thư giãn: Không thể thua, dùng để luyện tập.
+- Cổng dịch chuyển: Ăn một đầu cổng thì hiện ra ở đầu kia.
+- Mọc tường: Mỗi lần ăn mồi, một ô tường mới xuất hiện.
+- Mồi độc: Mỗi lần ăn có thêm mồi độc, ăn phải là thua.
+- Đánh boss: Ăn mồi đạn để bắn boss, né các ô boss sắp đánh.
+- Ô bị làm mờ: Chế độ đó không bật chung được với chế độ đã chọn.
+4. MỒI ĐẶC BIỆT
+- Vàng: +5 điểm, tự biến mất sau 5 giây nếu không ai ăn.
+- Tia chớp: Ván nhanh hơn, điểm nhân đôi trong 5 giây.
+- Băng: Chơi một mình thì ván chậm lại 5 giây; chơi nhiều người thì đối thủ bị đóng băng 2 giây.
+- Khiên: Đỡ được một lần va chạm.
+- Bóng ma: Đi xuyên thân rắn và tường trong 5 giây.
+5. NGƯỜI CHƠI VÀ BOT
+- Số người: 1 người, hoặc 2 người chung một bàn phím.
+- Bot: Thêm 0–3 rắn do máy điều khiển, tối đa 4 rắn một ván.
+- Mức bot: Dễ (đi gần mồi nhất), Trung bình (tìm đường BFS), Khó (chu trình Hamilton).
+- Xem bot chơi: Chỉ có bot trên bàn, bấm + và - để đổi tốc độ.
+6. CHƠI QUA MẠNG LAN
+- Máy chủ: Chọn Chơi LAN, tạo phòng, chọn chế độ rồi chờ khách vào.
+- Máy khách: Nhập địa chỉ IP của máy chủ rồi vào phòng.
+- Mạng: Hai máy phải chung mạng (cùng Wi-Fi hoặc cùng điểm phát điện thoại).
+7. CÀI ĐẶT VÁN
+- Cỡ bàn: Nhỏ (15x10), Vừa (26x17), Lớn (35x24).
 - Tốc độ: Chậm, Vừa, Nhanh.
-
-</value>
+- Số mồi: 1, 3, 5, 7 hoặc 10 mồi trên bàn.</value>
   </data>
 </root>
