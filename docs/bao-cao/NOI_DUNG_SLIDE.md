@@ -60,7 +60,7 @@ Mỗi slide ghi sẵn:
   - AI ba mức (`s-ai-path.png`);
   - chơi LAN (`s-lan-lobby.png`);
   - đánh boss (`s-boss.png`).
-- **Dải số liệu màu vàng ở chân trang:** C# WinForms .NET 10 · 13.000 dòng code · 536 ca test · 44 Pull Request
+- **Dải số liệu màu vàng ở chân trang:** C# WinForms .NET 10 · 13.000 dòng code · 536 ca test · 47 Pull Request
 - **Lời nói:** mọi chức năng đều chọn được trên giao diện và kết hợp được với nhau. Ví dụ: trộn 4 chế độ, có mồi đặc biệt, đấu với bot, chơi qua LAN đều được. Giao diện tự vẽ bằng GDI+ (`DoubleBuffered`, không nháy), chỉ dùng thư viện có sẵn của .NET.
 
 ## Slide 3 – Cấu trúc hệ thống
