@@ -116,13 +116,13 @@ R.p("Nhóm chia việc theo **tầng của kiến trúc** (Chương 3) để m�
     "với nhau. Interface giữa các phần được chốt trước khi chia việc, nhờ vậy bốn người làm song song được.")
 R.table(["MSSV", "Họ tên", "Phụ trách"], [
     ["25520276", "Nguyễn Hoàng Đạt (nhóm trưởng)", "Lõi game: `GameEngine`, `Snake`, va chạm, 7 chế độ (`IGameRule`), khung boss, "
-     "AI Hamilton, snapshot, giao diện retro, nhạc nền, phần lớn unit test, review và gộp PR, ghép báo cáo"],
+     "AI Hamilton, snapshot, giao diện retro, nhạc nền, phần lớn unit test, review và gộp PR; soạn slide thuyết trình"],
     ["25521464", "Trần Công Phước", "Sinh mồi, `GameSettings`, mồi đặc biệt và hiệu ứng (`IFoodEffect`, `TimedEffect`), "
-     "chơi qua LAN (kết nối TCP, phiên, bộ đệm, sảnh), các đòn tấn công của boss"],
+     "chơi qua LAN (kết nối TCP, phiên, bộ đệm, sảnh), các đòn tấn công của boss; soạn slide thuyết trình"],
     ["25520330", "Huỳnh Phúc Đức", "`GameForm` (vòng lặp game, phím), `BoardControl` (vẽ GDI+), HUD, màn chọn chế độ, "
-     "vẽ boss, màn kết quả nhiều người, âm thanh hiệu ứng; quay video demo"],
+     "vẽ boss, màn kết quả nhiều người, âm thanh hiệu ứng; quay video demo; soạn file báo cáo"],
     ["25520313", "Hồ Huy Doanh", "Menu chính, màn thua và lưu điểm, bảng điểm cao, AI Greedy và BFS, đấu với máy, "
-     "chế độ xem máy chơi"],
+     "chế độ xem máy chơi; soạn file báo cáo"],
 ], [2.3, 4.2, 9.5], caption="Phân công thành viên")
 R.h2("1.5. Quy trình làm việc nhóm")
 R.bullets([

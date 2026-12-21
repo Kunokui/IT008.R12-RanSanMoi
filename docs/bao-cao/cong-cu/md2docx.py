@@ -7,6 +7,8 @@ Cách dùng: python md2docx.py <file.md> <thư mục hình> <file.docx> [--toc]
 import os, re, sys
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from PIL import Image
 from docbuild import Report, _set_font
@@ -84,6 +86,20 @@ while i < len(lines):
         rep.code("\n".join(l[indent:] if l[:indent].strip() == "" else l for l in block))
         i += 1; continue
     if not s or s == "---":
+        i += 1; continue
+    if s.startswith(">"):                                     # trích dẫn (lời nói): thụt vào, kẻ viền trái
+        q = s[1:].strip()
+        if not q:
+            i += 1; continue
+        bullet = q.startswith("- ")
+        par = doc.add_paragraph(style="List Bullet 2" if bullet else None)
+        pf = par.paragraph_format; pf.left_indent = Cm(1.4 if bullet else 0.8); pf.space_after = Pt(4)
+        if not bullet: par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        bdr = OxmlElement("w:pBdr"); left = OxmlElement("w:left")
+        for k, v in (("w:val", "single"), ("w:sz", "18"), ("w:space", "8"), ("w:color", "00803A")):
+            left.set(qn(k), v)
+        bdr.append(left); par._p.get_or_add_pPr().append(bdr)
+        add_runs(par, clean(q[2:] if bullet else q))
         i += 1; continue
     if s.startswith("|"):
         block = []
