@@ -4,6 +4,8 @@ Game **Rắn săn mồi** viết bằng **C# WinForms** (.NET 10), đồ án cu�
 
 Mã nguồn: **https://github.com/Kunokui/IT008.R12-RanSanMoi** (bản nộp: tag [`v1.0`](https://github.com/Kunokui/IT008.R12-RanSanMoi/tree/v1.0))
 
+Video demo: **[Google Drive](https://drive.google.com/file/d/1hK_4yIzpY5lUZRJ1ZbcgykFgTpcMrJhp/view?usp=sharing)**
+
 ## Thông tin đồ án
 
 | | |
@@ -21,10 +23,10 @@ Mã nguồn: **https://github.com/Kunokui/IT008.R12-RanSanMoi** (bản nộp: ta
 
 | MSSV | Họ tên | Phụ trách |
 |---|---|---|
-| 25520276 | Nguyễn Hoàng Đạt (nhóm trưởng) | **Core:** `GameEngine`, `Snake`, va chạm, các chế độ chơi (`IGameRule`), boss, AI Hamilton, giao diện retro, nhạc nền, unit test |
-| 25521464 | Trần Công Phước | **Mồi + LAN:** sinh mồi, `GameSettings`, mồi đặc biệt (`IFoodEffect`), chơi qua LAN, đòn tấn công của boss |
-| 25520330 | Huỳnh Phúc Đức | **Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), thanh thông tin, màn hình chọn chế độ, hiệu ứng, âm thanh |
-| 25520313 | Hồ Huy Doanh | **Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS), đấu với máy, xem máy chơi |
+| 25520276 | Nguyễn Hoàng Đạt (nhóm trưởng) | **Core:** `GameEngine`, `Snake`, va chạm, các chế độ chơi (`IGameRule`), boss, AI Hamilton, giao diện retro, nhạc nền, unit test; **soạn slide thuyết trình** |
+| 25521464 | Trần Công Phước | **Mồi + LAN:** sinh mồi, `GameSettings`, mồi đặc biệt (`IFoodEffect`), chơi qua LAN, đòn tấn công của boss; **soạn slide thuyết trình** |
+| 25520330 | Huỳnh Phúc Đức | **Bàn chơi + UI:** `GameForm`, `BoardControl` (GDI+), thanh thông tin, màn hình chọn chế độ, hiệu ứng, âm thanh; **soạn file báo cáo** |
+| 25520313 | Hồ Huy Doanh | **Menu + AI:** menu chính, màn hình thua, bảng điểm cao, AI (Greedy, BFS), đấu với máy, xem máy chơi; **soạn file báo cáo** |
 
 ## Tính năng
 

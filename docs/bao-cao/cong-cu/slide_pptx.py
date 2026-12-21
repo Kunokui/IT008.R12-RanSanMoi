@@ -22,6 +22,7 @@ from pptx.util import Inches, Pt
 
 IMG, OUT = sys.argv[1:3]
 REPO = "github.com/Kunokui/IT008.R12-RanSanMoi"
+VIDEO = "https://drive.google.com/file/d/1hK_4yIzpY5lUZRJ1ZbcgykFgTpcMrJhp/view?usp=sharing"
 TOTAL = 9
 
 THEME = dict(name="Retro Neon Snake", head="Chakra Petch", body="Segoe UI", colors=dict(
@@ -666,14 +667,19 @@ s = new_slide("Demo", "DEMO", """Điều khiển: Đức · 3:00
 Khi demo lỗi: nói "Phần này nhóm em có quay trong video" và mở đoạn video đã tua sẵn.
 Vấn đáp: mở sẵn solution trong Visual Studio. Mỗi người mở nhanh được code của mình (Ctrl+T, F12) và giải thích được luồng một tick.
 
-Mã QR trên slide mở repo GitHub. Khi có link video thì thêm mã QR video.""", 9)
+Mã QR bên trái mở repo GitHub, bên phải mở video demo trên Google Drive.""", 9)
 glow(s.shapes.title, rad=14, alpha=40)
 body(s, [[("và hỏi đáp", 24, TEXT, False)]])
 q = qrcode.QRCode(border=2, box_size=12, error_correction=qrcode.constants.ERROR_CORRECT_M); q.add_data("https://" + REPO); q.make()
 p = s.shapes.add_picture(png(q.make_image(fill_color="#060906", back_color="#E6FFE6").convert("RGB")), Inches(.6), Inches(3.85), Inches(1.9), Inches(1.9))
 p.name = "Mã QR repo"; p._element.nvPicPr.cNvPr.set("descr", "Mã QR mở repo GitHub của nhóm")
-t = text(s, .6, 5.9, 4.6, .7, [[("Mã nguồn", 14, MUTED, False)], [(REPO, 14, CYAN, True)]], name="Link repo")
+t = text(s, .6, 5.9, 2.3, .7, [[("Mã nguồn", 14, MUTED, False)], [("GitHub", 14, CYAN, True)]], name="Link repo")
 t.text_frame.paragraphs[1].runs[0].hyperlink.address = "https://" + REPO
+q = qrcode.QRCode(border=2, box_size=12, error_correction=qrcode.constants.ERROR_CORRECT_M); q.add_data(VIDEO); q.make()
+p = s.shapes.add_picture(png(q.make_image(fill_color="#060906", back_color="#E6FFE6").convert("RGB")), Inches(3.1), Inches(3.85), Inches(1.9), Inches(1.9))
+p.name = "Mã QR video"; p._element.nvPicPr.cNvPr.set("descr", "Mã QR mở video demo của nhóm trên Google Drive")
+t = text(s, 3.1, 5.9, 2.3, .7, [[("Video demo", 14, MUTED, False)], [("Google Drive", 14, CYAN, True)]], name="Link video")
+t.text_frame.paragraphs[1].runs[0].hyperlink.address = VIDEO
 steps = [("Trộn 4 chế độ", "chế độ xung đột tự làm mờ"), ("Hai người đâm đầu nhau", "cả hai cùng chết"), ("Đấu với bot BFS", "phím V vẽ đường đi dự tính"),
          ("Đánh boss", "né ô đỏ, ăn mồi đạn để bắn"), ("Chơi qua LAN", "hai máy cùng một ván"), ("Nhập tên, bảng điểm cao", "báo lỗi ngay khi tên sai")]
 for i, (a, d) in enumerate(steps):

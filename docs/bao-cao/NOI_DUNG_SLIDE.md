@@ -146,7 +146,7 @@ Mỗi slide ghi sẵn:
 - **Trên slide:**
   - DEMO
   - github.com/Kunokui/IT008.R12-RanSanMoi
-  - Mã QR tới video demo
+  - Hai mã QR: repo GitHub và video demo (Google Drive)
 - **Kịch bản:**
 
   | # | Thao tác | Ai nói |
@@ -167,5 +167,5 @@ Mỗi slide ghi sẵn:
 
 - [ ] Đức làm mẫu slide theo màu ở trên, gửi nhóm trước **15/12**.
 - [ ] Mỗi người làm trang của mình: bản nháp **16/12**, chốt **21/12**.
-- [ ] Chụp màn hình `dotnet test` cho slide 8; tạo mã QR khi có link video.
+- [x] Chụp màn hình `dotnet test` cho slide 8; tạo mã QR khi có link video (21/12).
 - [ ] Tập đủ cả buổi, bấm giờ, ít nhất 2 lần trong 22–24/12. Tập thêm phần hỏi đáp cho các mục bỏ khỏi slide.
