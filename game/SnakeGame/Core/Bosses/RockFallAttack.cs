@@ -28,7 +28,7 @@ public sealed class RockFallAttack : IBossAttack
     /// <summary>
     /// Nhắm trước bao xa, tính theo phần của thời gian báo trước: đá rơi quanh chỗ đầu rắn sẽ tới nếu cứ đi thẳng
     /// trong <c>Lead × WarningSeconds</c> giây (dừng ở mép bàn hoặc tường). 0 là nhắm đúng chỗ đầu rắn lúc báo trước.
-    /// Mặc định 0,7: chọn bằng mô phỏng (xem docs/GHI_CHU_BAO_CAO.md, bài 7).
+    /// Mặc định 0,7: chọn bằng mô phỏng.
     /// </summary>
     public double Lead { get; init; } = 0.7;
 

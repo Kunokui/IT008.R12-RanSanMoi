@@ -101,9 +101,6 @@ Hai máy cùng mạng (cùng Wi-Fi, điểm phát điện thoại hoặc Radmin 
 | `game/SnakeGame/UI/` | Các form WinForms, `BoardControl` (vẽ bàn), giao diện retro (`Retro*`), âm thanh, nhạc nền |
 | `game/SnakeGame.Tests/` | Unit test xUnit |
 | `game/LanTest/` | Chương trình console thử gửi/nhận TCP giữa 2 máy, dùng khi gỡ lỗi mạng |
-| `docs/` | Ý tưởng, lộ trình (`Y_TUONG.md`) và ghi chú cho báo cáo (`GHI_CHU_BAO_CAO.md`) |
-| `docs/bao-cao/` | Báo cáo, slide thuyết trình, tài liệu giải thích code; `SoDoLop_IT008_RanSanMoi.html` là trang sơ đồ lớp (mở bằng trình duyệt, không cần mạng) có chế độ hoạt hình giải thích từng bước game chạy; `cong-cu/` là các script dựng các file này |
-| `HUONG_DAN.md` | Hướng dẫn làm việc nhóm bằng Git và Visual Studio |
 
 ## Nguồn âm thanh và nhạc
 
