@@ -65,7 +65,8 @@ namespace SnakeGame.UI
                 if (KQGame == DialogResult.OK && nhieunguoi)
                 {
                     // Ván nhiều rắn: màn kết quả của Đức (ai còn sống thắng, điểm từng người), không lưu điểm cao.
-                    using MultiplayerGameOverForm ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id, game.BossDefeated, game.IsCooperative);
+                    using MultiplayerGameOverForm ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id, game.BossDefeated, game.IsCooperative,
+                        hasBot: settings.Players.Any(p => p is not (PlayerKind.Arrows or PlayerKind.Wasd)));
                     choilai = (ketqua.ShowDialog() == DialogResult.OK);
                 }
                 else if (KQGame == DialogResult.OK)
@@ -182,7 +183,8 @@ namespace SnakeGame.UI
                 DialogResult kq = game.ShowDialog(this);
                 if (kq == DialogResult.OK && settings.IsMultiplayer)
                 {
-                    using var ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id, game.BossDefeated, game.IsCooperative);
+                    using var ketqua = new MultiplayerGameOverForm(game.Scores, game.Winner?.Id, game.BossDefeated, game.IsCooperative,
+                        hasBot: settings.Players.Any(p => p is not (PlayerKind.Arrows or PlayerKind.Wasd)));
                     xemLai = (ketqua.ShowDialog(this) == DialogResult.OK);
                 }
                 else if (kq == DialogResult.OK)

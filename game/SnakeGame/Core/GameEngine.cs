@@ -606,7 +606,18 @@ public partial class GameEngine
             Snake? winner = alive.OrderByDescending(s => s.Score).FirstOrDefault();
             Finish(winner);
         }
+        else if (IsBoardFull())
+        {
+            // Bàn kín thì không còn gì để ăn: hết ván ngay. Nhiều rắn thì rắn nhiều điểm nhất thắng, bằng điểm là hoà.
+            int best = alive.Max(s => s.Score);
+            var leaders = alive.FindAll(s => s.Score == best);
+            EndGame(_snakes.Count > 1 && leaders.Count == 1 ? leaders[0] : null);
+        }
     }
+
+    // Bàn kín: không còn ô trống và không còn mồi ăn được (mồi độc không tính).
+    private bool IsBoardFull() =>
+        Foods.TrueForAll(f => f.Type == FoodType.Poison) && FoodSpawner.GetEmptyCells(this).Count == 0;
 
     // Điều kiện hết ván đã xảy ra: hết ván ngay, hoặc chốt người thắng rồi chờ GameOverDelayMs (ít nhất một tick).
     private void Finish(Snake? winner)

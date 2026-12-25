@@ -57,6 +57,7 @@ internal static class RetroLayout
                 SetFont(form, "cboSpeed", 11);
                 SetFont(form, "cboFoodCount", 11);
                 SetFont(form, "btnBatDau", 13);
+                SetFont(form, "btnQuayLai", 13);
                 if (Find<FlowLayoutPanel>(form, "GameModeFlowPanel") is { } flow)
                     foreach (var card in flow.Controls.OfType<CheckBox>())
                         card.Font = new Font(card.Font.FontFamily, 12);
@@ -247,7 +248,18 @@ internal static class RetroLayout
         {
             bottom.Height = d.H(70);
             start.Size = d.S(200, 46);
-            start.Location = new Point((bottom.Width - start.Width) / 2, (bottom.Height - start.Height) / 2);
+            int startX = (bottom.Width - start.Width) / 2;
+            int buttonY = (bottom.Height - start.Height) / 2;
+            if (Find<Button>(form, "btnQuayLai") is { } back)
+            {
+                // Hai nút một hàng, cả cặp nằm giữa: Quay lại bên trái, nút chính bên phải.
+                int buttonGap = d.W(16);
+                back.Size = start.Size;
+                startX = (bottom.Width - 2 * start.Width - buttonGap) / 2;
+                back.Location = new Point(startX, buttonY);
+                startX += back.Width + buttonGap;
+            }
+            start.Location = new Point(startX, buttonY);
             RetroTheme.MarkPrimary(start);
         }
 

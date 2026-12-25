@@ -102,6 +102,49 @@ namespace SnakeGame.Tests
             Assert.True(snake.IsAlive);
         }
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void PlannedPath_KetThucOMoi_VaRanDiDungDuongDaTinh(int seed)
+        {
+            // Bàn trống, một mồi: đường dự tính phải trùng từng bước rắn đi thật cho tới khi ăn mồi
+            var random = new Random(seed);
+            var bot = new GreedyBot();
+            var game = TestHelpers.CreateEngine(15, 10);
+            var snake = game.AddSnake(0, Direction.Right, new AiController(bot),
+                new Point(5, 5), new Point(4, 5), new Point(3, 5));
+            var food = new Point(random.Next(15), random.Next(5));
+            game.Foods.Add(new Food(food));
+
+            bot.ChooseDirection(game, snake);
+            var path = bot.PlannedPath.ToList();
+
+            Assert.Equal(food, path[^1]);
+            foreach (Point step in path)
+            {
+                game.Tick();
+                Assert.Equal(step, snake.Head);
+            }
+            Assert.Equal(1, snake.Score);
+        }
+
+        [Fact]
+        public void PlannedPath_MoiBiTuongBaoKin_VanDungLaiKhongLapVoHan()
+        {
+            var bot = new GreedyBot();
+            var game = TestHelpers.CreateEngine(10, 10);
+            var snake = game.AddSnake(0, Direction.Right, new AiController(bot), new Point(2, 5), new Point(1, 5));
+            game.Foods.Add(new Food(new Point(7, 5)));
+            game.Walls.UnionWith([new Point(6, 5), new Point(8, 5), new Point(7, 4), new Point(7, 6)]);
+
+            bot.ChooseDirection(game, snake);
+
+            Assert.NotEmpty(bot.PlannedPath);
+            Assert.Equal(bot.PlannedPath.Count, bot.PlannedPath.Distinct().Count());
+            Assert.DoesNotContain(bot.PlannedPath, game.Walls.Contains);
+        }
+
         [Fact]
         public void ChooseDirection_KhongConDuongAnToan_KhongBaoLoi()
         {

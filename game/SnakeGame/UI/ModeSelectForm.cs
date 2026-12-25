@@ -79,6 +79,18 @@ namespace SnakeGame.UI
             Text = "Số mồi",
         };
 
+        /// <summary>Về màn trước (menu hoặc sảnh LAN) mà không đổi lựa chọn; phím Esc cũng vậy. Tạo bằng code, không qua Designer.</summary>
+        private readonly Button btnQuayLai = new()
+        {
+            Name = "btnQuayLai",
+            Anchor = AnchorStyles.None,
+            DialogResult = DialogResult.Cancel,
+            Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+            Size = new Size(130, 40),
+            TabIndex = 6,
+            Text = "QUAY LẠI",
+        };
+
         public ModeSelectForm()
         {
             InitializeComponent();
@@ -89,6 +101,8 @@ namespace SnakeGame.UI
             cboFoodCount.SelectedIndex = 0;
             panel2.Controls.Add(lbFoodCount);
             panel2.Controls.Add(cboFoodCount);
+            panel3.Controls.Add(btnQuayLai);
+            CancelButton = btnQuayLai;
             CreateCheckBox();
             // Tùy chọn mặc định combobox khi chơi
             ModeName = ModeCatalog.Describe([GameMode.Classic]);

@@ -17,9 +17,22 @@ namespace SnakeGame.AI
             Direction.Right,
         };
 
+        // Bàn gần kín thì bot hay bám đuôi theo đúng một vòng cũ mà không dám ăn mồi, ván kéo dài mãi.
+        // Đếm số bước chưa ăn được gì: quá một vòng bàn thì đổi đường bám đuôi, quá RiskLaps vòng thì liều ăn.
+        private const int RiskLaps = 2;
+        private readonly Random _random = new(1);
+        private int _lastLength;
+        private int _stepsWithoutFood;
+
         public Direction? ChooseDirection(GameEngine game, Snake snake)
         {
             PlannedPath = Array.Empty<Point>();
+
+            _stepsWithoutFood = snake.Length == _lastLength ? _stepsWithoutFood + 1 : 0;
+            _lastLength = snake.Length;
+            int cells = game.Grid.Width * game.Grid.Height;
+            bool changeRoute = _stepsWithoutFood > cells;
+            bool takeRisk = _stepsWithoutFood > cells * RiskLaps;
 
             // Tập hợp các ô ngay trước đầu rắn đối thủ 
             HashSet<Point> enemyHeadZones = GetEnemyHeadZones(game, snake);
@@ -66,7 +79,8 @@ namespace SnakeGame.AI
                 List<Point>? pathToFood = FindShortestPath(game, snake.Head, snake.Direction, foodPositions, blockedWithEnemy);
                 if (pathToFood is not null && pathToFood.Count > 0)
                 {
-                    if (CanReachTailAfterPath(game, snake, pathToFood, enemyHeadZones))
+                    // Quả cuối cùng: ăn xong là kín bàn, hết ván ngay nên không cần đường về đuôi
+                    if (takeRisk || IsLastFood(game) || CanReachTailAfterPath(game, snake, pathToFood, enemyHeadZones))
                     {
                         PlannedPath = pathToFood;
                         return GetDirectionToNeighbor(game, snake.Head, pathToFood[0]);
@@ -75,7 +89,7 @@ namespace SnakeGame.AI
             }
 
             // Nếu ăn mồi sẽ bị tự nhốt
-            Direction? tailDir = ChooseDirectionTowardsTail(game, snake, blockedWithEnemy);
+            Direction? tailDir = ChooseDirectionTowardsTail(game, snake, blockedWithEnemy, changeRoute ? _random : null);
             if (tailDir is not null)
             {
                 PlannedPath = new List<Point> { AiController.GetNextPosition(game, snake, tailDir.Value) };
@@ -92,6 +106,10 @@ namespace SnakeGame.AI
             return finalDir;
         }
 
+
+        // Trên bàn chỉ còn một quả mồi và không còn ô trống nào khác
+        private static bool IsLastFood(GameEngine game) =>
+            game.Foods.Count == 1 && FoodSpawner.GetEmptyCells(game).Count == 0;
 
         private static HashSet<Point> GetEnemyHeadZones(GameEngine game, Snake self)
         {
@@ -307,7 +325,8 @@ namespace SnakeGame.AI
         }
 
         // Khi chưa ăn mồi được ngay: chọn bước đi vẫn nhìn thấy đuôi (ưu tiên bước kéo dài đường về đuôi để câu giờ)
-        private static Direction? ChooseDirectionTowardsTail(GameEngine game, Snake snake, HashSet<Point> blocked)
+        // Có random thì chọn ngẫu nhiên trong các bước còn thấy đuôi, để thoát khỏi vòng lặp cũ
+        private static Direction? ChooseDirectionTowardsTail(GameEngine game, Snake snake, HashSet<Point> blocked, Random? random)
         {
             Point tail = snake.Tail;
             var blockedExceptTail = new HashSet<Point>(blocked);
@@ -330,6 +349,11 @@ namespace SnakeGame.AI
                 int dist = next == tail
                     ? 1
                     : FindShortestPath(game, next, dir, tailTarget, blockedExceptTail)?.Count ?? -1;
+
+                if (random is not null && dist > 0)
+                {
+                    dist = random.Next(1, int.MaxValue);
+                }
 
                 if (dist > maxDistToTail)
                 {
