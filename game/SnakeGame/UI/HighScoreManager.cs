@@ -45,6 +45,14 @@ namespace SnakeGame.UI
             }
         }
 
+        /// <summary>Điểm này có lọt vào 10 điểm cao nhất không. Bằng điểm hạng 10 thì không, vì ai đạt trước xếp trên.</summary>
+        public static bool IsTopScore(int score, string? FilePath = null)
+        {
+            List<HighScoreEntry> list = Load(FilePath);
+            list.Sort();
+            return list.Count < 10 || score > list[9].Score;
+        }
+
         public static bool AddScore(string playerName, int score, string mode, string? FilePath = null)
         {
             string path = FilePath ?? DefaultFilePath;

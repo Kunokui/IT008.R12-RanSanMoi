@@ -41,9 +41,11 @@ namespace SnakeGame.AI
             Direction.Right,
         };
         // Lấy các hướng không bị ngược 180° so với hướng hiện tại
-        public static IEnumerable<Direction> GetValidDirections(Snake snake)
+        public static IEnumerable<Direction> GetValidDirections(Snake snake) => GetValidDirections(snake.Direction);
+
+        public static IEnumerable<Direction> GetValidDirections(Direction current)
         {
-            Direction opposite = snake.Direction.Opposite();
+            Direction opposite = current.Opposite();
             foreach (Direction dir in AllDirections)
             {
                 if (dir != opposite)
@@ -53,9 +55,11 @@ namespace SnakeGame.AI
             }
         }
 
-        public static Point GetNextPosition(GameEngine game, Snake snake, Direction dir)
+        public static Point GetNextPosition(GameEngine game, Snake snake, Direction dir) => GetNextPosition(game, snake.Head, dir);
+
+        public static Point GetNextPosition(GameEngine game, Point head, Direction dir)
         {
-            Point next = snake.Head.Move(dir);
+            Point next = head.Move(dir);
             // Nếu đang bật chế độ Không viền/Thư giãn và bước ra ngoài biên -> xuyên sang cạnh đối diện
             bool isBorderless = game.Rules.Any(r => r is BorderlessRule or RelaxRule);
             if (isBorderless && !game.Grid.Contains(next))
@@ -65,7 +69,8 @@ namespace SnakeGame.AI
             return next;
         }
 
-        public static bool IsSafe(GameEngine game, Snake snake, Point next)
+        // ownBody: thân giả định của chính con rắn này khi tính trước nhiều bước; bỏ trống thì lấy thân thật
+        public static bool IsSafe(GameEngine game, Snake snake, Point next, IReadOnlyList<Point>? ownBody = null)
         {
             // 1. Ra ngoài biên bàn chơi
             if (!game.Grid.Contains(next))
@@ -105,10 +110,11 @@ namespace SnakeGame.AI
                 // Nếu là chính mình thì xem bước này có ăn mồi mọc dài không; nếu là rắn khác thì xem PendingGrowth
                 bool keepsTail = (other == snake) ? snakeWillGrow : (other.PendingGrowth > 0);
                 // Nếu giữ đuôi thì xét hết Length đốt; nếu đuôi dời đi thì bỏ qua đốt cuối (Length - 1)
-                int count = keepsTail ? other.Length : other.Length - 1;
+                IReadOnlyList<Point> body = (other == snake && ownBody is not null) ? ownBody : other.Body;
+                int count = keepsTail ? body.Count : body.Count - 1;
                 for (int i = 0; i < count; i++)
                 {
-                    if (other.Body[i] == next)
+                    if (body[i] == next)
                     {
                         return false; // Đâm vào thân rắn -> Không an toàn
                     }

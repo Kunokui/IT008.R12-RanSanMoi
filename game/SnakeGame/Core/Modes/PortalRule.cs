@@ -68,6 +68,13 @@ public sealed class PortalRule : IGameRule
                 return;
             }
 
+            // Tránh ô sát cạnh bàn hay sát tường, để vừa ra khỏi cổng không đâm ngay. Bàn quá chật thì đành dùng ô nào cũng được.
+            var open = cells.FindAll(p => !IsBesideWall(game, p));
+            if (open.Count >= 2)
+            {
+                cells = open;
+            }
+
             int first = game.Random.Next(cells.Count);
             var a = cells[first];
             cells.RemoveAt(first);
@@ -78,6 +85,9 @@ public sealed class PortalRule : IGameRule
             game.Foods.Add(new Food(b, FoodType.Portal) { PairId = pairId });
         }
     }
+
+    private static bool IsBesideWall(GameEngine game, Point point) =>
+        Enum.GetValues<Direction>().Select(point.Move).Any(p => !game.Grid.Contains(p) || game.Walls.Contains(p));
 
     private static int NextPairId(GameEngine game) =>
         game.Foods.Where(f => f.PairId is not null).Select(f => f.PairId!.Value).DefaultIfEmpty(0).Max() + 1;

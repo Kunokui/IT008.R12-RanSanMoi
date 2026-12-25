@@ -37,6 +37,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(782, 553);
             Name = "GameForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Rắn Săn Mồi";
             ResumeLayout(false);
         }

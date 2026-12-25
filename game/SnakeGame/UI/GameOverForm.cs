@@ -55,6 +55,13 @@ namespace SnakeGame.UI
 
             errorProvider1.SetError(InputName, "");
 
+            // Bảng chỉ giữ 10 điểm cao nhất: không lọt bảng thì nói rõ, không báo "đã lưu".
+            if (!HighScoreManager.IsTopScore(Score))
+            {
+                RetroMessageBox.Inform(this, "Thông báo", "CHƯA VÀO BẢNG", $"{Score} điểm chưa lọt vào 10 điểm cao nhất.", accent: RetroTheme.Yellow);
+                return;
+            }
+
             //Lưu điểm
             if (HighScoreManager.AddScore(name, Score, chedo)) {
                 SoLanLuu--;

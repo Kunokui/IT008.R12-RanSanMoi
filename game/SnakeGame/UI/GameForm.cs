@@ -313,6 +313,14 @@ namespace SnakeGame.UI
                     return true;
             }
 
+            // Đang tạm dừng thì bỏ qua phím di chuyển, để chơi tiếp rắn không tự rẽ theo các phím bấm lúc dừng.
+            if (_engine.State == GameState.Paused
+                && (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.Left or Keys.Right
+                    or Keys.W or Keys.A or Keys.S or Keys.D)
+            {
+                return true;
+            }
+
             bool isControlledByKeyboard = false;
 
             Direction? directionArrows = (keyData & Keys.KeyCode) switch

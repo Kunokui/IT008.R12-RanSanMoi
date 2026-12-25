@@ -216,6 +216,8 @@ public class RetroForm : Form
             RetroLayout.Arrange(this);
             if (Boxes.Any(b => b.BlinkDot))
                 _blink.Start();
+            if (this is GameForm or LanGameForm)
+                CenterToScreen(); // màn chơi luôn mở giữa màn hình, tính theo cỡ sau khi co giãn DPI
             RetroFullScreen.Sync(this); // người chơi đã bật toàn màn hình ở màn trước
         }
         base.OnLoad(e);

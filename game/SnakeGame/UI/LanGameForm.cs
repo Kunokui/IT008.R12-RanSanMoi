@@ -427,6 +427,12 @@ public sealed class LanGameForm : RetroForm
         };
         if (direction is Direction d)
         {
+            // Đang tạm dừng thì bỏ qua phím di chuyển, như ván thường.
+            if (_engine.State == GameState.Paused)
+            {
+                return true;
+            }
+
             if (_hostKeys is not null)
             {
                 _hostKeys.Enqueue(d);

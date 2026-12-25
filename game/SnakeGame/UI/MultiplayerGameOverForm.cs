@@ -13,12 +13,14 @@ namespace SnakeGame.UI
     public partial class MultiplayerGameOverForm : RetroForm
     {
         /// <param name="cooperative">Ván chơi chung (đánh boss): cả đội cùng thắng hoặc cùng thua, không có "Hòa".</param>
-        public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID, bool bossDefeated = false, bool cooperative = false)
+        /// <param name="hasBot">Ván có máy chơi: gọi là "Rắn N" vì không phải rắn nào cũng là người.</param>
+        public MultiplayerGameOverForm(IReadOnlyList<int> scores, int? winnerID, bool bossDefeated = false, bool cooperative = false, bool hasBot = false)
         { 
             InitializeComponent();
 
             // Ván 3–4 rắn có bot: gọi là "Rắn N" giống thanh thông tin trong ván, vì không phải rắn nào cũng là người.
-            string ten = scores.Count > 2 ? "Rắn " : "Người ";
+            bool goiLaRan = scores.Count > 2 || hasBot;
+            string ten = goiLaRan ? "Rắn " : "Người ";
             string winnerText = "";
             if (cooperative)
                 // Hạ được boss: người bắn phát cuối là winnerID. Không hạ được: mọi người chơi đã chết.
@@ -27,7 +29,7 @@ namespace SnakeGame.UI
                     : "Đội thắng, " + ten + (winnerID + 1) + " hạ boss";
             else if (winnerID == null)
                 winnerText = "Hòa";
-            else if (scores.Count > 2)
+            else if (goiLaRan)
                 winnerText = ten + (winnerID + 1) + " chiến thắng";
             else
                 winnerText = "Người chiến thắng: Người " + (winnerID + 1);
